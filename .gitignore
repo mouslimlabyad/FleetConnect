@@ -1,0 +1,10 @@
+config/db.php
+config/config.local.php
+.env
+uploads/*
+!uploads/.gitkeep
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+*.log
