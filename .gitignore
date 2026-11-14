@@ -1,8 +1,13 @@
+# Secrets and local config
 config/db.php
 config/config.local.php
 .env
+
+# User uploads (keep the folder only)
 uploads/*
 !uploads/.gitkeep
+
+# OS / editor
 Thumbs.db
 .DS_Store
 .vscode/
