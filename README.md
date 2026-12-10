@@ -5,11 +5,16 @@ Plateforme web qui connecte les clients et les agences de location de voitures (
 ## Stack
 PHP 8 (PDO) · MySQL (WampServer, port 3309) · HTML5/CSS3/JS · Bootstrap 5 · Git/GitHub
 
-## Installation locale
+## Prérequis
+WampServer avec PHP 8.1+ et les extensions `pdo_mysql` et `mbstring` activées.
+
+## Installation locale (Git Bash)
 1. Cloner le dépôt dans `C:\wamp64\www\fleetconnect`
-2. Importer `database/schema.sql` dans phpMyAdmin
-3. Copier `config/db.example.php` vers `config/db.php` et renseigner les accès
+2. `bash database/install.sh` : crée la base, importe le schéma et génère `config/db.php`
+3. `bash database/create_admin.sh` : crée un compte super_admin (ou admin d'agence)
 4. Ouvrir `http://localhost/fleetconnect/`
+
+Réinitialiser la base de développement : `bash database/install.sh --reset` (efface les données).
 
 ## Structure
 ```
@@ -28,3 +33,19 @@ docs/       cahier des charges, MCD, maquettes
 - Tout formulaire POST contient `csrf_field()` et appelle `csrf_verify()`
 - Branches : `main` (stable), `develop`, `feature/<nom>`
 - Commits : `feat:`, `fix:`, `docs:`, `refactor:`
+
+## Authentification (Sprint 1)
+- Rôles : `client`, `agence_admin`, `super_admin`
+- Mots de passe : `password_hash` (bcrypt), 8 à 72 caractères
+- Session : `session_regenerate_id` à la connexion, cookies HttpOnly + SameSite
+- Déconnexion : POST + jeton CSRF uniquement
+- Protéger une page : `require_login()` ou `require_role(ROLE_AGENCE, ROLE_SUPER)`
+
+## Sprints
+- [x] Sprint 0 : base de données, squelette, installation
+- [x] Sprint 1 : inscription, connexion, rôles
+- [ ] Sprint 2 : catalogue, filtres, disponibilité par dates
+- [ ] Sprint 3 : réservation
+- [ ] Sprint 4 : espace agence (CRUD flotte)
+- [ ] Sprint 5 : gestion des réservations, tableau de bord
+- [ ] Sprint 6 : contrat PDF, notifications, abonnements
