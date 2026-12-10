@@ -19,9 +19,23 @@ $pageTitle = $pageTitle ?? APP_NAME;
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="nav">
-            <ul class="navbar-nav ms-auto">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
                 <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/index.php">Catalogue</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Connexion</a></li>
+                <?php if (is_logged_in()): ?>
+                    <?php if (has_role(ROLE_AGENCE, ROLE_SUPER)): ?>
+                        <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/admin/index.php">Administration</a></li>
+                    <?php endif; ?>
+                    <li class="nav-item"><span class="navbar-text px-lg-2"><?= e(current_user()['nom']) ?></span></li>
+                    <li class="nav-item">
+                        <form method="post" action="<?= BASE_URL ?>/logout.php" class="d-inline">
+                            <?= csrf_field() ?>
+                            <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
+                        </form>
+                    </li>
+                <?php else: ?>
+                    <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/login.php">Connexion</a></li>
+                    <li class="nav-item"><a class="btn btn-primary btn-sm" href="<?= BASE_URL ?>/register.php">Inscription</a></li>
+                <?php endif; ?>
             </ul>
         </div>
     </div>
