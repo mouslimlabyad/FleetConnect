@@ -30,3 +30,5 @@
 | 26 | Agence sans abonnement en cours : lecture seule (toute requête POST du back-office refusée), voitures masquées | Garder l'accès aux données et au contrat, sans laisser vendre sans payer | Appliqué |
 | 27 | Limite de connexion par (email, IP) et par IP, pas par email seul | Un blocage par email seul permettrait de bloquer le compte de quelqu'un d'autre | Appliqué |
 | 28 | Paiement des abonnements hors plateforme, saisi par le super admin avec une note | Pas de contrat bancaire pour le moment (voir 13) | Appliqué, à revoir |
+| 29 | Notifications dans l'application + liens WhatsApp préremplis, pas d'email ni d'API WhatsApp payante pour l'instant | WampServer n'envoie pas d'email sans configuration SMTP ; WhatsApp est le canal réel des clients | Appliqué |
+| 30 | Ouvrir les notifications ne les marque pas comme lues (bouton en POST) | Une requête GET ne modifie jamais de données | Appliqué |

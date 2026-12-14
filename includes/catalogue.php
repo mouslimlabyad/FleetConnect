@@ -124,6 +124,7 @@ function rechercher_vehicules(PDO $pdo, array $f): array
     $where  = ["v.statut = 'actif'", 'a.actif = 1', sql_abonnement_en_cours('a')];
     $params = [];
 
+    if (($f['agence'] ?? null) !== null) { $where[] = 'a.id = :agence';   $params[':agence'] = (int)$f['agence']; }
     if ($f['ville'] !== null)     { $where[] = 'a.ville = :ville';             $params[':ville'] = $f['ville']; }
     if ($f['boite'] !== null)     { $where[] = 'v.boite_vitesse = :boite';     $params[':boite'] = $f['boite']; }
     if ($f['carburant'] !== null) { $where[] = 'v.carburant = :carburant';     $params[':carburant'] = $f['carburant']; }
@@ -207,7 +208,10 @@ function vehicule_url(string $page, int $id, ?string $debut, ?string $fin): stri
 function whatsapp_url(?string $numero, string $message): ?string
 {
     $digits = preg_replace('/\D+/', '', (string)$numero);
-    return $digits !== '' ? 'https://wa.me/' . $digits . '?text=' . rawurlencode($message) : null;
+    if (preg_match('/^0[5-7]\d{8}$/', $digits)) {
+        $digits = '212' . substr($digits, 1);          // Moroccan local number 06... -> 2126...
+    }
+    return strlen($digits) >= 8 ? 'https://wa.me/' . $digits . '?text=' . rawurlencode($message) : null;
 }
 
 /** Neutral car silhouette, shown until the agency uploads a photo. */
@@ -226,3 +230,32 @@ function vehicule_media(array $v): string
     }
     return car_silhouette();
 }
+
+/** A public agency (active, subscription in force) by its slug, with its number of cars, or null. */
+function trouver_agence_publique(PDO $pdo, string $slug): ?array
+{
+    if (!preg_match('/^[a-z0-9-]{2,140}$/', $slug)) {
+        return null;
+    }
+    $stmt = $pdo->prepare(
+        "SELECT a.*, (SELECT COUNT(*) FROM vehicules v WHERE v.id_agence = a.id AND v.statut = 'actif') AS nb_vehicules
+         FROM agences a WHERE a.slug = ? AND a.actif = 1 AND " . sql_abonnement_en_cours('a')
+    );
+    $stmt->execute([$slug]);
+    return $stmt->fetch() ?: null;
+}
+
+/** Link to the public page of an agency. */
+function agence_url(string $slug): string
+{
+    return BASE_URL . '/agence.php?a=' . rawurlencode($slug);
+}
+
+/** Absolute URL of the current site (for sharing). */
+function url_absolue(string $chemin): string
+{
+    $https  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    $hote   = preg_replace('/[^a-zA-Z0-9.\-:\[\]]/', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
+    return ($https ? 'https' : 'http') . '://' . $hote . $chemin;
+}
+

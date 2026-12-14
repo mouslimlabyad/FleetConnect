@@ -129,5 +129,23 @@ Base existante : `bash database/migrate.sh` (applique `002_...`). Nouvelle base 
 | Super admin : offre Pro, actif, date de fin, note | « Abonnement mis à jour », ligne dans l'historique, voitures de nouveau visibles |
 | Formulaire d'abonnement sans jeton CSRF, ou compte agence | 403 |
 
-## Sprint 7 et suivants
+## Page publique d'agence et notifications (Sprint 7)
+Base existante : `bash database/migrate.sh` (applique `004_...`).
+
+| Test | Attendu |
+|---|---|
+| `agence.php?a=atlas-auto-location` | Logo ou initiale, adresse, horaires, présentation, voitures de cette agence seulement |
+| Dates choisies sur la page agence | Seules les voitures libres de l'agence s'affichent |
+| Agence inconnue, suspendue ou nom bizarre dans l'URL | Page 404 |
+| Nom d'agence sur une carte du catalogue | Ouvre la page de l'agence |
+| Espace agence > Ma page publique | Lien à copier, partage WhatsApp, modification des textes, du contact et du logo |
+| Téléphone ou email invalide | Refusé |
+| Agence B enregistre sa page | Seule la page de B change |
+| Client envoie une demande | Tous les admins de l'agence reçoivent une notification (pastille dans le menu) |
+| Agence accepte ou refuse | Le client reçoit une notification, avec le motif en cas de refus |
+| Client annule | L'agence reçoit une notification |
+| Ouvrir la page Notifications | Ne marque rien comme lu ; le bouton « Tout marquer comme lu » le fait (POST + CSRF) |
+| Bouton « Prévenir sur WhatsApp » dans la liste des réservations | Message prêt pour le client ; un numéro 06... devient 2126... |
+
+## Sprint 8 et suivants
 À compléter au fur et à mesure.

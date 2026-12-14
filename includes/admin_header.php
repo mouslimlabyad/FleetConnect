@@ -9,6 +9,7 @@ $liens = [
     'reservations' => ['reservations.php', 'Réservations'],
     'vehicules'    => ['vehicules.php', 'Flotte'],
     'abonnement'   => ['abonnement.php', 'Abonnement'],
+    'page'         => ['page-agence.php', 'Ma page publique'],
 ];
 if (has_role(ROLE_SUPER)) {
     $liens['abonnements'] = ['abonnements.php', 'Toutes les agences'];
@@ -52,6 +53,8 @@ $abonnementHeader = $agenceCour ? agence_abonnement($pdo, (int)$agenceCour['id']
             <?php foreach ($liens as $cle => [$href, $label]): ?>
                 <a href="<?= BASE_URL ?>/admin/<?= $href ?>" <?= $adminPage === $cle ? 'aria-current="page" class="active"' : '' ?>><?= e($label) ?></a>
             <?php endforeach; ?>
+            <?php $nbNotif = notifications_non_lues($pdo, (int)current_user()['id']); ?>
+            <a href="<?= BASE_URL ?>/notifications.php" <?= $adminPage === 'notifications' ? 'aria-current="page" class="active"' : '' ?>>Notifications<?php if ($nbNotif): ?> <span class="badge-count"><?= $nbNotif ?></span><?php endif; ?></a>
             <a href="<?= BASE_URL ?>/index.php">Voir le site public</a>
         </nav>
         <div class="admin-user">

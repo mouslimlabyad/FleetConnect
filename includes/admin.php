@@ -174,7 +174,16 @@ function changer_statut_reservation(PDO $pdo, int $idAgence, int $idResa, string
         $params[':today'] = date('Y-m-d');
     }
     $stmt->execute($params);
-    return $stmt->rowCount() === 1;
+    $ok = $stmt->rowCount() === 1;
+    if ($ok && in_array($action, ['accepter', 'refuser', 'annuler'], true) && $r = reservation_pour_notif($pdo, $idResa)) {
+        $textes = [
+            'accepter' => 'Réservation confirmée par ' . $r['agence_nom'] . ' : ' . resume_reservation($r) . '.',
+            'refuser'  => 'Demande refusée par ' . $r['agence_nom'] . ' : ' . resume_reservation($r) . ($r['note_agence'] ? ' (' . $r['note_agence'] . ')' : '') . '.',
+            'annuler'  => 'Réservation annulée par ' . $r['agence_nom'] . ' : ' . resume_reservation($r) . '.',
+        ];
+        notifier($pdo, (int)$r['id_utilisateur'], $textes[$action], 'mes-reservations.php#resa-' . $idResa);
+    }
+    return $ok;
 }
 
 /* ---------------- Fleet ---------------- */
@@ -300,7 +309,7 @@ function enregistrer_photo(array $file, string $racine, string $sousDossier = PH
 /** Delete a stored photo (only inside the uploads folder). */
 function supprimer_photo(?string $chemin, string $racine): void
 {
-    if ($chemin && preg_match('#^uploads/(vehicules|etats)/[a-f0-9]{32}\.(jpg|png|webp)$#', $chemin)) {
+    if ($chemin && preg_match('#^uploads/(vehicules|etats|logos)/[a-f0-9]{32}\.(jpg|png|webp)$#', $chemin)) {
         @unlink(rtrim($racine, '/') . '/' . $chemin);
     }
 }

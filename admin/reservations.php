@@ -91,6 +91,17 @@ $bouton = function (array $r, string $action, string $label, string $classe, ?st
                             <?php if (in_array($r['statut_reservation'], ['validee', 'terminee'], true)): ?>
                                 <a class="btn btn-sm btn-outline-light" href="<?= BASE_URL ?>/admin/reservation.php?id=<?= (int)$r['id'] ?>">Dossier</a>
                             <?php endif; ?>
+                            <?php
+                            $msgClient = match ($r['statut_reservation']) {
+                                'validee' => "Bonjour {$r['client_nom']}, votre réservation de la {$r['marque']} {$r['modele']} du " . date('d/m', strtotime($r['date_debut'])) . ' au ' . date('d/m', strtotime($r['date_fin'])) . ' est confirmée. À bientôt !',
+                                'refusee' => "Bonjour {$r['client_nom']}, la {$r['marque']} {$r['modele']} n'est pas disponible du " . date('d/m', strtotime($r['date_debut'])) . ' au ' . date('d/m', strtotime($r['date_fin'])) . '. Nous pouvons vous proposer une autre voiture.',
+                                default   => null,
+                            };
+                            $waClient = $msgClient ? whatsapp_url($r['client_tel'], $msgClient) : null;
+                            ?>
+                            <?php if ($waClient): ?>
+                                <a class="btn btn-sm btn-outline-light" href="<?= e($waClient) ?>" target="_blank" rel="noopener">Prévenir sur WhatsApp</a>
+                            <?php endif; ?>
                             </div>
                         </td>
                     </tr>
