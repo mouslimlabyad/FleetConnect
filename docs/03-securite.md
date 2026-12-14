@@ -1,0 +1,44 @@
+# 3. Sécurité : checklist
+
+À relire pour **chaque nouvelle page ou fonctionnalité**. Une page n'est pas terminée tant que toutes les cases applicables ne sont pas cochées.
+
+## Pour chaque page
+- [ ] Requêtes SQL uniquement avec `prepare()` / `execute()`
+- [ ] Toute sortie HTML passée par `e()`
+- [ ] Formulaires POST : `csrf_field()` + `csrf_verify()`
+- [ ] Aucune modification de données par une requête GET
+- [ ] Page protégée : `require_login()` ou `require_role()` en haut du fichier
+- [ ] Back-office : filtre `id_agence` de la **session** sur chaque requête
+- [ ] Modification ou suppression : propriété de la ligne vérifiée (appartient à mon agence ou à moi)
+- [ ] Entrées validées côté serveur (type, longueur, format, valeurs autorisées)
+- [ ] Erreurs techniques dans `error_log()`, message générique pour l'utilisateur
+
+## Authentification et sessions (Sprint 1, fait)
+- [x] Mots de passe : `password_hash()` / `password_verify()`, 8 à 72 caractères
+- [x] `session_regenerate_id(true)` à la connexion
+- [x] Cookies de session HttpOnly + SameSite
+- [x] Même message d'erreur si l'email est inconnu ou si le mot de passe est faux
+- [x] Déconnexion par POST + CSRF
+- [x] Comptes admin créés uniquement par script (`create_admin.sh`), jamais par un formulaire public
+- [ ] Limitation des tentatives de connexion (Sprint 6)
+- [ ] Mot de passe oublié (plus tard)
+
+## Fichiers envoyés (photos de véhicules, Sprint 4)
+- [ ] Extensions autorisées : `jpg`, `jpeg`, `png`, `webp` uniquement
+- [ ] Type MIME vérifié côté serveur (`finfo`), pas seulement l'extension
+- [ ] Taille maximale (2 Mo)
+- [ ] Fichier **renommé** avec un nom aléatoire, jamais le nom d'origine
+- [ ] Dossier `uploads/` sans exécution de PHP (fichier `.htaccess`)
+
+## Base de données
+- [ ] L'application utilise un utilisateur dédié (`fleet_app`), **pas `root`**, avec seulement `SELECT, INSERT, UPDATE, DELETE`
+- [ ] Sauvegarde automatique de la base avant chaque mise en production
+
+## Production
+- [ ] `APP_ENV = 'prod'` (erreurs masquées)
+- [ ] HTTPS partout, cookie de session avec l'option `secure`
+- [ ] `config/db.php` hors du dépôt Git, mots de passe uniques et forts
+- [ ] Dépôt GitHub privé
+
+## Données personnelles
+On ne collecte que le nécessaire (nom, email, téléphone, pièces du locataire si le contrat l'exige). Conformité à la loi 09-08 (CNDP) : à faire valider par un professionnel avant le lancement.

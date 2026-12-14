@@ -1,0 +1,16 @@
+# Documentation du projet FleetConnect
+
+Ce dossier contient les règles du projet. **On les relit avant chaque sprint** et on les met à jour quand une décision change.
+
+| Fichier | Contenu |
+|---|---|
+| `01-regles-de-codage.md` | Conventions PHP, SQL, HTML/CSS, structure des fichiers |
+| `02-workflow-git.md` | Branches, commits, pull requests, versions |
+| `03-securite.md` | Checklist de sécurité à appliquer à chaque page |
+| `04-base-de-donnees.md` | Conventions BDD, migrations, règle multi-agences |
+| `05-definition-of-done.md` | Quand un sprint est considéré comme terminé |
+| `06-decisions.md` | Journal des décisions importantes et de leurs raisons |
+| `tests-manuels.md` | Scénarios de test à rejouer avant chaque version |
+| `CHANGELOG.md` | Historique des versions |
+
+Règle d'or : **une règle qui n'est pas écrite ici n'existe pas**. Si on prend une nouvelle décision, on l'ajoute ici dans le même commit.

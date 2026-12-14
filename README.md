@@ -16,6 +16,9 @@ WampServer avec PHP 8.1+ et les extensions `pdo_mysql` et `mbstring` activées.
 
 Réinitialiser la base de développement : `bash database/install.sh --reset` (efface les données).
 
+## Documentation
+Les règles du projet (codage, Git, sécurité, base de données, tests) sont dans le dossier [`docs/`](docs/README.md). À lire avant de contribuer.
+
 ## Structure
 ```
 config/     configuration et connexion BDD
@@ -24,7 +27,7 @@ admin/      back-office (dark mode)
 assets/     css, js, images
 uploads/    photos des véhicules (non versionné)
 database/   schéma SQL et migrations
-docs/       cahier des charges, MCD, maquettes
+docs/       règles du projet, décisions, tests
 ```
 
 ## Règles de développement
