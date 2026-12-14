@@ -23,10 +23,11 @@ function redirect_to(string $url): never
     exit;
 }
 
-/** Format a price in Moroccan dirhams. */
+/** Format a price in Moroccan dirhams. Whole amounts are shown without decimals (250 MAD). */
 function money(float $amount): string
 {
-    return number_format($amount, 2, ',', ' ') . ' MAD';
+    $decimals = fmod($amount, 1.0) == 0.0 ? 0 : 2;
+    return number_format($amount, $decimals, ',', "\u{202F}") . "\u{00A0}MAD";
 }
 
 /* ---------- CSRF protection ---------- */

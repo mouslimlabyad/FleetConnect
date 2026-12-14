@@ -8,8 +8,8 @@ if (!$v) {
     http_response_code(404);
     $pageTitle = 'Véhicule introuvable';
     require __DIR__ . '/includes/header.php';
-    echo '<div class="empty-state text-center p-5 rounded-4"><p class="h5">Ce véhicule n\'existe pas ou n\'est plus disponible.</p>'
-       . '<a class="btn btn-primary mt-2" href="' . BASE_URL . '/index.php">Retour au catalogue</a></div>';
+    echo '<div class="container pt-4"><div class="empty-state text-center p-5"><p class="h5">Cette voiture n\'existe pas ou n\'est plus proposée.</p>'
+       . '<a class="btn btn-primary mt-2" href="' . BASE_URL . '/index.php">Voir les voitures</a></div></div>';
     require __DIR__ . '/includes/footer.php';
     exit;
 }
@@ -29,21 +29,18 @@ $today     = date('Y-m-d');
 
 require __DIR__ . '/includes/header.php';
 ?>
+<div class="container pt-4">
 <nav aria-label="Fil d'Ariane" class="mb-3">
-    <a href="<?= e(catalogue_url(['debut' => $debut, 'fin' => $fin, 'tri' => 'prix_asc', 'page' => 1])) ?>">&larr; Retour au catalogue</a>
+    <a href="<?= e(catalogue_url(['debut' => $debut, 'fin' => $fin, 'tri' => 'prix_asc', 'page' => 1])) ?>">Retour aux voitures</a>
 </nav>
 
 <div class="row g-4">
     <div class="col-lg-7">
-        <?php if ($v['image_url']): ?>
-            <img class="vehicle-hero rounded-4 w-100" src="<?= e(BASE_URL . '/' . $v['image_url']) ?>" alt="<?= e($nom) ?>">
-        <?php else: ?>
-            <div class="vehicle-hero vehicle-placeholder rounded-4" aria-hidden="true"><?= e(vehicule_initiales($v)) ?></div>
-        <?php endif; ?>
+        <div class="vehicle-hero"><?= vehicule_media($v) ?></div>
 
-        <div class="card border-0 shadow-sm mt-4">
-            <div class="card-body">
-                <h2 class="h6 text-uppercase text-muted mb-3">Caractéristiques</h2>
+        <div class="panel mt-4">
+            <div class="p-4">
+                <h2 class="panel-title">Caractéristiques</h2>
                 <dl class="row spec-list mb-0">
                     <dt class="col-6 col-sm-4">Boîte</dt><dd class="col-6 col-sm-8"><?= e(BOITES[$v['boite_vitesse']] ?? $v['boite_vitesse']) ?></dd>
                     <dt class="col-6 col-sm-4">Carburant</dt><dd class="col-6 col-sm-8"><?= e(CARBURANTS[$v['carburant']] ?? $v['carburant']) ?></dd>
@@ -56,23 +53,24 @@ require __DIR__ . '/includes/header.php';
             </div>
         </div>
 
-        <div class="card border-0 shadow-sm mt-4">
-            <div class="card-body">
-                <h2 class="h6 text-uppercase text-muted mb-3">Agence</h2>
+        <div class="panel mt-4">
+            <div class="p-4">
+                <h2 class="panel-title">L'agence</h2>
                 <p class="mb-1 fw-semibold"><?= e($v['agence_nom']) ?></p>
-                <p class="text-muted mb-3"><?= e(trim(($v['adresse'] ?? '') . ' · ' . $v['ville'], ' ·')) ?></p>
+                <p class="text-muted mb-3"><?= e(trim(($v['adresse'] ?? '') !== '' ? $v['adresse'] : $v['ville'])) ?></p>
                 <?php if ($whatsapp): ?>
-                    <a class="btn btn-success btn-sm" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener">Contacter sur WhatsApp</a>
+                    <a class="btn btn-ghost btn-sm" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener">Écrire à l'agence sur WhatsApp</a>
                 <?php endif; ?>
             </div>
         </div>
     </div>
 
     <div class="col-lg-5">
-        <div class="card border-0 shadow-sm booking-box">
-            <div class="card-body p-4">
+        <div class="panel booking-box">
+            <div class="p-4">
                 <h1 class="h3 mb-1"><?= e($nom) ?></h1>
-                <p class="price mb-3"><?= money((float)$v['prix_jour']) ?><span class="price-unit"> / jour</span></p>
+                <p class="text-muted mb-2"><?= e($v['agence_nom']) ?>, <?= e($v['ville']) ?></p>
+                <p class="price mb-4"><?= money((float)$v['prix_jour']) ?> <span class="price-unit">/ jour</span></p>
 
                 <?php if ($erreur): ?>
                     <div class="alert alert-warning py-2"><?= e($erreur) ?></div>
@@ -90,22 +88,22 @@ require __DIR__ . '/includes/header.php';
                             <input class="form-control" type="date" id="fin" name="fin" min="<?= $today ?>" value="<?= e($fin ?? '') ?>" required>
                         </div>
                         <div class="col-12">
-                            <button class="btn btn-outline-primary w-100" type="submit">Vérifier la disponibilité</button>
+                            <button class="btn btn-ghost w-100" type="submit">Vérifier ces dates</button>
                         </div>
                     </div>
                 </form>
 
                 <?php if ($disponible === true): ?>
                     <div class="alert alert-success py-2 mb-3">
-                        Disponible pour <?= $nbJours ?> jour<?= $nbJours > 1 ? 's' : '' ?>.
+                        <span class="badge-free">Libre</span> Disponible pour <?= $nbJours ?> jour<?= $nbJours > 1 ? 's' : '' ?>.
                         Total : <strong><?= money((float)$v['prix_jour'] * $nbJours) ?></strong>
                     </div>
                 <?php elseif ($disponible === false): ?>
-                    <div class="alert alert-danger py-2 mb-3">Déjà réservé sur ces dates. Essayez une autre période.</div>
+                    <div class="alert alert-danger py-2 mb-3"><span class="badge-busy">Occupée</span> Déjà réservé sur ces dates. Essayez une autre période.</div>
                 <?php endif; ?>
 
                 <?php if ($disponible !== false): ?>
-                    <a class="btn btn-primary btn-lg w-100" href="<?= e(vehicule_url('reserver.php', (int)$v['id'], $debut, $fin)) ?>">Réserver</a>
+                    <a class="btn btn-primary btn-lg w-100" href="<?= e(vehicule_url('reserver.php', (int)$v['id'], $debut, $fin)) ?>">Réserver cette voiture</a>
                     <?php if (!is_logged_in()): ?>
                         <p class="small text-muted text-center mt-2 mb-0">Vous devrez vous connecter ou créer un compte gratuit.</p>
                     <?php endif; ?>
@@ -113,6 +111,7 @@ require __DIR__ . '/includes/header.php';
             </div>
         </div>
     </div>
+</div>
 </div>
 <script src="<?= BASE_URL ?>/assets/js/dates.js"></script>
 <?php require __DIR__ . '/includes/footer.php'; ?>

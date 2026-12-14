@@ -27,14 +27,15 @@ $today      = date('Y-m-d');
 
 require __DIR__ . '/includes/header.php';
 ?>
-<nav class="mb-3"><a href="<?= e(vehicule_url('vehicule.php', (int)$v['id'], $debut, $fin)) ?>">&larr; Retour au véhicule</a></nav>
+<div class="container pt-4">
+<nav class="mb-3"><a href="<?= e(vehicule_url('vehicule.php', (int)$v['id'], $debut, $fin)) ?>">Retour à la voiture</a></nav>
 
 <div class="row justify-content-center">
     <div class="col-lg-7">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-4">
+        <div class="panel">
+            <div class="p-4">
                 <h1 class="h4 mb-1">Réserver : <?= e($nom) ?></h1>
-                <p class="text-muted mb-4"><?= e($v['agence_nom']) ?> · <?= e($v['ville']) ?></p>
+                <p class="text-muted mb-4"><?= e($v['agence_nom']) ?>, <?= e($v['ville']) ?></p>
 
                 <?php if (!$estClient): ?>
                     <div class="alert alert-info mb-0">
@@ -59,7 +60,7 @@ require __DIR__ . '/includes/header.php';
                                 <input class="form-control" type="date" id="fin" name="fin" min="<?= $today ?>" value="<?= e($fin ?? '') ?>" required>
                             </div>
                             <div class="col-12 col-md-4">
-                                <button class="btn btn-outline-primary w-100" type="submit">Calculer</button>
+                                <button class="btn btn-ghost w-100" type="submit">Calculer le prix</button>
                             </div>
                         </div>
                     </form>
@@ -72,7 +73,7 @@ require __DIR__ . '/includes/header.php';
                                 <tr><th scope="row">Période</th><td>du <?= e(date('d/m/Y', strtotime($debut))) ?> au <?= e(date('d/m/Y', strtotime($fin))) ?></td></tr>
                                 <tr><th scope="row">Durée</th><td><?= $nbJours ?> jour<?= $nbJours > 1 ? 's' : '' ?> × <?= money((float)$v['prix_jour']) ?></td></tr>
                                 <tr><th scope="row">Caution (rendue au retour)</th><td><?= money((float)$v['caution']) ?></td></tr>
-                                <tr class="table-light"><th scope="row">Total de la location</th><td class="fw-bold"><?= money($total) ?></td></tr>
+                                <tr class="total"><th scope="row">Total de la location</th><td><?= money($total) ?></td></tr>
                             </tbody>
                         </table>
                         <button class="btn btn-primary btn-lg w-100" type="button" disabled>Confirmer la réservation</button>
@@ -85,6 +86,7 @@ require __DIR__ . '/includes/header.php';
             </div>
         </div>
     </div>
+</div>
 </div>
 <script src="<?= BASE_URL ?>/assets/js/dates.js"></script>
 <?php require __DIR__ . '/includes/footer.php'; ?>
