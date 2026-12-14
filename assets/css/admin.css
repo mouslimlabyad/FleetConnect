@@ -1,0 +1,123 @@
+/* FleetConnect - back-office (dark). Same tokens as the public site, see docs/07-design.md.
+   Yellow = action, cyan = data. Glass cards: translucent surface + blur. */
+:root {
+    --fc-asphalt: #1E2227;
+    --fc-night: #14171B;
+    --fc-bitume: #2B3038;
+    --fc-marking: #F5C518;
+    --fc-marking-dark: #D9A900;
+    --fc-data: #2EC5D3;
+    --fc-text: #E9ECEF;
+    --fc-muted: #9AA4AF;
+    --fc-line: rgba(255, 255, 255, .09);
+    --fc-glass: rgba(43, 48, 56, .55);
+    --fc-free: #3FD6A6;
+    --fc-busy: #FF7A59;
+    --fc-font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bs-body-font-family: var(--fc-font);
+    --bs-body-bg: var(--fc-night);
+    --bs-body-color: var(--fc-text);
+    --bs-border-color: var(--fc-line);
+    --bs-secondary-color: var(--fc-muted);
+    --bs-link-color-rgb: 46, 197, 211;
+    --bs-link-hover-color-rgb: 120, 225, 235;
+}
+body.admin {
+    background:
+        radial-gradient(900px 500px at 85% -10%, rgba(46, 197, 211, .10), transparent 60%),
+        radial-gradient(700px 400px at -10% 110%, rgba(245, 197, 24, .06), transparent 60%),
+        var(--fc-night);
+    background-attachment: fixed;
+    color: var(--fc-text); font-family: var(--fc-font);
+}
+h1, h2, h3, .h1, .h2, .h3, .h4 { font-stretch: 112%; font-weight: 800; letter-spacing: -0.01em; }
+.num, .table td { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--fc-marking); outline-offset: 2px; }
+
+/* Layout: sidebar + content */
+.admin-shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+.admin-side { background: rgba(20, 23, 27, .85); border-right: 1px solid var(--fc-line); padding: 1.5rem 1.1rem;
+              display: flex; flex-direction: column; gap: 1.5rem; position: sticky; top: 0; height: 100vh; }
+.admin-brand { color: #fff; text-decoration: none; font-stretch: 125%; font-weight: 800; font-size: 1.25rem; }
+.fc-brand-mark { display: inline-block; width: 22px; height: 6px; margin-right: 8px; vertical-align: middle;
+                 background: repeating-linear-gradient(90deg, var(--fc-marking) 0 8px, transparent 8px 12px); }
+.admin-agency .form-label { font-size: .8rem; color: var(--fc-muted); margin-bottom: .25rem; }
+.admin-agency-name { font-weight: 700; margin: 0; }
+.admin-agency-name span { display: block; font-weight: 400; color: var(--fc-muted); font-size: .9rem; }
+.admin-nav { display: flex; flex-direction: column; gap: .2rem; }
+.admin-nav a { color: var(--fc-muted); text-decoration: none; padding: .55rem .75rem; border-radius: 10px; font-weight: 600; }
+.admin-nav a:hover { color: #fff; background: rgba(255,255,255,.05); }
+.admin-nav a.active { color: var(--fc-night); background: var(--fc-marking); }
+.admin-nav a:last-child { margin-top: .75rem; font-weight: 500; }
+.admin-user { margin-top: auto; display: grid; gap: .5rem; color: var(--fc-muted); font-size: .9rem; }
+.admin-main { padding: 2rem clamp(1rem, 3vw, 2.5rem) 3rem; min-width: 0; }
+.admin-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.75rem; }
+.admin-head h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.admin-head p { color: var(--fc-muted); margin: .25rem 0 0; }
+
+/* Glass cards */
+.glass { background: var(--fc-glass); border: 1px solid var(--fc-line); border-radius: 16px;
+         backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.glass-pad { padding: 1.25rem 1.4rem; }
+.glass-title { font-size: 1rem; font-stretch: 100%; font-weight: 700; margin-bottom: 1rem; }
+
+/* KPI: the number is the data, in cyan */
+.kpi { padding: 1.1rem 1.25rem; height: 100%; }
+.kpi-label { color: var(--fc-muted); font-size: .88rem; margin-bottom: .35rem; }
+.kpi-value { font-size: clamp(1.35rem, 5vw, 2rem); overflow-wrap: anywhere; font-weight: 800; font-stretch: 112%; color: var(--fc-data); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi-value small { font-size: .95rem; color: var(--fc-muted); font-weight: 500; font-stretch: 100%; }
+.kpi-alert .kpi-value { color: var(--fc-marking); }
+.meter { height: 6px; background: rgba(255,255,255,.08); border-radius: 99px; margin-top: .6rem; overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--fc-data); border-radius: 99px; }
+
+/* Buttons */
+.btn { font-weight: 600; border-radius: 10px; }
+.btn-primary {
+    --bs-btn-color: var(--fc-night); --bs-btn-bg: var(--fc-marking); --bs-btn-border-color: var(--fc-marking);
+    --bs-btn-hover-color: var(--fc-night); --bs-btn-hover-bg: var(--fc-marking-dark); --bs-btn-hover-border-color: var(--fc-marking-dark);
+    --bs-btn-active-color: var(--fc-night); --bs-btn-active-bg: var(--fc-marking-dark); --bs-btn-active-border-color: var(--fc-marking-dark);
+}
+.btn-accept { --bs-btn-color: var(--fc-night); --bs-btn-bg: var(--fc-free); --bs-btn-border-color: var(--fc-free);
+              --bs-btn-hover-bg: #2fbf92; --bs-btn-hover-border-color: #2fbf92; --bs-btn-hover-color: var(--fc-night); }
+.btn-refuse { --bs-btn-color: var(--fc-busy); --bs-btn-border-color: rgba(255,122,89,.5); --bs-btn-hover-bg: rgba(255,122,89,.12);
+              --bs-btn-hover-color: var(--fc-busy); --bs-btn-hover-border-color: var(--fc-busy); }
+
+/* Tables */
+.table { --bs-table-bg: transparent; --bs-table-color: var(--fc-text); --bs-table-border-color: var(--fc-line);
+         --bs-table-hover-bg: rgba(255,255,255,.03); margin: 0; }
+.table th { color: var(--fc-muted); font-weight: 600; font-size: .85rem; border-bottom-color: rgba(255,255,255,.14); }
+.table td { vertical-align: middle; }
+.cell-sub { display: block; color: var(--fc-muted); font-size: .85rem; }
+
+/* Status pills (same names as the public site) */
+.status { display: inline-block; border-radius: 999px; padding: .2rem .7rem; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.status-en_attente { background: rgba(245,197,24,.16); color: var(--fc-marking); }
+.status-validee    { background: rgba(63,214,166,.14); color: var(--fc-free); }
+.status-refusee, .status-annulee { background: rgba(255,122,89,.14); color: var(--fc-busy); }
+.status-terminee, .status-archive { background: rgba(255,255,255,.08); color: var(--fc-muted); }
+.status-actif { background: rgba(46,197,211,.14); color: var(--fc-data); }
+.status-maintenance { background: rgba(245,197,24,.16); color: var(--fc-marking); }
+
+/* Filters as tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.tabs a { color: var(--fc-muted); text-decoration: none; padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--fc-line); font-size: .9rem; }
+.tabs a[aria-current="page"] { color: var(--fc-night); background: var(--fc-text); border-color: var(--fc-text); }
+
+/* Forms */
+.form-control, .form-select { background-color: rgba(20,23,27,.6); border-color: rgba(255,255,255,.14); color: var(--fc-text); }
+.form-control:focus, .form-select:focus { background-color: rgba(20,23,27,.8); border-color: var(--fc-marking); box-shadow: 0 0 0 3px rgba(245,197,24,.3); color: #fff; }
+.form-label { color: var(--fc-muted); font-weight: 600; font-size: .88rem; }
+.invalid-feedback { color: var(--fc-busy); }
+.thumb { width: 64px; height: 42px; border-radius: 8px; object-fit: cover; background: var(--fc-bitume); }
+
+.empty { color: var(--fc-muted); padding: 2rem; text-align: center; }
+
+@media (max-width: 991.98px) {
+    .admin-shell { grid-template-columns: 1fr; }
+    .admin-side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem; }
+    .admin-nav { flex-direction: row; flex-wrap: wrap; }
+    .admin-nav a:last-child { margin-top: 0; }
+    .admin-user { margin-top: 0; margin-left: auto; display: flex; align-items: center; }
+    .admin-agency { min-width: 220px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

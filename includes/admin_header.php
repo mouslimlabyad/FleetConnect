@@ -1,0 +1,61 @@
+<?php
+/** Back-office header (dark). Set $pageTitle and $adminPage before including. */
+$pageTitle   = $pageTitle ?? 'Espace agence';
+$adminPage   = $adminPage ?? '';
+$agenceCour  = agence_courante($pdo);
+$agencesList = has_role(ROLE_SUPER) ? agences_admin($pdo) : [];
+$liens = [
+    'dashboard'    => ['index.php', 'Tableau de bord'],
+    'reservations' => ['reservations.php', 'Réservations'],
+    'vehicules'    => ['vehicules.php', 'Flotte'],
+];
+?>
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14171B">
+    <meta name="robots" content="noindex">
+    <title><?= e($pageTitle) ?> | <?= e(APP_NAME) ?> agence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<?= BASE_URL ?>/assets/css/admin.css" rel="stylesheet">
+</head>
+<body class="admin">
+<a class="visually-hidden-focusable btn btn-primary position-absolute m-2" href="#contenu">Aller au contenu</a>
+<div class="admin-shell">
+    <aside class="admin-side">
+        <a class="admin-brand" href="<?= BASE_URL ?>/admin/index.php"><span class="fc-brand-mark" aria-hidden="true"></span><?= e(APP_NAME) ?></a>
+        <?php if ($agencesList): ?>
+            <form method="post" action="<?= BASE_URL ?>/admin/agence.php" class="admin-agency">
+                <?= csrf_field() ?>
+                <label class="form-label" for="agence">Agence</label>
+                <select class="form-select form-select-sm" id="agence" name="agence" onchange="this.form.submit()">
+                    <?php foreach ($agencesList as $a): ?>
+                        <option value="<?= (int)$a['id'] ?>" <?= (int)$a['id'] === (int)($agenceCour['id'] ?? 0) ? 'selected' : '' ?>><?= e($a['nom']) ?>, <?= e($a['ville']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <noscript><button class="btn btn-sm btn-outline-light mt-2" type="submit">Changer</button></noscript>
+            </form>
+        <?php elseif ($agenceCour): ?>
+            <p class="admin-agency-name"><?= e($agenceCour['nom']) ?><span><?= e($agenceCour['ville']) ?></span></p>
+        <?php endif; ?>
+        <nav class="admin-nav" aria-label="Espace agence">
+            <?php foreach ($liens as $cle => [$href, $label]): ?>
+                <a href="<?= BASE_URL ?>/admin/<?= $href ?>" <?= $adminPage === $cle ? 'aria-current="page" class="active"' : '' ?>><?= e($label) ?></a>
+            <?php endforeach; ?>
+            <a href="<?= BASE_URL ?>/index.php">Voir le site public</a>
+        </nav>
+        <div class="admin-user">
+            <span><?= e(current_user()['nom']) ?></span>
+            <form method="post" action="<?= BASE_URL ?>/logout.php">
+                <?= csrf_field() ?>
+                <button type="submit" class="btn btn-sm btn-outline-light w-100">Se déconnecter</button>
+            </form>
+        </div>
+    </aside>
+    <main id="contenu" class="admin-main">
+        <?= flash_render() ?>

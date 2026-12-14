@@ -29,12 +29,17 @@
 - [x] Annulation limitée au propriétaire, avant le départ, vérifiée dans la requête SQL
 - [x] Formulaires de réservation et d'annulation en POST + CSRF
 
-## Fichiers envoyés (photos de véhicules, Sprint 4)
-- [ ] Extensions autorisées : `jpg`, `jpeg`, `png`, `webp` uniquement
-- [ ] Type MIME vérifié côté serveur (`finfo`), pas seulement l'extension
-- [ ] Taille maximale (2 Mo)
-- [ ] Fichier **renommé** avec un nom aléatoire, jamais le nom d'origine
-- [ ] Dossier `uploads/` sans exécution de PHP (fichier `.htaccess`)
+## Espace agence (Sprint 4, fait)
+- [x] Agence lue dans la session, jamais dans l'URL ; chaque UPDATE vérifie `id_agence`
+- [x] Changements de statut limités aux transitions autorisées, vérifiées dans la requête SQL
+- [x] Retrait d'une voiture = archivage (pas de suppression d'historique)
+
+## Fichiers envoyés (photos de véhicules, Sprint 4, fait)
+- [x] Types autorisés : JPG, PNG, WEBP uniquement
+- [x] Type MIME vérifié côté serveur (`finfo` + `getimagesize`), pas seulement l'extension
+- [x] Taille maximale (2 Mo)
+- [x] Fichier **renommé** avec un nom aléatoire, jamais le nom d'origine
+- [x] Dossier `uploads/` sans exécution de PHP (fichier `.htaccess`)
 
 ## Base de données
 - [ ] L'application utilise un utilisateur dédié (`fleet_app`), **pas `root`**, avec seulement `SELECT, INSERT, UPDATE, DELETE`

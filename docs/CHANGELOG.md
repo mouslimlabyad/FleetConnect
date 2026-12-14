@@ -1,6 +1,15 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 4 : espace agence
+- Back-office sombre (verre dépoli, jaune pour l'action, cyan pour les données) avec menu latéral, responsive
+- Tableau de bord : demandes à traiter, voitures louées aujourd'hui, chiffre d'affaires et taux d'occupation du mois, prochains départs et retours
+- Réservations : accepter, refuser avec motif, marquer comme rendue, annuler ; filtres par statut
+- Flotte : ajouter, modifier, mettre en maintenance, retirer (archivage qui garde l'historique)
+- Photos : JPG/PNG/WEBP, 2 Mo max, type réel vérifié (finfo + getimagesize), nom aléatoire, ancienne photo supprimée ; `uploads/.htaccess` bloque l'exécution de code
+- Limite de voitures selon l'offre de l'agence
+- Isolation stricte entre agences : l'agence vient toujours de la session ; le super admin choisit l'agence dans un menu vérifié
+- Le client voit le motif de refus de l'agence
 ### Sprint 3 : réservation
 - Confirmation de réservation (POST + CSRF) créée dans une transaction avec verrou `SELECT … FOR UPDATE` : deux clients ne peuvent pas réserver la même voiture aux mêmes dates
 - Prix total et nombre de jours recalculés par le serveur, jamais lus dans le formulaire
