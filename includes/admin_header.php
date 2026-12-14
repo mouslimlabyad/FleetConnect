@@ -8,7 +8,12 @@ $liens = [
     'dashboard'    => ['index.php', 'Tableau de bord'],
     'reservations' => ['reservations.php', 'Réservations'],
     'vehicules'    => ['vehicules.php', 'Flotte'],
+    'abonnement'   => ['abonnement.php', 'Abonnement'],
 ];
+if (has_role(ROLE_SUPER)) {
+    $liens['abonnements'] = ['abonnements.php', 'Toutes les agences'];
+}
+$abonnementHeader = $agenceCour ? agence_abonnement($pdo, (int)$agenceCour['id']) : null;
 ?>
 <!DOCTYPE html>
 <html lang="fr" data-bs-theme="dark">
@@ -59,3 +64,10 @@ $liens = [
     </aside>
     <main id="contenu" class="admin-main">
         <?= flash_render() ?>
+        <?php if ($abonnementHeader && $adminPage !== 'abonnement'): $et = $abonnementHeader['etat']; ?>
+            <?php if (!$et['en_cours']): ?>
+                <div class="alert alert-danger">Abonnement <?= e(strtolower($et['libelle'])) ?> : l'espace est en lecture seule et vos voitures ne sont plus proposées. <a href="<?= BASE_URL ?>/admin/abonnement.php">Voir l'abonnement</a></div>
+            <?php elseif ($et['bientot']): ?>
+                <div class="alert alert-warning"><?= $et['statut'] === 'essai' ? 'Votre essai' : 'Votre abonnement' ?> se termine dans <?= (int)$et['jours'] ?> jour<?= $et['jours'] > 1 ? 's' : '' ?>. <a href="<?= BASE_URL ?>/admin/abonnement.php">Voir l'abonnement</a></div>
+            <?php endif; ?>
+        <?php endif; ?>

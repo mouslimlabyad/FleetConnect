@@ -59,7 +59,7 @@ function villes_disponibles(PDO $pdo): array
 {
     $sql = "SELECT DISTINCT a.ville FROM agences a
             JOIN vehicules v ON v.id_agence = a.id AND v.statut = 'actif'
-            WHERE a.actif = 1 AND a.statut_abonnement IN ('essai','actif')
+            WHERE a.actif = 1 AND " . sql_abonnement_en_cours('a') . "
             ORDER BY a.ville";
     return $pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN);
 }
@@ -121,7 +121,7 @@ function lire_filtres(array $get, array $villes): array
  */
 function rechercher_vehicules(PDO $pdo, array $f): array
 {
-    $where  = ["v.statut = 'actif'", 'a.actif = 1', "a.statut_abonnement IN ('essai','actif')"];
+    $where  = ["v.statut = 'actif'", 'a.actif = 1', sql_abonnement_en_cours('a')];
     $params = [];
 
     if ($f['ville'] !== null)     { $where[] = 'a.ville = :ville';             $params[':ville'] = $f['ville']; }
@@ -173,7 +173,7 @@ function trouver_vehicule_public(PDO $pdo, int $id): ?array
         "SELECT v.*, a.nom AS agence_nom, a.ville, a.adresse, a.telephone, a.whatsapp, a.slug AS agence_slug
          FROM vehicules v JOIN agences a ON a.id = v.id_agence
          WHERE v.id = ? AND v.statut = 'actif' AND a.actif = 1
-           AND a.statut_abonnement IN ('essai','actif')"
+           AND " . sql_abonnement_en_cours('a')
     );
     $stmt->execute([$id]);
     return $stmt->fetch() ?: null;

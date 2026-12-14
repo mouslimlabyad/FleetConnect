@@ -115,5 +115,19 @@ Base existante : `bash database/migrate.sh` (applique `002_...`). Nouvelle base 
 | Assurance qui expire dans moins de 30 jours, visite technique dépassée | Listées dans « Documents à renouveler » du tableau de bord |
 | Mettre à jour la date dans la fiche voiture | L'alerte disparaît |
 
-## Sprint 6 et suivants
+## Sprint 6 : connexion et abonnements
+| Test | Attendu |
+|---|---|
+| `migrate.sh` | « Applying 003_sprint6_securite_abonnements » |
+| 5 mauvais mots de passe pour le même email | 6e essai : « Trop de tentatives. Réessayez dans 15 minute(s). », code 429 |
+| Pendant le blocage, le bon mot de passe | Toujours refusé ; autre email depuis la même IP : accepté tant que l'IP a moins de 20 échecs |
+| Connexion réussie | Les échecs de cet email et de cette IP sont effacés |
+| Date de fin d'essai dans le passé | Voitures de l'agence absentes du catalogue, fiche voiture et réservation refusées |
+| Agence expirée ou suspendue : n'importe quel formulaire du back-office | Redirection vers « Abonnement », message « lecture seule » ; les pages restent consultables |
+| Essai qui se termine dans 7 jours ou moins | Bandeau jaune sur toutes les pages du back-office |
+| Super admin : activer sans date de fin, date invalide, offre inconnue | Refusé avec un message |
+| Super admin : offre Pro, actif, date de fin, note | « Abonnement mis à jour », ligne dans l'historique, voitures de nouveau visibles |
+| Formulaire d'abonnement sans jeton CSRF, ou compte agence | 403 |
+
+## Sprint 7 et suivants
 À compléter au fur et à mesure.

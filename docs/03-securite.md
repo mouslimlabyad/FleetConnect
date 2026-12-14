@@ -20,7 +20,7 @@
 - [x] Même message d'erreur si l'email est inconnu ou si le mot de passe est faux
 - [x] Déconnexion par POST + CSRF
 - [x] Comptes admin créés uniquement par script (`create_admin.sh`), jamais par un formulaire public
-- [ ] Limitation des tentatives de connexion (Sprint 6)
+- [x] Limitation des tentatives de connexion (Sprint 6) : 5 échecs par email et IP, 20 par IP, fenêtre de 15 minutes, réponse 429
 - [ ] Mot de passe oublié (plus tard)
 
 ## Réservations (Sprint 3, fait)

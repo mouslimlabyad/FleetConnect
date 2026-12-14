@@ -37,7 +37,7 @@ function creer_reservation(PDO $pdo, int $idClient, int $idVehicule, string $deb
             "SELECT v.id, v.id_agence, v.prix_jour
              FROM vehicules v JOIN agences a ON a.id = v.id_agence
              WHERE v.id = ? AND v.statut = 'actif' AND a.actif = 1
-               AND a.statut_abonnement IN ('essai','actif')
+               AND " . sql_abonnement_en_cours('a') . "
              FOR UPDATE"
         );
         $stmt->execute([$idVehicule]);

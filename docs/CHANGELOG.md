@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 6 : sécurité de connexion et abonnements
+- Limitation des tentatives de connexion : 5 échecs par email et adresse IP, 20 par IP, sur 15 minutes ; réponse 429 avec `Retry-After` ; les essais bloqués ne prolongent pas le blocage
+- Abonnement des agences : l'état réel est calculé (essai jusqu'à `fin_essai`, abonnement actif jusqu'à `fin_abonnement`) ; une agence sans abonnement en cours n'est plus visible sur le site et son espace passe en lecture seule
+- Page « Abonnement » pour l'agence (offre, statut, jours restants, voitures utilisées) et bandeau d'alerte 7 jours avant la fin
+- Page « Toutes les agences » pour le super admin : changer l'offre, le statut et les dates, avec historique
+- Migration `003` : `connexion_tentatives`, `agences.fin_abonnement`, `abonnement_historique`
+- Reporté au Sprint 7 : contrat PDF serveur, notifications
 ### Sprint 5 : contrat, état des lieux, caution, documents
 - Migrations de base de données : `database/migrate.sh` + table `schema_migrations` ; migration `002` (documents des véhicules, conducteur, caution, états des lieux, photos)
 - Dossier de réservation côté agence : conducteur (CIN/passeport, permis), caution (encaissée, rendue, retenue avec motif)

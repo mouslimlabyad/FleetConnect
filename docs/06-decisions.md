@@ -25,3 +25,8 @@
 | 21 | Les conditions générales du contrat sont un modèle | Elles doivent être relues par un juriste avant toute utilisation réelle | À faire avant le pilote |
 | 22 | On stocke les numéros de CIN et de permis, pas les scans | Moins de données sensibles (loi 09-08) | Appliqué |
 | 23 | Enregistrer l'état de retour termine la location | Une seule action pour l'agence au retour des clés | Appliqué |
+| 24 | Sprint 6 limité à la sécurité de connexion et aux abonnements ; contrat PDF serveur et notifications reportés au Sprint 7 | Choix du fondateur ; le PDF par le navigateur (décision 20) suffit en attendant | Appliqué |
+| 25 | L'état d'un abonnement est calculé à partir des dates, jamais réécrit par un visiteur | Pas de tâche planifiée à maintenir ; une agence expirée disparaît du site le jour même | Appliqué |
+| 26 | Agence sans abonnement en cours : lecture seule (toute requête POST du back-office refusée), voitures masquées | Garder l'accès aux données et au contrat, sans laisser vendre sans payer | Appliqué |
+| 27 | Limite de connexion par (email, IP) et par IP, pas par email seul | Un blocage par email seul permettrait de bloquer le compte de quelqu'un d'autre | Appliqué |
+| 28 | Paiement des abonnements hors plateforme, saisi par le super admin avec une note | Pas de contrat bancaire pour le moment (voir 13) | Appliqué, à revoir |
