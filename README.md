@@ -50,7 +50,8 @@ docs/       règles du projet, décisions, tests
 - [x] Sprint 0 : base de données, squelette, installation
 - [x] Sprint 1 : inscription, connexion, rôles
 - [x] Sprint 2 : catalogue, filtres, disponibilité par dates, accès à la réservation
-- [ ] Sprint 3 : réservation
+- [x] Design : système visuel « la route » (voir `docs/07-design.md`)
+- [x] Sprint 3 : réservation (transaction anti double réservation), mes réservations, annulation
 - [ ] Sprint 4 : espace agence (CRUD flotte)
 - [ ] Sprint 5 : gestion des réservations, tableau de bord
 - [ ] Sprint 6 : contrat PDF, notifications, abonnements

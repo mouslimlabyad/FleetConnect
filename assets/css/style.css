@@ -156,6 +156,7 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .display { font-stretch: 112%; font-weight: 800;
 .auth-card { max-width: 460px; margin: 0 auto; }
 
 /* Reservation list (Sprint 3) */
+.resa-row.border-warning { border-color: var(--fc-marking) !important; box-shadow: 0 0 0 2px var(--fc-marking); }
 .resa-row { background: #fff; border: 1px solid var(--fc-line); border-radius: var(--fc-radius-card); }
 .status { display: inline-block; border-radius: 999px; padding: .2rem .7rem; font-size: .8rem; font-weight: 600; }
 .status-en_attente { background: #FFF6D6; color: #7A5B00; }

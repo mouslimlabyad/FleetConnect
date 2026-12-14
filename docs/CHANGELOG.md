@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 3 : réservation
+- Confirmation de réservation (POST + CSRF) créée dans une transaction avec verrou `SELECT … FOR UPDATE` : deux clients ne peuvent pas réserver la même voiture aux mêmes dates
+- Prix total et nombre de jours recalculés par le serveur, jamais lus dans le formulaire
+- Limite de 3 demandes en attente par client
+- Page « Mes réservations » : à venir et historique, statut, caution, contact WhatsApp de l'agence
+- Annulation par le client avant le départ (propriété, statut et date vérifiés dans la requête SQL)
 ### Design : système visuel « la route »
 - Analyse de références (Higgsfield, Getaround) et système de design documenté (`docs/07-design.md`)
 - Hero asphalte avec ligne de marquage jaune, barre de recherche centrale façon « prompt »

@@ -23,6 +23,12 @@
 - [ ] Limitation des tentatives de connexion (Sprint 6)
 - [ ] Mot de passe oublié (plus tard)
 
+## Réservations (Sprint 3, fait)
+- [x] Création dans une transaction avec verrou de ligne sur le véhicule
+- [x] Prix recalculé côté serveur
+- [x] Annulation limitée au propriétaire, avant le départ, vérifiée dans la requête SQL
+- [x] Formulaires de réservation et d'annulation en POST + CSRF
+
 ## Fichiers envoyés (photos de véhicules, Sprint 4)
 - [ ] Extensions autorisées : `jpg`, `jpeg`, `png`, `webp` uniquement
 - [ ] Type MIME vérifié côté serveur (`finfo`), pas seulement l'extension

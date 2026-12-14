@@ -27,6 +27,9 @@ $pageTitle = $pageTitle ?? APP_NAME;
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
                 <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/index.php">Voitures</a></li>
                 <?php if (is_logged_in()): ?>
+                    <?php if (has_role(ROLE_CLIENT)): ?>
+                        <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/mes-reservations.php">Mes réservations</a></li>
+                    <?php endif; ?>
                     <?php if (has_role(ROLE_AGENCE, ROLE_SUPER)): ?>
                         <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/admin/index.php">Espace agence</a></li>
                     <?php endif; ?>

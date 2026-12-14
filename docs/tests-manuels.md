@@ -56,5 +56,20 @@ Avant de tester : `"$MYSQL" -h 127.0.0.1 -P 3309 -u root fleetconnect < database
 | Compte admin ou agence sur Réserver | Message : les comptes agence ne peuvent pas réserver |
 | Connexion normale (sans passer par Réserver) | Page d'accueil selon le rôle |
 
-## Sprint 3 et suivants
+## Réservation (Sprint 3)
+| Test | Attendu |
+|---|---|
+| Client confirme des dates libres | Demande « En attente de l'agence » dans Mes réservations, prix calculé par le serveur |
+| Formulaire de confirmation sans jeton CSRF | Erreur 403 |
+| Deuxième client sur des dates qui chevauchent (même d'un jour) | Refus : « Cette voiture vient d'être réservée » |
+| Deux clients confirment la même voiture au même instant | Une seule réservation créée (verrou `FOR UPDATE`) |
+| Dates passées ou invalides envoyées à la main | Refus avec message |
+| 4e demande en attente pour le même client | Refus (3 demandes en attente maximum) |
+| Compte admin ou agence qui envoie le formulaire | Erreur 403 |
+| Client annule sa réservation avant le départ | Statut « Annulée », la voiture redevient libre |
+| Client essaie d'annuler la réservation d'un autre client | Refus, rien ne change |
+| Annuler une location déjà commencée | Impossible (pas de bouton, refus côté serveur) |
+| Visiteur ouvre Mes réservations | Redirection vers la connexion |
+
+## Sprint 4 et suivants
 À compléter au fur et à mesure.
