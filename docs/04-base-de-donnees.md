@@ -14,6 +14,7 @@
 - Une migration déjà appliquée **ne se modifie jamais** : on en crée une nouvelle.
 - Avant d'appliquer une migration : sauvegarde (`mysqldump`).
 - Appliquer les migrations : `bash database/migrate.sh`. Chaque fichier est appliqué une seule fois et noté dans la table `schema_migrations`.
+- Si le code contient une migration pas encore appliquée, le site s'arrête avec une page « Base de données à mettre à jour » qui liste les migrations manquantes (`config/schema_check.php`), au lieu d'une erreur SQL.
 - Les données de démonstration n'entrent jamais dans une migration : elles vont dans `database/seeds/`.
 - Le script `install.sh --reset` efface tout : réservé au développement.
 
