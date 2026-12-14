@@ -9,6 +9,7 @@
 - Carte de véhicule partagée entre le catalogue et la page agence (`includes/partials/carte_vehicule.php`)
 ### Corrigé
 - Les imports SQL forcent l'UTF-8 (accents des données de démo)
+- Base pas à jour : page claire « lancez `bash database/migrate.sh` » au lieu d'une erreur SQL fatale
 ### Sprint 6 : sécurité de connexion et abonnements
 - Limitation des tentatives de connexion : 5 échecs par email et adresse IP, 20 par IP, sur 15 minutes ; réponse 429 avec `Retry-After` ; les essais bloqués ne prolongent pas le blocage
 - Abonnement des agences : l'état réel est calculé (essai jusqu'à `fin_essai`, abonnement actif jusqu'à `fin_abonnement`) ; une agence sans abonnement en cours n'est plus visible sur le site et son espace passe en lecture seule
