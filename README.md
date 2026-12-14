@@ -10,7 +10,7 @@ WampServer avec PHP 8.1+ et les extensions `pdo_mysql` et `mbstring` activées.
 
 ## Installation locale (Git Bash)
 1. Cloner le dépôt dans `C:\wamp64\www\fleetconnect`
-2. `bash database/install.sh` : crée la base, importe le schéma et génère `config/db.php`
+2. `bash database/install.sh` : crée la base, applique les migrations, charge les données de démo et génère `config/db.php` (`--prod` : sans démo)
 3. `bash database/create_admin.sh` : crée un compte super_admin (ou admin d'agence)
 4. Ouvrir `http://localhost/fleetconnect/`
 
@@ -58,3 +58,4 @@ docs/       règles du projet, décisions, tests
 - [x] Sprint 5 : contrat imprimable, état des lieux avec photos, caution, alertes documents
 - [x] Sprint 6 : limitation des tentatives de connexion, abonnements des agences
 - [x] Sprint 7 : page publique d'agence, notifications, messages WhatsApp
+- [x] Sprint 8 : prêt pour la mise en ligne (sécurité Apache, mode prod, création d'agences, guide `docs/08-deploiement.md`)

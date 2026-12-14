@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Creates a super_admin or an agency admin account (Git Bash + WampServer).
-# Usage: bash database/create_admin.sh      (optional: PHP_BIN=/path/to/php.exe)
+# Usage: bash database/create_admin.sh          (optional: PHP_BIN=/path/to/php.exe)
+#        bash database/create_admin.sh --sql    prints the SQL to paste in phpMyAdmin (host without SSH)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -19,4 +20,4 @@ if [ "${R:-1}" = "2" ]; then
 fi
 read -rsp "Mot de passe (8 caractères min.) : " PW; echo
 
-FC_ADMIN_PASSWORD="$PW" "$PHP_BIN" database/create_super_admin.php --nom="$NOM" --email="$EMAIL" --role="$ROLE" --agence="$AGENCE"
+FC_ADMIN_PASSWORD="$PW" "$PHP_BIN" database/create_super_admin.php --nom="$NOM" --email="$EMAIL" --role="$ROLE" --agence="$AGENCE" ${1:+"$1"}

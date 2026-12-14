@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # FleetConnect - local setup for Git Bash + WampServer
-# Usage:  bash database/install.sh            (first install)
-#         bash database/install.sh --reset    (drop and recreate the fleetconnect database)
+# Usage:  bash database/install.sh            (first install, with demo data)
+#         bash database/install.sh --reset    (drop and recreate the fleetconnect database, with demo data)
+#         bash database/install.sh --prod     (no demo data: plans only)
 # Optional variables: DB_PORT (default 3309), DB_USER (root), DB_PASS (empty), MYSQL_BIN
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -24,7 +25,7 @@ echo "Server : 127.0.0.1:$PORT (user $USER_DB)"
 "$BIN" "${ARGS[@]}" -e "SELECT 1" >/dev/null || { echo "ERROR: cannot connect. Is WampServer green? Right port/user/password?"; exit 1; }
 
 if "$BIN" "${ARGS[@]}" -N -e "SHOW DATABASES LIKE 'fleetconnect'" | grep -qx fleetconnect; then
-  if [ "${1:-}" = "--reset" ]; then
+  if [[ " $* " == *" --reset "* ]]; then
     "$BIN" "${ARGS[@]}" -e "DROP DATABASE fleetconnect"
     echo "Database 'fleetconnect' dropped."
   else
@@ -36,6 +37,11 @@ fi
 "$BIN" "${ARGS[@]}" < database/schema.sql
 echo "Schema and demo data imported."
 MYSQL_BIN="$BIN" DB_PORT="$PORT" DB_USER="$USER_DB" DB_PASS="$PASS_DB" bash database/migrate.sh
+if [[ " $* " != *" --prod "* ]]; then
+  "$BIN" "${ARGS[@]}" < database/seeds/demo_base.sql
+  "$BIN" "${ARGS[@]}" < database/seeds/demo_catalogue.sql
+  echo "Demo data loaded (2 agencies, 13 cars). Use --prod to skip it."
+fi
 
 if [ ! -f config/db.php ]; then
   cp config/db.example.php config/db.php

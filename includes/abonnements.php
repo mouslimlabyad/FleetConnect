@@ -171,3 +171,80 @@ function exiger_abonnement_pour_ecrire(PDO $pdo, int $idAgence): void
         redirect('admin/abonnement.php');
     }
 }
+
+/** URL-friendly name: "Atlas Auto Location" -> "atlas-auto-location". */
+function slugifier(string $texte): string
+{
+    $t = mb_strtolower(trim($texte));
+    $t = strtr($t, ['à' => 'a', 'â' => 'a', 'ä' => 'a', 'á' => 'a', 'ç' => 'c', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e',
+                    'î' => 'i', 'ï' => 'i', 'í' => 'i', 'ô' => 'o', 'ö' => 'o', 'ó' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ú' => 'u', 'ÿ' => 'y', 'ñ' => 'n', '&' => ' et ']);
+    $t = preg_replace('/[^a-z0-9]+/', '-', $t);
+    return trim(substr(trim($t, '-'), 0, 120), '-') ?: 'agence';
+}
+
+/**
+ * super_admin: create an agency (trial) and its first admin account in one transaction.
+ * Returns [new agency id, null] or [null, error message].
+ */
+function creer_agence(PDO $pdo, array $in, int $idAuteur): array
+{
+    $nom      = trim((string)($in['nom'] ?? ''));
+    $ville    = trim((string)($in['ville'] ?? ''));
+    $adresse  = trim((string)($in['adresse'] ?? ''));
+    $tel      = trim((string)($in['telephone'] ?? ''));
+    $wa       = trim((string)($in['whatsapp'] ?? ''));
+    $email    = strtolower(trim((string)($in['email'] ?? '')));
+    $idPlan   = filter_var($in['id_plan'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $essai    = filter_var($in['jours_essai'] ?? 30, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 365]]);
+    $gNom     = trim((string)($in['gerant_nom'] ?? ''));
+    $gEmail   = strtolower(trim((string)($in['gerant_email'] ?? '')));
+    $gPass    = (string)($in['gerant_password'] ?? '');
+
+    if (mb_strlen($nom) < 2 || mb_strlen($nom) > 120)      return [null, "Nom de l'agence : 2 à 120 caractères."];
+    if (mb_strlen($ville) < 2 || mb_strlen($ville) > 80)   return [null, 'Ville : 2 à 80 caractères.'];
+    if (mb_strlen($adresse) > 255)                          return [null, 'Adresse trop longue.'];
+    foreach (['Téléphone' => $tel, 'WhatsApp' => $wa] as $label => $v) {
+        if ($v !== '' && !preg_match('/^\+?[0-9 ]{8,20}$/', $v)) return [null, "$label invalide."];
+    }
+    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) return [null, "Email de l'agence invalide."];
+    if ($essai === false)                                   return [null, "Durée d'essai : 0 à 365 jours."];
+    if (mb_strlen($gNom) < 2 || mb_strlen($gNom) > 120)    return [null, 'Nom du gérant : 2 à 120 caractères.'];
+    if (!filter_var($gEmail, FILTER_VALIDATE_EMAIL) || strlen($gEmail) > 150) return [null, 'Email du gérant invalide.'];
+    if (strlen($gPass) < 8 || strlen($gPass) > 72)          return [null, 'Mot de passe provisoire : 8 à 72 caractères.'];
+
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM plans WHERE id = ? AND actif = 1');
+    $stmt->execute([$idPlan ?: 0]);
+    if (!$idPlan || !(int)$stmt->fetchColumn())             return [null, 'Choisissez une offre.'];
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM utilisateurs WHERE email = ?');
+    $stmt->execute([$gEmail]);
+    if ((int)$stmt->fetchColumn())                          return [null, 'Un compte existe déjà avec cet email de gérant.'];
+
+    // Unique slug: atlas-auto-location, atlas-auto-location-2, ...
+    $base = slugifier($nom);
+    $slug = $base;
+    $check = $pdo->prepare('SELECT COUNT(*) FROM agences WHERE slug = ?');
+    for ($i = 2; ; $i++) {
+        $check->execute([$slug]);
+        if (!(int)$check->fetchColumn()) break;
+        $slug = $base . '-' . $i;
+    }
+    $finEssai = $essai > 0 ? date('Y-m-d', strtotime("+$essai days")) : null;
+    $statut   = $essai > 0 ? 'essai' : 'actif';
+
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare('INSERT INTO agences (nom, slug, ville, adresse, telephone, whatsapp, email, id_plan, statut_abonnement, fin_essai) VALUES (?,?,?,?,?,?,?,?,?,?)')
+            ->execute([$nom, $slug, $ville, $adresse ?: null, $tel ?: null, $wa ?: null, $email ?: null, $idPlan, $statut, $finEssai]);
+        $id = (int)$pdo->lastInsertId();
+        $pdo->prepare("INSERT INTO utilisateurs (id_agence, nom, email, mot_de_passe, role) VALUES (?, ?, ?, ?, 'agence_admin')")
+            ->execute([$id, $gNom, $gEmail, password_hash($gPass, PASSWORD_DEFAULT)]);
+        $pdo->prepare('INSERT INTO abonnement_historique (id_agence, id_plan, statut, fin_essai, fin_abonnement, note, id_auteur) VALUES (?,?,?,?,NULL,?,?)')
+            ->execute([$id, $idPlan, $statut, $finEssai, 'Création de l\'agence', $idAuteur]);
+        $pdo->commit();
+        return [$id, null];
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        error_log('creer_agence: ' . $e->getMessage());
+        return [null, $e instanceof PDOException && $e->getCode() === '23000' ? 'Ce nom ou cet email existe déjà.' : "La création a échoué. Réessayez."];
+    }
+}

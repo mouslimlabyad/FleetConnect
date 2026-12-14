@@ -32,3 +32,6 @@
 | 28 | Paiement des abonnements hors plateforme, saisi par le super admin avec une note | Pas de contrat bancaire pour le moment (voir 13) | Appliqué, à revoir |
 | 29 | Notifications dans l'application + liens WhatsApp préremplis, pas d'email ni d'API WhatsApp payante pour l'instant | WampServer n'envoie pas d'email sans configuration SMTP ; WhatsApp est le canal réel des clients | Appliqué |
 | 30 | Ouvrir les notifications ne les marque pas comme lues (bouton en POST) | Une requête GET ne modifie jamais de données | Appliqué |
+| 31 | Les réglages propres à chaque serveur vont dans `config/config.local.php` (hors Git) | Le même code tourne en local et en production sans modification | Appliqué |
+| 32 | Pas de données de démo dans `schema.sql` | Une installation de production ne doit pas contenir de fausse agence | Appliqué |
+| 33 | Le super admin crée l'agence et le compte du gérant ; pas d'inscription publique d'agence pour l'instant | Pilote accompagné, contrôle de qui entre sur la plateforme | Appliqué |

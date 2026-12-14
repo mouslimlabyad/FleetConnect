@@ -4,8 +4,12 @@
  */
 const APP_NAME = 'FleetConnect';
 const APP_VENDOR = 'FluxCore Labs';
-const BASE_URL = '/fleetconnect';      // folder name under C:\wamp64\www
-const APP_ENV = 'dev';                  // 'dev' or 'prod'
+
+// Server-specific settings (not in Git): copy config/config.local.example.php to config/config.local.php
+$local = is_file(__DIR__ . '/config.local.php') ? require __DIR__ . '/config.local.php' : [];
+define('BASE_URL', $local['base_url'] ?? '/fleetconnect');   // folder under C:\wamp64\www ; '' at the root of a domain
+define('APP_ENV', $local['env'] ?? 'dev');                    // 'dev' or 'prod'
+unset($local);
 
 // Show errors only in development
 if (APP_ENV === 'dev') {
@@ -20,6 +24,9 @@ if (APP_ENV === 'dev') {
 ini_set('session.use_strict_mode', '1');
 ini_set('session.cookie_httponly', '1');
 ini_set('session.cookie_samesite', 'Lax');
+$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') === '443');
+ini_set('session.cookie_secure', $https ? '1' : '0');      // cookie sent only over HTTPS when the site uses it
+unset($https);
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
