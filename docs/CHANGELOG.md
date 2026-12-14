@@ -1,0 +1,76 @@
+# Changelog
+
+## [Non publié]
+### Sprint 8 : prêt pour la mise en ligne
+- Réglages par serveur hors Git (`config/config.local.php` : mode prod, adresse du site) ; cookie de session `Secure` en HTTPS
+- `.htaccess` : dossiers privés (`config`, `database`, `docs`, `includes`, `.git`) et fichiers SQL/Markdown/scripts jamais servis, en-têtes de sécurité, page 404, redirection HTTPS prête
+- Données de démo sorties de `schema.sql` (`seeds/demo_base.sql`) ; `install.sh --prod` installe sans démo
+- `build_prod_sql.sh` : un seul fichier SQL pour phpMyAdmin ; `create_admin.sh --sql` pour créer le premier compte sans SSH
+- Super admin : « Ajouter une agence » crée l'agence (essai gratuit) et le compte de son gérant ; redirection vers ce formulaire quand aucune agence n'existe
+- Guide de mise en ligne : `docs/08-deploiement.md`
+### Sprint 7 : page publique d'agence et notifications
+- Page publique par agence (`agence.php?a=<slug>`) : logo, adresse, horaires, présentation, voitures libres par dates, WhatsApp, partage, balises de partage (Open Graph)
+- Espace agence « Ma page publique » : lien à copier et à partager, textes, contact et logo modifiables
+- Notifications dans l'application : nouvelle demande (tous les admins de l'agence), confirmation, refus avec motif, annulation ; pastille de nombre non lu dans les deux menus
+- Bouton « Prévenir sur WhatsApp » avec message prêt pour le client ; numéros marocains 06... convertis pour WhatsApp
+- Carte de véhicule partagée entre le catalogue et la page agence (`includes/partials/carte_vehicule.php`)
+### Corrigé
+- Les imports SQL forcent l'UTF-8 (accents des données de démo)
+- Base pas à jour : page claire « lancez `bash database/migrate.sh` » au lieu d'une erreur SQL fatale
+### Sprint 6 : sécurité de connexion et abonnements
+- Limitation des tentatives de connexion : 5 échecs par email et adresse IP, 20 par IP, sur 15 minutes ; réponse 429 avec `Retry-After` ; les essais bloqués ne prolongent pas le blocage
+- Abonnement des agences : l'état réel est calculé (essai jusqu'à `fin_essai`, abonnement actif jusqu'à `fin_abonnement`) ; une agence sans abonnement en cours n'est plus visible sur le site et son espace passe en lecture seule
+- Page « Abonnement » pour l'agence (offre, statut, jours restants, voitures utilisées) et bandeau d'alerte 7 jours avant la fin
+- Page « Toutes les agences » pour le super admin : changer l'offre, le statut et les dates, avec historique
+- Migration `003` : `connexion_tentatives`, `agences.fin_abonnement`, `abonnement_historique`
+- Reporté au Sprint 7 : contrat PDF serveur, notifications
+### Sprint 5 : contrat, état des lieux, caution, documents
+- Migrations de base de données : `database/migrate.sh` + table `schema_migrations` ; migration `002` (documents des véhicules, conducteur, caution, états des lieux, photos)
+- Dossier de réservation côté agence : conducteur (CIN/passeport, permis), caution (encaissée, rendue, retenue avec motif)
+- États des lieux de départ et de retour : kilométrage, carburant, propreté, remarques, jusqu'à 8 photos datées ; le retour termine la location et met à jour le compteur
+- Contrat de location imprimable (A4), enregistrable en PDF depuis le navigateur
+- Alertes « Documents à renouveler » : assurance, visite technique (30 jours), vignette de l'année
+- Le client voit le résultat de sa caution
+### Sprint 4 : espace agence
+- Back-office sombre (verre dépoli, jaune pour l'action, cyan pour les données) avec menu latéral, responsive
+- Tableau de bord : demandes à traiter, voitures louées aujourd'hui, chiffre d'affaires et taux d'occupation du mois, prochains départs et retours
+- Réservations : accepter, refuser avec motif, marquer comme rendue, annuler ; filtres par statut
+- Flotte : ajouter, modifier, mettre en maintenance, retirer (archivage qui garde l'historique)
+- Photos : JPG/PNG/WEBP, 2 Mo max, type réel vérifié (finfo + getimagesize), nom aléatoire, ancienne photo supprimée ; `uploads/.htaccess` bloque l'exécution de code
+- Limite de voitures selon l'offre de l'agence
+- Isolation stricte entre agences : l'agence vient toujours de la session ; le super admin choisit l'agence dans un menu vérifié
+- Le client voit le motif de refus de l'agence
+### Sprint 3 : réservation
+- Confirmation de réservation (POST + CSRF) créée dans une transaction avec verrou `SELECT … FOR UPDATE` : deux clients ne peuvent pas réserver la même voiture aux mêmes dates
+- Prix total et nombre de jours recalculés par le serveur, jamais lus dans le formulaire
+- Limite de 3 demandes en attente par client
+- Page « Mes réservations » : à venir et historique, statut, caution, contact WhatsApp de l'agence
+- Annulation par le client avant le départ (propriété, statut et date vérifiés dans la requête SQL)
+### Design : système visuel « la route »
+- Analyse de références (Higgsfield, Getaround) et système de design documenté (`docs/07-design.md`)
+- Hero asphalte avec ligne de marquage jaune, barre de recherche centrale façon « prompt »
+- Police Archivo (largeur élargie pour les titres), couleurs en variables CSS, un seul accent jaune
+- Cartes « photo d'abord » avec silhouette de voiture quand il n'y a pas encore de photo
+- Filtres repliables sous les résultats sur mobile, lien d'évitement et focus visible
+- Prix sans décimales inutiles (250 MAD)
+### Sprint 2 : catalogue, filtres, disponibilité
+- Page d'accueil avec recherche par ville et dates
+- Filtres (prix max, boîte, carburant, places), tri, pagination (9 par page), listes blanches côté serveur
+- Disponibilité réelle par dates (réservations `en_attente` et `validee` bloquent le véhicule)
+- Prix total affiché selon les dates choisies
+- Fiche véhicule (`vehicule.php`) : caractéristiques, caution, agence, WhatsApp, vérification de disponibilité
+- Bouton Réserver : un visiteur est envoyé vers la connexion / l'inscription puis ramené à sa réservation (`reserver.php`, récapitulatif ; la confirmation arrive au Sprint 3)
+- Retour après connexion sécurisé (chemins internes uniquement, pas de redirection ouverte)
+- Design : thème clair en variables CSS (`assets/css/style.css`)
+- Données de démo supplémentaires : `database/seeds/demo_catalogue.sql`
+### Corrigé
+- CSRF : une session neuve sans jeton acceptait un formulaire sans jeton. Un jeton vide est maintenant toujours refusé.
+- Dossier `docs/` : règles de codage, Git, sécurité, base de données, tests
+
+## [v0.1.0] : à publier
+### Ajouté
+- Base de données multi-agences (plans, agences, utilisateurs, véhicules, réservations) avec données de démo
+- Squelette du projet (config, includes, Bootstrap 5) et catalogue public
+- Authentification : inscription, connexion, déconnexion, rôles `client` / `agence_admin` / `super_admin`
+- Page `admin/index.php` protégée par rôle
+- Scripts `database/install.sh` et `database/create_admin.sh`

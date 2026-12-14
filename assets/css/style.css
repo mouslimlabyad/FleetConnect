@@ -1,0 +1,191 @@
+/* FleetConnect - public styles (light theme).
+   Design system: docs/07-design.md. Change the look here: every color, radius and font is a variable. */
+:root {
+    --fc-asphalt: #1E2227;
+    --fc-bitume: #2B3038;
+    --fc-marking: #F5C518;
+    --fc-marking-dark: #D9A900;
+    --fc-mist: #F4F6F8;
+    --fc-line: #E1E5EA;
+    --fc-ink: #1E2227;
+    --fc-muted: #5D6672;
+    --fc-free: #0F7B5F;
+    --fc-busy: #B93815;
+    --fc-radius-bar: 18px;
+    --fc-radius-card: 14px;
+    --fc-font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --bs-body-font-family: var(--fc-font);
+    --bs-body-color: var(--fc-ink);
+    --bs-body-bg: var(--fc-mist);
+    --bs-link-color-rgb: 30, 34, 39;
+    --bs-link-hover-color-rgb: 0, 0, 0;
+    --bs-border-color: var(--fc-line);
+}
+
+body { background: var(--fc-mist); color: var(--fc-ink); font-family: var(--fc-font); min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1 0 auto; }
+a { text-underline-offset: 3px; }
+h1, h2, h3, .h1, .h2, .h3, .h4, .display { font-stretch: 112%; font-weight: 800; letter-spacing: -0.01em; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Focus: always visible, in the marking color */
+:focus-visible { outline: 3px solid var(--fc-marking); outline-offset: 2px; }
+.form-control:focus, .form-select:focus { border-color: var(--fc-asphalt); box-shadow: 0 0 0 3px rgba(245, 197, 24, .45); }
+
+/* Buttons: one primary action per page, in marking yellow */
+.btn { font-weight: 600; border-radius: 10px; }
+.btn-primary {
+    --bs-btn-color: var(--fc-asphalt); --bs-btn-bg: var(--fc-marking); --bs-btn-border-color: var(--fc-marking);
+    --bs-btn-hover-color: var(--fc-asphalt); --bs-btn-hover-bg: var(--fc-marking-dark); --bs-btn-hover-border-color: var(--fc-marking-dark);
+    --bs-btn-active-color: var(--fc-asphalt); --bs-btn-active-bg: var(--fc-marking-dark); --bs-btn-active-border-color: var(--fc-marking-dark);
+    --bs-btn-disabled-color: var(--fc-asphalt); --bs-btn-disabled-bg: var(--fc-marking); --bs-btn-disabled-border-color: var(--fc-marking);
+}
+.btn-ghost { --bs-btn-color: var(--fc-ink); --bs-btn-border-color: var(--fc-line); --bs-btn-bg: #fff;
+             --bs-btn-hover-bg: var(--fc-mist); --bs-btn-hover-border-color: #c7cdd4; --bs-btn-hover-color: var(--fc-ink); }
+.btn-dark { --bs-btn-bg: var(--fc-asphalt); --bs-btn-border-color: var(--fc-asphalt); }
+
+/* Navigation */
+.fc-nav { background: var(--fc-asphalt); }
+.fc-brand { font-stretch: 125%; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+.fc-brand-mark { display: inline-block; width: 22px; height: 6px; margin-right: 8px; vertical-align: middle;
+                 background: repeating-linear-gradient(90deg, var(--fc-marking) 0 8px, transparent 8px 12px); }
+.fc-nav .nav-link { color: rgba(255,255,255,.78); }
+.fc-nav .nav-link:hover, .fc-nav .nav-link:focus { color: #fff; }
+.fc-user { color: rgba(255,255,255,.9); }
+
+/* Hero: the road. The only bold element of the page. */
+.road {
+    position: relative;
+    background: var(--fc-asphalt);
+    color: #fff;
+    padding: clamp(2rem, 5vw, 4rem) 0 clamp(3rem, 6vw, 4.5rem);
+    margin-bottom: 2rem;
+    overflow: hidden;
+}
+.road::after {          /* centre line marking */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 22px; height: 4px;
+    background: repeating-linear-gradient(90deg, var(--fc-marking) 0 46px, transparent 46px 80px);
+    opacity: .9;
+}
+.road-title { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.02; max-width: 16ch; margin-bottom: .75rem; }
+.road-text { color: rgba(255,255,255,.75); max-width: 52ch; margin-bottom: 1.75rem; font-size: 1.05rem; }
+
+/* Search bar, posed on the road like a prompt bar */
+.search-bar {
+    display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; align-items: stretch;
+    background: #fff; color: var(--fc-ink); border-radius: var(--fc-radius-bar);
+    padding: 6px; max-width: 980px; box-shadow: 0 18px 40px rgba(0,0,0,.35);
+}
+.search-field { position: relative; padding: .55rem 1rem .5rem; }
+.search-field + .search-field::before {     /* lane marking between fields */
+    content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px;
+    background: repeating-linear-gradient(180deg, var(--fc-marking) 0 7px, transparent 7px 12px);
+}
+.search-field label { display: block; font-size: .78rem; font-weight: 600; color: var(--fc-muted); margin-bottom: 2px; }
+.search-field .form-control, .search-field .form-select { border: 0; padding: 0; font-weight: 600; font-size: 1.02rem; background-color: transparent; box-shadow: none; }
+.search-field .form-select { background-position: right 0 center; padding-right: 1.4rem; }
+.search-bar .btn { border-radius: 13px; padding: .9rem 1.6rem; font-size: 1.02rem; }
+
+@media (max-width: 767.98px) {
+    .search-bar { grid-template-columns: 1fr 1fr; gap: 0; }
+    .search-field:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--fc-line); }
+    .search-field:nth-child(2)::before { display: none; }
+    .search-bar .btn { grid-column: 1 / -1; margin-top: 4px; }
+}
+
+/* Results header */
+.results-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem; margin-bottom: 1rem; }
+.results-count { font-size: 1.35rem; margin: 0; }
+.results-period { color: var(--fc-muted); }
+
+/* Filters */
+.filters { background: #fff; border: 1px solid var(--fc-line); border-radius: var(--fc-radius-card); }
+.filters summary { list-style: none; cursor: pointer; font-weight: 700; padding: 1rem 1.25rem; }
+.filters summary::-webkit-details-marker { display: none; }
+.filters summary::after { content: "+"; float: right; font-weight: 400; }
+.filters[open] summary::after { content: "–"; }
+.filters-body { padding: 0 1.25rem 1.25rem; }
+.filters .form-label { font-size: .85rem; font-weight: 600; color: var(--fc-muted); margin-bottom: .25rem; }
+
+/* Vehicle cards: the picture dominates */
+.vehicle-card { background: #fff; border: 1px solid var(--fc-line); border-radius: var(--fc-radius-card); overflow: hidden; height: 100%;
+                display: flex; flex-direction: column; transition: box-shadow .2s ease, border-color .2s ease; }
+.vehicle-card:hover { border-color: #cdd3da; box-shadow: 0 10px 28px rgba(30,34,39,.10); }
+.vehicle-media { aspect-ratio: 16 / 10; background: var(--fc-mist); position: relative; }
+.vehicle-media img { width: 100%; height: 100%; object-fit: cover; }
+.vehicle-media .badge-free { position: absolute; left: 12px; top: 12px; }
+.car-silhouette {           /* shown when an agency has not uploaded a photo yet */
+    width: 100%; height: 100%;
+    background: linear-gradient(180deg, #E9EDF1 0%, #DCE2E8 100%);
+    -webkit-mask: none;
+    display: grid; place-items: center;
+}
+.car-silhouette svg { width: 62%; height: auto; fill: #B9C2CC; }
+.vehicle-body { padding: 1rem 1.1rem .25rem; flex: 1; }
+.vehicle-name { font-size: 1.2rem; margin-bottom: .15rem; }
+.vehicle-agency { color: var(--fc-muted); font-size: .9rem; margin-bottom: .6rem; }
+.chip { display: inline-block; background: var(--fc-mist); border: 1px solid var(--fc-line); color: var(--fc-ink);
+        border-radius: 999px; padding: .15rem .6rem; font-size: .8rem; font-weight: 500; margin: 0 .25rem .3rem 0; }
+.vehicle-foot { padding: .75rem 1.1rem 1.1rem; }
+.vehicle-foot .btn { width: 100%; margin-top: .75rem; }
+.price { white-space: nowrap; font-size: 1.45rem; font-weight: 800; font-stretch: 112%; font-variant-numeric: tabular-nums; line-height: 1; }
+.price-unit { font-size: .85rem; font-weight: 500; color: var(--fc-muted); font-stretch: 100%; }
+.price-total { white-space: nowrap; font-size: .9rem; color: var(--fc-muted); margin-top: .3rem; }
+.price-total strong { color: var(--fc-ink); font-variant-numeric: tabular-nums; }
+
+.badge-free, .badge-busy { display: inline-block; border-radius: 999px; padding: .2rem .65rem; font-size: .8rem; font-weight: 600; }
+.badge-free { background: #E3F4EE; color: var(--fc-free); }
+.badge-busy { background: #FBE9E3; color: var(--fc-busy); }
+
+/* Vehicle page and booking */
+.panel { background: #fff; border: 1px solid var(--fc-line); border-radius: var(--fc-radius-card); }
+.panel-title { font-size: 1.05rem; font-stretch: 100%; font-weight: 700; margin-bottom: .9rem; }
+.vehicle-hero { aspect-ratio: 16 / 9; border-radius: var(--fc-radius-card); overflow: hidden; background: var(--fc-mist); }
+.vehicle-hero img { width: 100%; height: 100%; object-fit: cover; }
+.spec-list dt { font-weight: 500; color: var(--fc-muted); }
+.spec-list dd { font-weight: 600; }
+.booking-box { position: sticky; top: 1rem; }
+.recap th { font-weight: 500; color: var(--fc-muted); }
+.recap td { text-align: right; font-variant-numeric: tabular-nums; }
+.recap .total td, .recap .total th { font-weight: 800; color: var(--fc-ink); font-size: 1.1rem; border-bottom: 0; }
+
+.empty-state { background: #fff; border: 1px dashed #c9d1da; border-radius: var(--fc-radius-card); }
+
+/* Auth pages */
+.auth-card { max-width: 460px; margin: 0 auto; }
+
+/* Reservation list (Sprint 3) */
+.resa-row.border-warning { border-color: var(--fc-marking) !important; box-shadow: 0 0 0 2px var(--fc-marking); }
+.resa-row { background: #fff; border: 1px solid var(--fc-line); border-radius: var(--fc-radius-card); }
+.status { display: inline-block; border-radius: 999px; padding: .2rem .7rem; font-size: .8rem; font-weight: 600; }
+.status-en_attente { background: #FFF6D6; color: #7A5B00; }
+.status-validee    { background: #E3F4EE; color: var(--fc-free); }
+.status-refusee, .status-annulee { background: #FBE9E3; color: var(--fc-busy); }
+.status-terminee   { background: #ECEFF3; color: var(--fc-muted); }
+
+/* Footer */
+.fc-footer { background: var(--fc-asphalt); color: rgba(255,255,255,.7); }
+.fc-footer a { color: #fff; }
+
+@media (max-width: 991.98px) {
+    .booking-box { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Sprint 7: notifications and agency page */
+.badge-count { display: inline-block; min-width: 1.35em; padding: 0 .4em; border-radius: 999px; background: var(--fc-marking); color: var(--fc-asphalt); font-size: .75rem; font-weight: 800; text-align: center; line-height: 1.35em; }
+.notif-list { list-style: none; padding: 0; margin: 0; }
+.notif-list li { background: #fff; border: 1px solid var(--fc-line); border-radius: var(--fc-radius-card); padding: .9rem 1.1rem; margin-bottom: .6rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.notif-list li.unread { border-left: 4px solid var(--fc-marking); font-weight: 600; }
+.notif-date { color: var(--fc-muted); font-size: .85rem; font-weight: 400; }
+.agency-hero { background: var(--fc-asphalt); color: #fff; padding: 2.5rem 0 2.75rem; margin-bottom: 2rem; position: relative; }
+.agency-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 14px; height: 4px; background: repeating-linear-gradient(90deg, var(--fc-marking) 0 46px, transparent 46px 80px); }
+.agency-logo { width: 84px; height: 84px; border-radius: 18px; object-fit: cover; background: var(--fc-marking); color: var(--fc-asphalt); display: grid; place-items: center; font-weight: 800; font-size: 2rem; font-stretch: 125%; flex-shrink: 0; }
+.agency-meta { color: rgba(255,255,255,.75); margin: 0; }
+.agency-desc { max-width: 62ch; color: rgba(255,255,255,.85); }
+.agency-hero .btn-light-outline { --bs-btn-color: #fff; --bs-btn-border-color: rgba(255,255,255,.4); --bs-btn-hover-bg: rgba(255,255,255,.1); --bs-btn-hover-color: #fff; --bs-btn-hover-border-color: #fff; }
+.agency-search { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; background: #fff; border: 1px solid var(--fc-line); border-radius: var(--fc-radius-card); padding: 1rem 1.1rem; margin-bottom: 1.5rem; }
+.agency-search .form-label { font-size: .85rem; font-weight: 600; color: var(--fc-muted); margin-bottom: .25rem; }

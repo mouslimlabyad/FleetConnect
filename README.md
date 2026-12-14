@@ -1,0 +1,61 @@
+# FleetConnect
+
+Plateforme web qui connecte les clients et les agences de location de voitures (SaaS B2B/B2C), éditée par **FluxCore Labs**.
+
+## Stack
+PHP 8 (PDO) · MySQL (WampServer, port 3309) · HTML5/CSS3/JS · Bootstrap 5 · Git/GitHub
+
+## Prérequis
+WampServer avec PHP 8.1+ et les extensions `pdo_mysql` et `mbstring` activées.
+
+## Installation locale (Git Bash)
+1. Cloner le dépôt dans `C:\wamp64\www\fleetconnect`
+2. `bash database/install.sh` : crée la base, applique les migrations, charge les données de démo et génère `config/db.php` (`--prod` : sans démo)
+3. `bash database/create_admin.sh` : crée un compte super_admin (ou admin d'agence)
+4. Ouvrir `http://localhost/fleetconnect/`
+
+Données de démo du catalogue (12 véhicules, 2 agences) : `"$MYSQL" -h 127.0.0.1 -P 3309 -u root fleetconnect < database/seeds/demo_catalogue.sql`
+
+Mettre à jour une base existante (nouvelles migrations) : `bash database/migrate.sh`
+
+Réinitialiser la base de développement : `bash database/install.sh --reset` (efface les données).
+
+## Documentation
+Les règles du projet (codage, Git, sécurité, base de données, tests) sont dans le dossier [`docs/`](docs/README.md). À lire avant de contribuer.
+
+## Structure
+```
+config/     configuration et connexion BDD
+includes/   header, footer, fonctions communes
+admin/      back-office (dark mode)
+assets/     css, js, images
+uploads/    photos des véhicules (non versionné)
+database/   schéma SQL et migrations
+docs/       règles du projet, décisions, tests
+```
+
+## Règles de développement
+- Toute requête SQL passe par PDO `prepare/execute`
+- Toute sortie HTML passe par `e()` (anti-XSS)
+- Tout formulaire POST contient `csrf_field()` et appelle `csrf_verify()`
+- Branches : `main` (stable), `develop`, `feature/<nom>`
+- Commits : `feat:`, `fix:`, `docs:`, `refactor:`
+
+## Authentification (Sprint 1)
+- Rôles : `client`, `agence_admin`, `super_admin`
+- Mots de passe : `password_hash` (bcrypt), 8 à 72 caractères
+- Session : `session_regenerate_id` à la connexion, cookies HttpOnly + SameSite
+- Déconnexion : POST + jeton CSRF uniquement
+- Protéger une page : `require_login()` ou `require_role(ROLE_AGENCE, ROLE_SUPER)`
+
+## Sprints
+- [x] Sprint 0 : base de données, squelette, installation
+- [x] Sprint 1 : inscription, connexion, rôles
+- [x] Sprint 2 : catalogue, filtres, disponibilité par dates, accès à la réservation
+- [x] Design : système visuel « la route » (voir `docs/07-design.md`)
+- [x] Sprint 3 : réservation (transaction anti double réservation), mes réservations, annulation
+- [x] Sprint 4 : espace agence (tableau de bord, réservations, flotte, photos)
+- [x] Sprint 5 : contrat imprimable, état des lieux avec photos, caution, alertes documents
+- [x] Sprint 6 : limitation des tentatives de connexion, abonnements des agences
+- [x] Sprint 7 : page publique d'agence, notifications, messages WhatsApp
+- [x] Sprint 8 : prêt pour la mise en ligne (sécurité Apache, mode prod, création d'agences, guide `docs/08-deploiement.md`)

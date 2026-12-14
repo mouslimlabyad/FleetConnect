@@ -1,0 +1,162 @@
+# Tests manuels
+
+À rejouer avant chaque version. Pour chaque ligne : résultat attendu, puis ✔ ou ✘.
+
+## Installation (Sprint 0)
+| Test | Attendu |
+|---|---|
+| `bash database/install.sh` sur une machine neuve | Base `fleetconnect` créée, `config/db.php` généré |
+| Relancer `install.sh` | Refus : la base existe déjà |
+| `/` | Catalogue avec 3 véhicules (la Picanto en maintenance est masquée) |
+
+## Authentification (Sprint 1)
+| Test | Attendu |
+|---|---|
+| Inscription valide | Redirection vers la connexion, message de succès |
+| Inscription avec mot de passe < 8 caractères | Message d'erreur |
+| Inscription avec un email déjà utilisé | Message d'erreur |
+| Formulaire envoyé sans jeton CSRF | Erreur 403 |
+| Connexion avec un mauvais mot de passe | « Email ou mot de passe incorrect » |
+| Connexion avec un email inconnu | Même message |
+| Connexion client réussie | Nom et bouton Déconnexion dans la barre |
+| Client ouvre `/admin/index.php` | Accès refusé (403) |
+| Visiteur ouvre `/admin/index.php` | Redirection vers la connexion |
+| `super_admin` ouvre `/admin/index.php` | Page affichée |
+| Ouvrir `/logout.php` directement | Pas de déconnexion |
+| Bouton Déconnexion | Déconnecté, message d'information |
+| Nom contenant `<script>` | Affiché comme du texte, non exécuté |
+| Mot de passe en base | Commence par `$2y$`, jamais en clair |
+
+## Catalogue et recherche (Sprint 2)
+Avant de tester : `"$MYSQL" -h 127.0.0.1 -P 3309 -u root fleetconnect < database/seeds/demo_catalogue.sql` (12 véhicules actifs, 2 agences).
+
+| Test | Attendu |
+|---|---|
+| `/` sans filtre | 12 véhicules, 9 par page, page 2 avec 3 véhicules |
+| Filtre boîte automatique | 5 véhicules |
+| Filtre ville Marrakech | 6 véhicules |
+| Filtre prix max 300 | 5 véhicules |
+| Tri prix décroissant | Kia Sportage en premier |
+| Valeur inventée dans l'URL (`ville=Paris`, `tri=xxx`, `prix_max=1 OR 1=1`) | Ignorée, catalogue normal |
+| Dates avec une réservation `validee` ou `en_attente` sur un véhicule | Le véhicule disparaît, compteur -1 |
+| Même test avec une réservation `refusee` | Le véhicule reste visible |
+| Date passée / fin avant début / plus de 90 jours / une seule date | Message d'avertissement |
+| Prix total sur les cartes | prix/jour × nombre de jours (fin incluse) |
+| `vehicule.php?id=` d'un véhicule en maintenance ou inexistant | Page 404 |
+| Fiche véhicule avec des dates déjà réservées | « Déjà réservé sur ces dates » |
+| Lien WhatsApp de l'agence | Ouvre `wa.me/<numéro>` |
+
+## Bouton Réserver (Sprint 2)
+| Test | Attendu |
+|---|---|
+| Visiteur clique sur Réserver | Redirigé vers la connexion avec « Connectez-vous ou créez un compte gratuit pour réserver » |
+| Il crée un compte puis se connecte | Revient automatiquement sur la page de réservation, dates conservées |
+| Client connecté avec des dates libres | Récapitulatif : période, durée, caution, total |
+| Client avec des dates déjà réservées | Refus avec message |
+| Compte admin ou agence sur Réserver | Message : les comptes agence ne peuvent pas réserver |
+| Connexion normale (sans passer par Réserver) | Page d'accueil selon le rôle |
+
+## Réservation (Sprint 3)
+| Test | Attendu |
+|---|---|
+| Client confirme des dates libres | Demande « En attente de l'agence » dans Mes réservations, prix calculé par le serveur |
+| Formulaire de confirmation sans jeton CSRF | Erreur 403 |
+| Deuxième client sur des dates qui chevauchent (même d'un jour) | Refus : « Cette voiture vient d'être réservée » |
+| Deux clients confirment la même voiture au même instant | Une seule réservation créée (verrou `FOR UPDATE`) |
+| Dates passées ou invalides envoyées à la main | Refus avec message |
+| 4e demande en attente pour le même client | Refus (3 demandes en attente maximum) |
+| Compte admin ou agence qui envoie le formulaire | Erreur 403 |
+| Client annule sa réservation avant le départ | Statut « Annulée », la voiture redevient libre |
+| Client essaie d'annuler la réservation d'un autre client | Refus, rien ne change |
+| Annuler une location déjà commencée | Impossible (pas de bouton, refus côté serveur) |
+| Visiteur ouvre Mes réservations | Redirection vers la connexion |
+
+## Espace agence (Sprint 4)
+Préparer : `bash database/create_admin.sh`, rôle 2 (admin d'agence), agence 1 (Atlas) puis agence 2 (Menara).
+
+| Test | Attendu |
+|---|---|
+| Client ou visiteur ouvre `/admin/` | 403 pour le client, connexion pour le visiteur |
+| Tableau de bord | Demandes à traiter, voitures louées aujourd'hui, chiffre d'affaires et occupation du mois, de SA seule agence |
+| Accepter une demande | Statut « Confirmée », visible par le client |
+| Refuser avec un motif | Statut « Refusée », le client voit le message de l'agence |
+| Agence B essaie d'accepter ou d'annuler une réservation de l'agence A | Refus, rien ne change |
+| « Marquer comme rendue » sur une location pas encore commencée | Impossible |
+| Ajouter une voiture avec une photo PNG/JPG/WEBP | Visible dans la flotte et sur le site avec sa photo |
+| Immatriculation déjà utilisée dans l'agence | Message d'erreur |
+| Fichier PHP renommé en .jpg | « Format refusé », rien n'est enregistré |
+| Photo de plus de 2 Mo | « Photo trop lourde » |
+| Remplacer la photo | L'ancienne est supprimée du dossier uploads |
+| Agence B ouvre `admin/vehicule.php?id=` d'une voiture de A | Retour à la flotte, « Voiture introuvable » |
+| Mettre en maintenance | La voiture disparaît du site public (404 sur sa fiche) |
+| Retirer une voiture avec des réservations à venir | Refusé |
+| Retirer une voiture sans réservation à venir | Archivée (historique conservé), masquée partout |
+| Dépasser le nombre de voitures de l'offre (Starter : 10) | Ajout bloqué avec message |
+| Super admin change d'agence dans le menu | Le tableau de bord affiche l'autre agence ; une agence inventée est ignorée |
+
+## Contrat, état des lieux, caution, documents (Sprint 5)
+Base existante : `bash database/migrate.sh` (applique `002_...`). Nouvelle base : `install.sh` le fait tout seul.
+
+| Test | Attendu |
+|---|---|
+| `migrate.sh` lancé deux fois | La 2e fois : « Migrations applied: 0 » |
+| Agence B ouvre le dossier ou le contrat d'une réservation de A | Retour à la liste, rien n'est affiché |
+| Réservation en attente | Pas de contrat ni d'état des lieux tant qu'elle n'est pas confirmée |
+| Conducteur avec CIN/permis | Enregistré et imprimé sur le contrat ; valeurs invalides refusées |
+| Caution : rendre avant d'avoir encaissé | Impossible |
+| Retenir plus que le montant encaissé, ou sans motif | Refusé |
+| Retenue de 400 MAD avec motif | Le client voit « 400 MAD retenus (motif) » dans Mes réservations |
+| État de retour avant l'état de départ | Refusé |
+| Kilométrage inférieur au compteur du véhicule ou au départ | Refusé |
+| Départ avec 2 photos | Enregistré, photos datées en `uploads/etats/` avec un nom aléatoire, compteur du véhicule mis à jour |
+| Une photo invalide ou plus de 8 photos | Tout l'état des lieux est refusé, aucun fichier gardé |
+| État de retour enregistré | Location « Terminée », distance parcourue affichée |
+| Contrat | Numéro FC-AAAA-NNNNN, conducteur, véhicule, prix, caution, états des lieux, bouton Imprimer / PDF |
+| Assurance qui expire dans moins de 30 jours, visite technique dépassée | Listées dans « Documents à renouveler » du tableau de bord |
+| Mettre à jour la date dans la fiche voiture | L'alerte disparaît |
+
+## Sprint 6 : connexion et abonnements
+| Test | Attendu |
+|---|---|
+| `migrate.sh` | « Applying 003_sprint6_securite_abonnements » |
+| 5 mauvais mots de passe pour le même email | 6e essai : « Trop de tentatives. Réessayez dans 15 minute(s). », code 429 |
+| Pendant le blocage, le bon mot de passe | Toujours refusé ; autre email depuis la même IP : accepté tant que l'IP a moins de 20 échecs |
+| Connexion réussie | Les échecs de cet email et de cette IP sont effacés |
+| Date de fin d'essai dans le passé | Voitures de l'agence absentes du catalogue, fiche voiture et réservation refusées |
+| Agence expirée ou suspendue : n'importe quel formulaire du back-office | Redirection vers « Abonnement », message « lecture seule » ; les pages restent consultables |
+| Essai qui se termine dans 7 jours ou moins | Bandeau jaune sur toutes les pages du back-office |
+| Super admin : activer sans date de fin, date invalide, offre inconnue | Refusé avec un message |
+| Super admin : offre Pro, actif, date de fin, note | « Abonnement mis à jour », ligne dans l'historique, voitures de nouveau visibles |
+| Formulaire d'abonnement sans jeton CSRF, ou compte agence | 403 |
+
+## Page publique d'agence et notifications (Sprint 7)
+Base existante : `bash database/migrate.sh` (applique `004_...`).
+
+| Test | Attendu |
+|---|---|
+| `agence.php?a=atlas-auto-location` | Logo ou initiale, adresse, horaires, présentation, voitures de cette agence seulement |
+| Dates choisies sur la page agence | Seules les voitures libres de l'agence s'affichent |
+| Agence inconnue, suspendue ou nom bizarre dans l'URL | Page 404 |
+| Nom d'agence sur une carte du catalogue | Ouvre la page de l'agence |
+| Espace agence > Ma page publique | Lien à copier, partage WhatsApp, modification des textes, du contact et du logo |
+| Téléphone ou email invalide | Refusé |
+| Agence B enregistre sa page | Seule la page de B change |
+| Client envoie une demande | Tous les admins de l'agence reçoivent une notification (pastille dans le menu) |
+| Agence accepte ou refuse | Le client reçoit une notification, avec le motif en cas de refus |
+| Client annule | L'agence reçoit une notification |
+| Ouvrir la page Notifications | Ne marque rien comme lu ; le bouton « Tout marquer comme lu » le fait (POST + CSRF) |
+| Bouton « Prévenir sur WhatsApp » dans la liste des réservations | Message prêt pour le client ; un numéro 06... devient 2126... |
+
+## Mise en ligne (Sprint 8)
+| Test | Attendu |
+|---|---|
+| `/database/schema.sql`, `/config/db.php`, `/docs/`, `/includes/header.php`, `/README.md`, `/.git/config` | 404 |
+| Fichier `.php` ou `.phtml` déposé dans `uploads/` | Jamais exécuté (404) ; les photos restent visibles |
+| `config/config.local.php` avec `'env' => 'prod'` | Plus aucun message d'erreur PHP visible |
+| `install.sh --prod` ou import de `dist/fleetconnect_prod.sql` | Base vide (3 offres), toutes les migrations notées |
+| Super admin sans agence ouvre l'espace agence | Redirigé vers « Ajouter une agence » |
+| Ajouter une agence | Agence en essai + compte gérant qui peut se connecter ; même nom → adresse `-2` ; email de gérant déjà utilisé → refus |
+| Admin d'agence ouvre « Ajouter une agence » | 403 |
+
+## Sprint 9 et suivants
+À compléter au fur et à mesure.
