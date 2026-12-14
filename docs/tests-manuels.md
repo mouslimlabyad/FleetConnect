@@ -71,5 +71,28 @@ Avant de tester : `"$MYSQL" -h 127.0.0.1 -P 3309 -u root fleetconnect < database
 | Annuler une location déjà commencée | Impossible (pas de bouton, refus côté serveur) |
 | Visiteur ouvre Mes réservations | Redirection vers la connexion |
 
-## Sprint 4 et suivants
+## Espace agence (Sprint 4)
+Préparer : `bash database/create_admin.sh`, rôle 2 (admin d'agence), agence 1 (Atlas) puis agence 2 (Menara).
+
+| Test | Attendu |
+|---|---|
+| Client ou visiteur ouvre `/admin/` | 403 pour le client, connexion pour le visiteur |
+| Tableau de bord | Demandes à traiter, voitures louées aujourd'hui, chiffre d'affaires et occupation du mois, de SA seule agence |
+| Accepter une demande | Statut « Confirmée », visible par le client |
+| Refuser avec un motif | Statut « Refusée », le client voit le message de l'agence |
+| Agence B essaie d'accepter ou d'annuler une réservation de l'agence A | Refus, rien ne change |
+| « Marquer comme rendue » sur une location pas encore commencée | Impossible |
+| Ajouter une voiture avec une photo PNG/JPG/WEBP | Visible dans la flotte et sur le site avec sa photo |
+| Immatriculation déjà utilisée dans l'agence | Message d'erreur |
+| Fichier PHP renommé en .jpg | « Format refusé », rien n'est enregistré |
+| Photo de plus de 2 Mo | « Photo trop lourde » |
+| Remplacer la photo | L'ancienne est supprimée du dossier uploads |
+| Agence B ouvre `admin/vehicule.php?id=` d'une voiture de A | Retour à la flotte, « Voiture introuvable » |
+| Mettre en maintenance | La voiture disparaît du site public (404 sur sa fiche) |
+| Retirer une voiture avec des réservations à venir | Refusé |
+| Retirer une voiture sans réservation à venir | Archivée (historique conservé), masquée partout |
+| Dépasser le nombre de voitures de l'offre (Starter : 10) | Ajout bloqué avec message |
+| Super admin change d'agence dans le menu | Le tableau de bord affiche l'autre agence ; une agence inventée est ignorée |
+
+## Sprint 5 et suivants
 À compléter au fur et à mesure.

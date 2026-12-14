@@ -18,3 +18,6 @@
 | 14 | Une réservation commence « en attente » et l'agence la confirme | L'agence garde la main sur sa flotte (Sprint 4) | Appliqué |
 | 15 | 3 demandes en attente maximum par client | Éviter qu'un client bloque plusieurs voitures | Appliqué |
 | 16 | Design public « la route » : asphalte, marquage jaune, police Archivo | Se distinguer des sites de location bleus et blancs, inspiré de la barre centrale d'Higgsfield | Appliqué |
+| 17 | Retirer une voiture = l'archiver, jamais la supprimer | Garder l'historique des réservations et du chiffre d'affaires | Appliqué |
+| 18 | Le nombre de voitures est limité par l'offre (plans.max_vehicules) | Base du modèle par abonnement | Appliqué, prix à valider |
+| 19 | Back-office sombre « verre », jaune = action, cyan = données | Plan de design initial du projet | Appliqué |

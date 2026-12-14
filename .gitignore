@@ -6,6 +6,7 @@ config/config.local.php
 # User uploads (keep the folder only)
 uploads/*
 !uploads/.gitkeep
+!uploads/.htaccess
 
 # OS / editor
 Thumbs.db

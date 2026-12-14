@@ -40,6 +40,9 @@ $ligne = function (array $r) use ($nouvelle): void {
                     <span class="status status-<?= e($r['statut_reservation']) ?>"><?= e(STATUTS_RESERVATION[$r['statut_reservation']] ?? $r['statut_reservation']) ?></span>
                 </div>
                 <p class="text-muted mb-1"><?= e($r['agence_nom']) ?>, <?= e($r['ville']) ?></p>
+                <?php if ($r['note_agence'] && in_array($r['statut_reservation'], ['refusee', 'annulee'], true)): ?>
+                    <p class="small mb-1">Message de l'agence : <?= e($r['note_agence']) ?></p>
+                <?php endif; ?>
                 <p class="mb-0 num">
                     du <?= e(date('d/m/Y', strtotime($r['date_debut']))) ?> au <?= e(date('d/m/Y', strtotime($r['date_fin']))) ?>
                     (<?= (int)$r['nb_jours'] ?> jour<?= (int)$r['nb_jours'] > 1 ? 's' : '' ?>)
