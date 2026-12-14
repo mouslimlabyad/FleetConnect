@@ -1,3 +1,56 @@
-/* FleetConnect - public styles (light theme) */
-.vehicle-card { transition: transform .15s ease, box-shadow .15s ease; }
-.vehicle-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.12); }
+/* FleetConnect - public styles (light theme).
+   Change the look here: every color, radius and shadow is a variable. */
+:root {
+    --fc-primary: #1f5eff;
+    --fc-primary-dark: #1546c4;
+    --fc-ink: #0f1b2d;
+    --fc-muted: #5b6b80;
+    --fc-surface: #ffffff;
+    --fc-bg: #f3f6fb;
+    --fc-chip: #eef2f8;
+    --fc-accent: #00b8d9;
+    --fc-radius: 14px;
+    --bs-primary: var(--fc-primary);
+    --bs-primary-rgb: 31, 94, 255;
+}
+
+body { background: var(--fc-bg) !important; color: var(--fc-ink); }
+
+.btn-primary { --bs-btn-bg: var(--fc-primary); --bs-btn-border-color: var(--fc-primary);
+               --bs-btn-hover-bg: var(--fc-primary-dark); --bs-btn-hover-border-color: var(--fc-primary-dark);
+               --bs-btn-disabled-bg: var(--fc-primary); --bs-btn-disabled-border-color: var(--fc-primary); }
+.btn-outline-primary { --bs-btn-color: var(--fc-primary); --bs-btn-border-color: var(--fc-primary);
+                       --bs-btn-hover-bg: var(--fc-primary); --bs-btn-hover-border-color: var(--fc-primary); }
+a { color: var(--fc-primary); }
+
+/* Hero */
+.hero { background: linear-gradient(135deg, var(--fc-ink) 0%, #16325c 60%, #0c4a6e 100%); color: #fff; }
+.hero-kicker { color: var(--fc-accent); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .8rem; }
+.hero-title { font-weight: 800; font-size: clamp(1.7rem, 3.5vw, 2.6rem); line-height: 1.15; }
+.hero-text { color: rgba(255,255,255,.78); }
+.search-card { border-radius: var(--fc-radius); }
+.search-card .form-label, .filters .form-label { font-size: .85rem; font-weight: 600; color: var(--fc-muted); }
+
+/* Cards */
+.card { border-radius: var(--fc-radius); }
+.vehicle-card { overflow: hidden; transition: transform .15s ease, box-shadow .15s ease; }
+.vehicle-card:hover { transform: translateY(-3px); box-shadow: 0 .75rem 1.5rem rgba(15,27,45,.12) !important; }
+.vehicle-img { height: 170px; object-fit: cover; }
+.vehicle-hero { height: 320px; object-fit: cover; }
+.vehicle-placeholder { display: flex; align-items: center; justify-content: center;
+                       background: linear-gradient(135deg, #dfe7f5, #c9d6ee); color: #6b7f9e;
+                       font-size: 2.5rem; font-weight: 800; letter-spacing: .1em; }
+.chip { background: var(--fc-chip); color: var(--fc-ink); font-weight: 500; }
+.price { font-size: 1.35rem; font-weight: 800; color: var(--fc-ink); }
+.price-unit { font-size: .85rem; font-weight: 400; color: var(--fc-muted); }
+
+.booking-box { position: sticky; top: 1rem; }
+.spec-list dt { font-weight: 500; color: var(--fc-muted); }
+.recap th { font-weight: 500; color: var(--fc-muted); }
+.empty-state { background: var(--fc-surface); border: 1px dashed #c9d3e3; }
+
+/* Mobile: filters stay readable, sticky box released */
+@media (max-width: 991.98px) {
+    .booking-box { position: static; }
+    .vehicle-hero { height: 220px; }
+}

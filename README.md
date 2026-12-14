@@ -14,6 +14,8 @@ WampServer avec PHP 8.1+ et les extensions `pdo_mysql` et `mbstring` activées.
 3. `bash database/create_admin.sh` : crée un compte super_admin (ou admin d'agence)
 4. Ouvrir `http://localhost/fleetconnect/`
 
+Données de démo du catalogue (12 véhicules, 2 agences) : `"$MYSQL" -h 127.0.0.1 -P 3309 -u root fleetconnect < database/seeds/demo_catalogue.sql`
+
 Réinitialiser la base de développement : `bash database/install.sh --reset` (efface les données).
 
 ## Documentation
@@ -47,7 +49,7 @@ docs/       règles du projet, décisions, tests
 ## Sprints
 - [x] Sprint 0 : base de données, squelette, installation
 - [x] Sprint 1 : inscription, connexion, rôles
-- [ ] Sprint 2 : catalogue, filtres, disponibilité par dates
+- [x] Sprint 2 : catalogue, filtres, disponibilité par dates, accès à la réservation
 - [ ] Sprint 3 : réservation
 - [ ] Sprint 4 : espace agence (CRUD flotte)
 - [ ] Sprint 5 : gestion des réservations, tableau de bord

@@ -1,0 +1,217 @@
+<?php
+/**
+ * FleetConnect - catalogue: filter validation and vehicle search.
+ * Every value coming from the URL is checked against a whitelist or a strict format.
+ */
+
+const CATALOGUE_PAR_PAGE = 9;
+const RESERVATION_MAX_JOURS = 90;
+
+const BOITES      = ['manuelle' => 'Manuelle', 'automatique' => 'Automatique'];
+const CARBURANTS  = ['diesel' => 'Diesel', 'essence' => 'Essence', 'hybride' => 'Hybride', 'electrique' => 'Électrique'];
+const TRIS        = [
+    'prix_asc'  => ['Prix croissant',   'v.prix_jour ASC, v.id ASC'],
+    'prix_desc' => ['Prix décroissant', 'v.prix_jour DESC, v.id ASC'],
+    'recent'    => ['Plus récents',     'v.annee DESC, v.id DESC'],
+];
+
+/** Strict Y-m-d date, or null. */
+function parse_date(?string $value): ?DateTimeImmutable
+{
+    if ($value === null || $value === '') {
+        return null;
+    }
+    $d = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+    return ($d && $d->format('Y-m-d') === $value) ? $d : null;
+}
+
+/**
+ * Check a rental period. Returns [debut, fin, erreur].
+ * Both dates empty = no period (not an error).
+ */
+function valider_periode(?string $debut, ?string $fin): array
+{
+    $debut = trim((string)$debut);
+    $fin   = trim((string)$fin);
+    if ($debut === '' && $fin === '') {
+        return [null, null, null];
+    }
+    $d1 = parse_date($debut);
+    $d2 = parse_date($fin);
+    if (!$d1 || !$d2) {
+        return [null, null, 'Choisissez une date de début et une date de fin valides.'];
+    }
+    $today = new DateTimeImmutable('today');
+    if ($d1 < $today) {
+        return [null, null, 'La date de début ne peut pas être dans le passé.'];
+    }
+    if ($d2 < $d1) {
+        return [null, null, 'La date de fin doit être après la date de début.'];
+    }
+    if (nb_jours($debut, $fin) > RESERVATION_MAX_JOURS) {
+        return [null, null, 'La durée maximale est de ' . RESERVATION_MAX_JOURS . ' jours.'];
+    }
+    return [$debut, $fin, null];
+}
+
+/** Cities of agencies that are visible in the public catalogue. */
+function villes_disponibles(PDO $pdo): array
+{
+    $sql = "SELECT DISTINCT a.ville FROM agences a
+            JOIN vehicules v ON v.id_agence = a.id AND v.statut = 'actif'
+            WHERE a.actif = 1 AND a.statut_abonnement IN ('essai','actif')
+            ORDER BY a.ville";
+    return $pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN);
+}
+
+/**
+ * Read and validate the catalogue filters from $_GET.
+ * Unknown or invalid values are ignored; date problems are reported.
+ */
+function lire_filtres(array $get, array $villes): array
+{
+    $f = [
+        'ville'     => null,
+        'boite'     => null,
+        'carburant' => null,
+        'places'    => null,
+        'prix_max'  => null,
+        'debut'     => null,
+        'fin'       => null,
+        'tri'       => 'prix_asc',
+        'page'      => 1,
+        'erreur'    => null,
+    ];
+
+    $ville = (string)($get['ville'] ?? '');
+    if (in_array($ville, $villes, true)) {
+        $f['ville'] = $ville;
+    }
+    $boite = (string)($get['boite'] ?? '');
+    if (isset(BOITES[$boite])) {
+        $f['boite'] = $boite;
+    }
+    $carburant = (string)($get['carburant'] ?? '');
+    if (isset(CARBURANTS[$carburant])) {
+        $f['carburant'] = $carburant;
+    }
+    $places = filter_var($get['places'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 2, 'max_range' => 9]]);
+    if ($places !== false && $places !== null) {
+        $f['places'] = $places;
+    }
+    $prix = filter_var($get['prix_max'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100000]]);
+    if ($prix !== false && $prix !== null) {
+        $f['prix_max'] = $prix;
+    }
+    $tri = (string)($get['tri'] ?? '');
+    if (isset(TRIS[$tri])) {
+        $f['tri'] = $tri;
+    }
+    $page = filter_var($get['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 10000]]);
+    $f['page'] = $page ?: 1;
+
+    [$f['debut'], $f['fin'], $f['erreur']] = valider_periode($get['debut'] ?? null, $get['fin'] ?? null);
+    return $f;
+}
+
+/**
+ * Search active vehicles of visible agencies.
+ * With a period: only vehicles with no pending/validated reservation overlapping it.
+ * Returns ['vehicules' => [...], 'total' => int, 'pages' => int, 'page' => int].
+ */
+function rechercher_vehicules(PDO $pdo, array $f): array
+{
+    $where  = ["v.statut = 'actif'", 'a.actif = 1', "a.statut_abonnement IN ('essai','actif')"];
+    $params = [];
+
+    if ($f['ville'] !== null)     { $where[] = 'a.ville = :ville';             $params[':ville'] = $f['ville']; }
+    if ($f['boite'] !== null)     { $where[] = 'v.boite_vitesse = :boite';     $params[':boite'] = $f['boite']; }
+    if ($f['carburant'] !== null) { $where[] = 'v.carburant = :carburant';     $params[':carburant'] = $f['carburant']; }
+    if ($f['places'] !== null)    { $where[] = 'v.nb_places >= :places';       $params[':places'] = $f['places']; }
+    if ($f['prix_max'] !== null)  { $where[] = 'v.prix_jour <= :prix_max';     $params[':prix_max'] = $f['prix_max']; }
+    if ($f['debut'] !== null) {
+        // Same overlap rule as vehicule_disponible()
+        $where[] = "NOT EXISTS (
+            SELECT 1 FROM reservations r
+            WHERE r.id_vehicule = v.id
+              AND r.statut_reservation IN ('en_attente','validee')
+              AND r.date_debut <= :fin
+              AND r.date_fin   >= :debut)";
+        $params[':debut'] = $f['debut'];
+        $params[':fin']   = $f['fin'];
+    }
+
+    $from = 'FROM vehicules v JOIN agences a ON a.id = v.id_agence WHERE ' . implode(' AND ', $where);
+
+    $count = $pdo->prepare("SELECT COUNT(*) $from");
+    $count->execute($params);
+    $total = (int)$count->fetchColumn();
+
+    $pages  = max(1, (int)ceil($total / CATALOGUE_PAR_PAGE));
+    $page   = min($f['page'], $pages);
+    $offset = ($page - 1) * CATALOGUE_PAR_PAGE;
+    $order  = TRIS[$f['tri']][1];                      // from the whitelist, never from the URL
+
+    $stmt = $pdo->prepare(
+        "SELECT v.*, a.nom AS agence_nom, a.ville, a.slug AS agence_slug $from
+         ORDER BY $order LIMIT :limit OFFSET :offset"
+    );
+    foreach ($params as $k => $val) {
+        $stmt->bindValue($k, $val, is_int($val) ? PDO::PARAM_INT : PDO::PARAM_STR);
+    }
+    $stmt->bindValue(':limit', CATALOGUE_PAR_PAGE, PDO::PARAM_INT);
+    $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+    $stmt->execute();
+
+    return ['vehicules' => $stmt->fetchAll(), 'total' => $total, 'pages' => $pages, 'page' => $page];
+}
+
+/** One public vehicle (active, visible agency) or null. */
+function trouver_vehicule_public(PDO $pdo, int $id): ?array
+{
+    $stmt = $pdo->prepare(
+        "SELECT v.*, a.nom AS agence_nom, a.ville, a.adresse, a.telephone, a.whatsapp, a.slug AS agence_slug
+         FROM vehicules v JOIN agences a ON a.id = v.id_agence
+         WHERE v.id = ? AND v.statut = 'actif' AND a.actif = 1
+           AND a.statut_abonnement IN ('essai','actif')"
+    );
+    $stmt->execute([$id]);
+    return $stmt->fetch() ?: null;
+}
+
+/** Query string that keeps the current filters, with some values changed. */
+function catalogue_url(array $f, array $changes = []): string
+{
+    $keep = [];
+    foreach (['ville', 'boite', 'carburant', 'places', 'prix_max', 'debut', 'fin', 'tri', 'page'] as $k) {
+        $v = array_key_exists($k, $changes) ? $changes[$k] : ($f[$k] ?? null);
+        if ($v !== null && $v !== '' && !($k === 'page' && (int)$v === 1) && !($k === 'tri' && $v === 'prix_asc')) {
+            $keep[$k] = $v;
+        }
+    }
+    return BASE_URL . '/index.php' . ($keep ? '?' . http_build_query($keep) : '');
+}
+
+/** Link to a vehicle page or to the booking page, keeping the chosen dates. */
+function vehicule_url(string $page, int $id, ?string $debut, ?string $fin): string
+{
+    $q = ['id' => $id];
+    if ($debut !== null && $fin !== null) {
+        $q['debut'] = $debut;
+        $q['fin']   = $fin;
+    }
+    return BASE_URL . '/' . $page . '?' . http_build_query($q);
+}
+
+/** Initials shown when a vehicle has no photo yet. */
+function vehicule_initiales(array $v): string
+{
+    return mb_strtoupper(mb_substr($v['marque'], 0, 1) . mb_substr($v['modele'], 0, 1));
+}
+
+/** WhatsApp link (digits only), or null. */
+function whatsapp_url(?string $numero, string $message): ?string
+{
+    $digits = preg_replace('/\D+/', '', (string)$numero);
+    return $digits !== '' ? 'https://wa.me/' . $digits . '?text=' . rawurlencode($message) : null;
+}

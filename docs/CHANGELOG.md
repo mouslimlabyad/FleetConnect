@@ -1,6 +1,18 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 2 : catalogue, filtres, disponibilité
+- Page d'accueil avec recherche par ville et dates
+- Filtres (prix max, boîte, carburant, places), tri, pagination (9 par page), listes blanches côté serveur
+- Disponibilité réelle par dates (réservations `en_attente` et `validee` bloquent le véhicule)
+- Prix total affiché selon les dates choisies
+- Fiche véhicule (`vehicule.php`) : caractéristiques, caution, agence, WhatsApp, vérification de disponibilité
+- Bouton Réserver : un visiteur est envoyé vers la connexion / l'inscription puis ramené à sa réservation (`reserver.php`, récapitulatif ; la confirmation arrive au Sprint 3)
+- Retour après connexion sécurisé (chemins internes uniquement, pas de redirection ouverte)
+- Design : thème clair en variables CSS (`assets/css/style.css`)
+- Données de démo supplémentaires : `database/seeds/demo_catalogue.sql`
+### Corrigé
+- CSRF : une session neuve sans jeton acceptait un formulaire sans jeton. Un jeton vide est maintenant toujours refusé.
 - Dossier `docs/` : règles de codage, Git, sécurité, base de données, tests
 
 ## [v0.1.0] : à publier

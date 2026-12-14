@@ -27,5 +27,34 @@
 | Nom contenant `<script>` | Affiché comme du texte, non exécuté |
 | Mot de passe en base | Commence par `$2y$`, jamais en clair |
 
-## Sprint 2 et suivants
+## Catalogue et recherche (Sprint 2)
+Avant de tester : `"$MYSQL" -h 127.0.0.1 -P 3309 -u root fleetconnect < database/seeds/demo_catalogue.sql` (12 véhicules actifs, 2 agences).
+
+| Test | Attendu |
+|---|---|
+| `/` sans filtre | 12 véhicules, 9 par page, page 2 avec 3 véhicules |
+| Filtre boîte automatique | 5 véhicules |
+| Filtre ville Marrakech | 6 véhicules |
+| Filtre prix max 300 | 5 véhicules |
+| Tri prix décroissant | Kia Sportage en premier |
+| Valeur inventée dans l'URL (`ville=Paris`, `tri=xxx`, `prix_max=1 OR 1=1`) | Ignorée, catalogue normal |
+| Dates avec une réservation `validee` ou `en_attente` sur un véhicule | Le véhicule disparaît, compteur -1 |
+| Même test avec une réservation `refusee` | Le véhicule reste visible |
+| Date passée / fin avant début / plus de 90 jours / une seule date | Message d'avertissement |
+| Prix total sur les cartes | prix/jour × nombre de jours (fin incluse) |
+| `vehicule.php?id=` d'un véhicule en maintenance ou inexistant | Page 404 |
+| Fiche véhicule avec des dates déjà réservées | « Déjà réservé sur ces dates » |
+| Lien WhatsApp de l'agence | Ouvre `wa.me/<numéro>` |
+
+## Bouton Réserver (Sprint 2)
+| Test | Attendu |
+|---|---|
+| Visiteur clique sur Réserver | Redirigé vers la connexion avec « Connectez-vous ou créez un compte gratuit pour réserver » |
+| Il crée un compte puis se connecte | Revient automatiquement sur la page de réservation, dates conservées |
+| Client connecté avec des dates libres | Récapitulatif : période, durée, caution, total |
+| Client avec des dates déjà réservées | Refus avec message |
+| Compte admin ou agence sur Réserver | Message : les comptes agence ne peuvent pas réserver |
+| Connexion normale (sans passer par Réserver) | Page d'accueil selon le rôle |
+
+## Sprint 3 et suivants
 À compléter au fur et à mesure.
