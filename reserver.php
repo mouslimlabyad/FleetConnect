@@ -1,8 +1,8 @@
 <?php
 /**
- * Booking entry point.
- * Sprint 2: access control (guest -> login/register, then back here), period check, price recap.
- * Sprint 3: the confirmation form will create the reservation in a transaction.
+ * Booking page.
+ * GET : access control (guest -> login/register, then back here), period check, price recap.
+ * POST: confirmation, creates a pending reservation in a transaction (creer_reservation()).
  */
 require_once __DIR__ . '/config/config.php';
 
@@ -18,8 +18,26 @@ if (!$v) {
 $nom       = $v['marque'] . ' ' . $v['modele'];
 $pageTitle = 'Réserver ' . $nom;
 $estClient = has_role(ROLE_CLIENT);
+$erreurConfirmation = null;
 
-[$debut, $fin, $erreur] = valider_periode($_GET['debut'] ?? null, $_GET['fin'] ?? null);
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_verify();
+    if (!$estClient) {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+    try {
+        $idResa = creer_reservation($pdo, (int)current_user()['id'], (int)$v['id'],
+                                    (string)($_POST['debut'] ?? ''), (string)($_POST['fin'] ?? ''));
+        flash('success', "Demande envoyée à l'agence pour la $nom. Vous serez prévenu dès qu'elle répond.");
+        redirect('mes-reservations.php?nouvelle=' . $idResa);
+    } catch (ReservationException $e) {
+        $erreurConfirmation = $e->getMessage();
+    }
+}
+
+$source = $_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET;
+[$debut, $fin, $erreur] = valider_periode($source['debut'] ?? null, $source['fin'] ?? null);
 $disponible = $debut !== null ? vehicule_disponible($pdo, (int)$v['id'], $debut, $fin) : null;
 $nbJours    = $debut !== null ? nb_jours($debut, $fin) : null;
 $total      = $nbJours !== null ? (float)$v['prix_jour'] * $nbJours : null;
@@ -44,7 +62,9 @@ require __DIR__ . '/includes/header.php';
                     </div>
                 <?php else: ?>
 
-                    <?php if ($erreur): ?>
+                    <?php if ($erreurConfirmation): ?>
+                        <div class="alert alert-danger py-2" role="alert"><?= e($erreurConfirmation) ?></div>
+                    <?php elseif ($erreur): ?>
                         <div class="alert alert-warning py-2"><?= e($erreur) ?></div>
                     <?php endif; ?>
 
@@ -66,7 +86,10 @@ require __DIR__ . '/includes/header.php';
                     </form>
 
                     <?php if ($disponible === false): ?>
-                        <div class="alert alert-danger">Ce véhicule est déjà réservé sur ces dates. Choisissez une autre période.</div>
+                        <?php if (!$erreurConfirmation): ?>
+                            <div class="alert alert-danger">Cette voiture est déjà réservée sur ces dates. Choisissez une autre période.</div>
+                        <?php endif; ?>
+                        <a class="btn btn-ghost" href="<?= e(catalogue_url(['debut' => $debut, 'fin' => $fin, 'tri' => 'prix_asc', 'page' => 1])) ?>">Voir les voitures libres à ces dates</a>
                     <?php elseif ($disponible === true): ?>
                         <table class="table recap mb-4">
                             <tbody>
@@ -76,8 +99,15 @@ require __DIR__ . '/includes/header.php';
                                 <tr class="total"><th scope="row">Total de la location</th><td><?= money($total) ?></td></tr>
                             </tbody>
                         </table>
-                        <button class="btn btn-primary btn-lg w-100" type="button" disabled>Confirmer la réservation</button>
-                        <p class="small text-muted text-center mt-2 mb-0">La confirmation en ligne arrive au prochain sprint.</p>
+                        <form method="post" action="<?= e(vehicule_url('reserver.php', (int)$v['id'], null, null)) ?>">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="debut" value="<?= e($debut) ?>">
+                            <input type="hidden" name="fin" value="<?= e($fin) ?>">
+                            <button class="btn btn-primary btn-lg w-100" type="submit">Confirmer la réservation</button>
+                        </form>
+                        <p class="small text-muted text-center mt-2 mb-0">
+                            L'agence confirme votre demande. Vous payez et laissez la caution au moment de récupérer la voiture.
+                        </p>
                     <?php else: ?>
                         <p class="text-muted mb-0">Choisissez vos dates pour voir le prix total.</p>
                     <?php endif; ?>

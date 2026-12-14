@@ -14,3 +14,7 @@
 | 10 | Prix des abonnements (199 / 399 / 799 MAD) | Valeurs provisoires | À fixer après entretiens avec des agences |
 | 11 | Dépôt GitHub privé | Protéger le code et l'idée | Recommandé |
 | 12 | Nom « FleetConnect » : plusieurs produits portent déjà ce nom | Risque de confusion, de référencement et de marque | À vérifier (domaine, OMPIC) avant le lancement |
+| 13 | Le client paie et dépose la caution à l'agence, au retrait de la voiture (pas de paiement en ligne dans la v1) | Pratique actuelle des agences ; le paiement en ligne (CMI) demande un contrat bancaire | Appliqué, à revoir |
+| 14 | Une réservation commence « en attente » et l'agence la confirme | L'agence garde la main sur sa flotte (Sprint 4) | Appliqué |
+| 15 | 3 demandes en attente maximum par client | Éviter qu'un client bloque plusieurs voitures | Appliqué |
+| 16 | Design public « la route » : asphalte, marquage jaune, police Archivo | Se distinguer des sites de location bleus et blancs, inspiré de la barre centrale d'Higgsfield | Appliqué |
