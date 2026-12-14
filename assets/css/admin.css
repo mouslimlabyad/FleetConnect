@@ -131,3 +131,9 @@ h1, h2, h3, .h1, .h2, .h3, .h4 { font-stretch: 112%; font-weight: 800; letter-sp
 .status-caution-retenue    { background: rgba(255,122,89,.14); color: var(--fc-busy); }
 .doc-expired { color: var(--fc-busy); font-weight: 600; }
 .doc-soon { color: var(--fc-marking); font-weight: 600; }
+
+/* Sprint 6: subscription states */
+.status-abo-essai   { background: rgba(46,197,211,.14); color: var(--fc-data); }
+.status-abo-actif   { background: rgba(63,214,166,.14); color: var(--fc-free); }
+.status-abo-suspendu { background: rgba(245,197,24,.16); color: var(--fc-marking); }
+.status-abo-expire  { background: rgba(255,122,89,.14); color: var(--fc-busy); }

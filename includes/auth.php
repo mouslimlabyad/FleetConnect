@@ -108,3 +108,56 @@ function home_for_role(string $role): string
 {
     return $role === ROLE_CLIENT ? 'index.php' : 'admin/index.php';
 }
+
+/* ---------- Login attempt limiting (Sprint 6) ---------- */
+
+const LOGIN_MAX_EMAIL_IP = 5;    // failures per (email, IP) in the window
+const LOGIN_MAX_IP       = 20;   // failures per IP, any email, in the window
+const LOGIN_FENETRE_MIN  = 15;   // window length, in minutes
+
+function client_ip(): string
+{
+    // REMOTE_ADDR only: X-Forwarded-For is written by the client and can be faked
+    return substr((string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'), 0, 45);
+}
+
+/**
+ * Seconds to wait before this email may try again from this IP, or 0 if allowed.
+ * The reply is the same whether or not the account exists.
+ */
+function login_attente(PDO $pdo, string $email): int
+{
+    $email = substr($email, 0, 150);
+    $ip    = client_ip();
+    $attente = 0;
+    $checks = [
+        ['SELECT COUNT(*) AS n, TIMESTAMPDIFF(SECOND, MIN(created_at), NOW()) AS age FROM connexion_tentatives
+          WHERE email = ? AND ip = ? AND created_at > (NOW() - INTERVAL ' . LOGIN_FENETRE_MIN . ' MINUTE)', [$email, $ip], LOGIN_MAX_EMAIL_IP],
+        ['SELECT COUNT(*) AS n, TIMESTAMPDIFF(SECOND, MIN(created_at), NOW()) AS age FROM connexion_tentatives
+          WHERE ip = ? AND created_at > (NOW() - INTERVAL ' . LOGIN_FENETRE_MIN . ' MINUTE)', [$ip], LOGIN_MAX_IP],
+    ];
+    foreach ($checks as [$sql, $params, $max]) {
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        $r = $stmt->fetch();
+        if ((int)$r['n'] >= $max) {
+            $attente = max($attente, LOGIN_FENETRE_MIN * 60 - (int)$r['age']);
+        }
+    }
+    return max(0, $attente);
+}
+
+function login_echec(PDO $pdo, string $email): void
+{
+    $stmt = $pdo->prepare('INSERT INTO connexion_tentatives (email, ip) VALUES (?, ?)');
+    $stmt->execute([substr($email, 0, 150), client_ip()]);
+    if (random_int(1, 20) === 1) {   // housekeeping: keep one day of history
+        $pdo->exec('DELETE FROM connexion_tentatives WHERE created_at < (NOW() - INTERVAL 1 DAY)');
+    }
+}
+
+function login_reussi(PDO $pdo, string $email): void
+{
+    $stmt = $pdo->prepare('DELETE FROM connexion_tentatives WHERE email = ? AND ip = ?');
+    $stmt->execute([substr($email, 0, 150), client_ip()]);
+}

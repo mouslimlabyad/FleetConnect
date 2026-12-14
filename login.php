@@ -15,15 +15,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email    = strtolower(trim($_POST['email'] ?? ''));
     $password = $_POST['password'] ?? '';
 
-    $stmt = $pdo->prepare('SELECT id, id_agence, nom, email, mot_de_passe, role FROM utilisateurs WHERE email = ?');
-    $stmt->execute([$email]);
-    $user = $stmt->fetch();
+    // Too many recent failures: refuse before touching the password (blocked tries are not counted)
+    $attente = login_attente($pdo, $email);
+    if ($attente > 0) {
+        http_response_code(429);
+        header('Retry-After: ' . $attente);
+        $error = 'Trop de tentatives. Réessayez dans ' . max(1, (int)ceil($attente / 60)) . ' minute(s).';
+        $user = null;
+        $ok = false;
+    } else {
+        $stmt = $pdo->prepare('SELECT id, id_agence, nom, email, mot_de_passe, role FROM utilisateurs WHERE email = ?');
+        $stmt->execute([$email]);
+        $user = $stmt->fetch();
 
-    // Always run password_verify (even if the email is unknown): same response time
-    $hash = $user['mot_de_passe'] ?? DUMMY_HASH;
-    $ok   = password_verify($password, $hash) && $user;
+        // Always run password_verify (even if the email is unknown): same response time
+        $hash = $user['mot_de_passe'] ?? DUMMY_HASH;
+        $ok   = password_verify($password, $hash) && $user;
+    }
 
     if ($ok) {
+        login_reussi($pdo, $email);
         if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
             $upd = $pdo->prepare('UPDATE utilisateurs SET mot_de_passe = ? WHERE id = ?');
             $upd->execute([password_hash($password, PASSWORD_DEFAULT), $user['id']]);
@@ -37,8 +48,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect(home_for_role($user['role']));
     }
 
-    // Same message whether the email or the password is wrong
-    $error = 'Email ou mot de passe incorrect.';
+    if ($error === '') {
+        // Same message whether the email or the password is wrong
+        login_echec($pdo, $email);
+        $error = 'Email ou mot de passe incorrect.';
+    }
 }
 
 require __DIR__ . '/includes/header.php';

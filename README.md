@@ -56,4 +56,5 @@ docs/       règles du projet, décisions, tests
 - [x] Sprint 3 : réservation (transaction anti double réservation), mes réservations, annulation
 - [x] Sprint 4 : espace agence (tableau de bord, réservations, flotte, photos)
 - [x] Sprint 5 : contrat imprimable, état des lieux avec photos, caution, alertes documents
-- [ ] Sprint 6 : contrat PDF, notifications, abonnements
+- [x] Sprint 6 : limitation des tentatives de connexion, abonnements des agences
+- [ ] Sprint 7 : contrat PDF, notifications

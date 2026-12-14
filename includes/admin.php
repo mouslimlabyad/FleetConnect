@@ -51,6 +51,7 @@ function require_admin_agence(PDO $pdo): int
         http_response_code(403);
         exit('Aucune agence rattachée à ce compte.');
     }
+    exiger_abonnement_pour_ecrire($pdo, (int)$a['id']);
     return (int)$a['id'];
 }
 
