@@ -203,15 +203,26 @@ function vehicule_url(string $page, int $id, ?string $debut, ?string $fin): stri
     return BASE_URL . '/' . $page . '?' . http_build_query($q);
 }
 
-/** Initials shown when a vehicle has no photo yet. */
-function vehicule_initiales(array $v): string
-{
-    return mb_strtoupper(mb_substr($v['marque'], 0, 1) . mb_substr($v['modele'], 0, 1));
-}
-
 /** WhatsApp link (digits only), or null. */
 function whatsapp_url(?string $numero, string $message): ?string
 {
     $digits = preg_replace('/\D+/', '', (string)$numero);
     return $digits !== '' ? 'https://wa.me/' . $digits . '?text=' . rawurlencode($message) : null;
+}
+
+/** Neutral car silhouette, shown until the agency uploads a photo. */
+function car_silhouette(): string
+{
+    return '<div class="car-silhouette" aria-hidden="true"><svg viewBox="0 0 240 90" xmlns="http://www.w3.org/2000/svg">'
+         . '<path d="M18 62c0-7 4-12 11-14l30-7 22-19c5-4 11-6 18-6h46c8 0 15 3 21 8l24 19 25 4c9 2 15 8 15 17v6c0 4-3 7-7 7h-12a24 24 0 0 0-47 0H85a24 24 0 0 0-47 0H25c-4 0-7-3-7-7v-8zm77-41-18 17h56V17H105c-4 0-7 1-10 4zm46-4v21h52l-18-15c-3-4-8-6-13-6h-21z"/>'
+         . '<circle cx="61" cy="74" r="15"/><circle cx="185" cy="74" r="15"/></svg></div>';
+}
+
+/** Photo of a vehicle, or the silhouette. */
+function vehicule_media(array $v): string
+{
+    if (!empty($v['image_url'])) {
+        return '<img src="' . e(BASE_URL . '/' . $v['image_url']) . '" alt="' . e($v['marque'] . ' ' . $v['modele']) . '" loading="lazy">';
+    }
+    return car_silhouette();
 }

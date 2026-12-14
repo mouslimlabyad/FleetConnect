@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Non publié]
+### Design : système visuel « la route »
+- Analyse de références (Higgsfield, Getaround) et système de design documenté (`docs/07-design.md`)
+- Hero asphalte avec ligne de marquage jaune, barre de recherche centrale façon « prompt »
+- Police Archivo (largeur élargie pour les titres), couleurs en variables CSS, un seul accent jaune
+- Cartes « photo d'abord » avec silhouette de voiture quand il n'y a pas encore de photo
+- Filtres repliables sous les résultats sur mobile, lien d'évitement et focus visible
+- Prix sans décimales inutiles (250 MAD)
 ### Sprint 2 : catalogue, filtres, disponibilité
 - Page d'accueil avec recherche par ville et dates
 - Filtres (prix max, boîte, carburant, places), tri, pagination (9 par page), listes blanches côté serveur
