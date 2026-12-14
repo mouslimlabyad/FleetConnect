@@ -47,6 +47,10 @@ function require_admin_agence(PDO $pdo): int
 {
     require_role(ROLE_AGENCE, ROLE_SUPER);
     $a = agence_courante($pdo);
+    if ($a === null && has_role(ROLE_SUPER)) {
+        flash('info', 'Aucune agence pour le moment : créez la première.');
+        redirect('admin/agence-nouvelle.php');
+    }
     if ($a === null) {
         http_response_code(403);
         exit('Aucune agence rattachée à ce compte.');

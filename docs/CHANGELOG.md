@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 8 : prêt pour la mise en ligne
+- Réglages par serveur hors Git (`config/config.local.php` : mode prod, adresse du site) ; cookie de session `Secure` en HTTPS
+- `.htaccess` : dossiers privés (`config`, `database`, `docs`, `includes`, `.git`) et fichiers SQL/Markdown/scripts jamais servis, en-têtes de sécurité, page 404, redirection HTTPS prête
+- Données de démo sorties de `schema.sql` (`seeds/demo_base.sql`) ; `install.sh --prod` installe sans démo
+- `build_prod_sql.sh` : un seul fichier SQL pour phpMyAdmin ; `create_admin.sh --sql` pour créer le premier compte sans SSH
+- Super admin : « Ajouter une agence » crée l'agence (essai gratuit) et le compte de son gérant ; redirection vers ce formulaire quand aucune agence n'existe
+- Guide de mise en ligne : `docs/08-deploiement.md`
 ### Sprint 7 : page publique d'agence et notifications
 - Page publique par agence (`agence.php?a=<slug>`) : logo, adresse, horaires, présentation, voitures libres par dates, WhatsApp, partage, balises de partage (Open Graph)
 - Espace agence « Ma page publique » : lien à copier et à partager, textes, contact et logo modifiables

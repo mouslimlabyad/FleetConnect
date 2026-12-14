@@ -1,0 +1,36 @@
+# FleetConnect - Apache rules (WampServer and production hosting)
+
+# No folder listing
+Options -Indexes
+
+# Private folders: never served over the web (code, configuration, database scripts, documentation)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(config|database|docs|includes|\.git)(/|$) - [F,L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    RedirectMatch 403 ^.*/(config|database|docs|includes|\.git)(/|$)
+</IfModule>
+
+# Private files anywhere: SQL, shell scripts, Markdown, Git files, editor backups
+<FilesMatch "(\.(sql|sh|md|log|bak|dist|example\.php)|^\.git.*|~)$">
+    Require all denied
+</FilesMatch>
+
+# Custom error pages
+ErrorDocument 403 /fleetconnect/404.php
+ErrorDocument 404 /fleetconnect/404.php
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Production with HTTPS: uncomment to force HTTPS
+# <IfModule mod_rewrite.c>
+#     RewriteCond %{HTTPS} off
+#     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>

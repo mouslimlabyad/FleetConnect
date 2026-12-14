@@ -28,6 +28,7 @@ require __DIR__ . '/../includes/admin_header.php';
         <h1>Abonnements</h1>
         <p><?= count($agences) ?> agence<?= count($agences) > 1 ? 's' : '' ?></p>
     </div>
+    <a class="btn btn-primary" href="<?= BASE_URL ?>/admin/agence-nouvelle.php">Ajouter une agence</a>
 </div>
 
 <?php foreach ($agences as $a): $et = $a['etat']; ?>

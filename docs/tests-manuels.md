@@ -147,5 +147,16 @@ Base existante : `bash database/migrate.sh` (applique `004_...`).
 | Ouvrir la page Notifications | Ne marque rien comme lu ; le bouton « Tout marquer comme lu » le fait (POST + CSRF) |
 | Bouton « Prévenir sur WhatsApp » dans la liste des réservations | Message prêt pour le client ; un numéro 06... devient 2126... |
 
-## Sprint 8 et suivants
+## Mise en ligne (Sprint 8)
+| Test | Attendu |
+|---|---|
+| `/database/schema.sql`, `/config/db.php`, `/docs/`, `/includes/header.php`, `/README.md`, `/.git/config` | 404 |
+| Fichier `.php` ou `.phtml` déposé dans `uploads/` | Jamais exécuté (404) ; les photos restent visibles |
+| `config/config.local.php` avec `'env' => 'prod'` | Plus aucun message d'erreur PHP visible |
+| `install.sh --prod` ou import de `dist/fleetconnect_prod.sql` | Base vide (3 offres), toutes les migrations notées |
+| Super admin sans agence ouvre l'espace agence | Redirigé vers « Ajouter une agence » |
+| Ajouter une agence | Agence en essai + compte gérant qui peut se connecter ; même nom → adresse `-2` ; email de gérant déjà utilisé → refus |
+| Admin d'agence ouvre « Ajouter une agence » | 403 |
+
+## Sprint 9 et suivants
 À compléter au fur et à mesure.
