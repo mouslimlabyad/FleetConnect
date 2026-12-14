@@ -13,7 +13,8 @@
 - Toute évolution = un nouveau fichier dans `database/migrations/`, numéroté : `002_add_vehicules_ville.sql`.
 - Une migration déjà appliquée **ne se modifie jamais** : on en crée une nouvelle.
 - Avant d'appliquer une migration : sauvegarde (`mysqldump`).
-- Le `README` indique l'ordre d'application et chaque migration est notée dans `CHANGELOG.md`.
+- Appliquer les migrations : `bash database/migrate.sh`. Chaque fichier est appliqué une seule fois et noté dans la table `schema_migrations`.
+- Les données de démonstration n'entrent jamais dans une migration : elles vont dans `database/seeds/`.
 - Le script `install.sh --reset` efface tout : réservé au développement.
 
 ## Règle multi-agences

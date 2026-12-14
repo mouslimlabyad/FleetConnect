@@ -50,7 +50,10 @@ $ligne = function (array $r) use ($nouvelle): void {
             </div>
             <div class="col-6 col-md-3">
                 <div class="price"><?= money((float)$r['prix_total']) ?></div>
-                <div class="small text-muted">Caution : <?= money((float)$r['caution']) ?></div>
+                <div class="small text-muted">Caution : <?= money((float)($r['caution_montant'] ?? $r['caution'])) ?><?php
+                    if ($r['caution_statut'] === 'restituee') echo ', rendue';
+                    elseif ($r['caution_statut'] === 'retenue') echo ', ' . money((float)$r['caution_retenue']) . ' retenus (' . e($r['caution_motif']) . ')';
+                ?></div>
                 <div class="small text-muted">Réservation n°<?= (int)$r['id'] ?></div>
             </div>
             <div class="col-6 col-md-3 d-grid gap-2">

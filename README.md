@@ -16,6 +16,8 @@ WampServer avec PHP 8.1+ et les extensions `pdo_mysql` et `mbstring` activées.
 
 Données de démo du catalogue (12 véhicules, 2 agences) : `"$MYSQL" -h 127.0.0.1 -P 3309 -u root fleetconnect < database/seeds/demo_catalogue.sql`
 
+Mettre à jour une base existante (nouvelles migrations) : `bash database/migrate.sh`
+
 Réinitialiser la base de développement : `bash database/install.sh --reset` (efface les données).
 
 ## Documentation
@@ -53,5 +55,5 @@ docs/       règles du projet, décisions, tests
 - [x] Design : système visuel « la route » (voir `docs/07-design.md`)
 - [x] Sprint 3 : réservation (transaction anti double réservation), mes réservations, annulation
 - [x] Sprint 4 : espace agence (tableau de bord, réservations, flotte, photos)
-- [ ] Sprint 5 : gestion des réservations, tableau de bord
+- [x] Sprint 5 : contrat imprimable, état des lieux avec photos, caution, alertes documents
 - [ ] Sprint 6 : contrat PDF, notifications, abonnements

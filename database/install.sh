@@ -35,6 +35,7 @@ fi
 
 "$BIN" "${ARGS[@]}" < database/schema.sql
 echo "Schema and demo data imported."
+MYSQL_BIN="$BIN" DB_PORT="$PORT" DB_USER="$USER_DB" DB_PASS="$PASS_DB" bash database/migrate.sh
 
 if [ ! -f config/db.php ]; then
   cp config/db.example.php config/db.php

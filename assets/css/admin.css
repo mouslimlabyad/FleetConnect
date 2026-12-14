@@ -121,3 +121,13 @@ h1, h2, h3, .h1, .h2, .h3, .h4 { font-stretch: 112%; font-weight: 800; letter-sp
     .admin-agency { min-width: 220px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Sprint 5: check-in photos and deposit status */
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .6rem; }
+.photo-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 1px solid var(--fc-line); }
+.status-caution-non_versee { background: rgba(255,255,255,.08); color: var(--fc-muted); }
+.status-caution-encaissee  { background: rgba(46,197,211,.14); color: var(--fc-data); }
+.status-caution-restituee  { background: rgba(63,214,166,.14); color: var(--fc-free); }
+.status-caution-retenue    { background: rgba(255,122,89,.14); color: var(--fc-busy); }
+.doc-expired { color: var(--fc-busy); font-weight: 600; }
+.doc-soon { color: var(--fc-marking); font-weight: 600; }

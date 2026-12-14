@@ -67,7 +67,7 @@ $bouton = function (array $r, string $action, string $label, string $classe, ?st
                 <tbody>
                 <?php foreach ($liste as $r): ?>
                     <tr id="resa-<?= (int)$r['id'] ?>">
-                        <td class="num"><?= (int)$r['id'] ?></td>
+                        <td class="num"><a href="<?= BASE_URL ?>/admin/reservation.php?id=<?= (int)$r['id'] ?>"><?= (int)$r['id'] ?></a></td>
                         <td><?= e($r['client_nom']) ?><span class="cell-sub"><?= e($r['client_tel'] ?: $r['client_email']) ?></span></td>
                         <td><?= e($r['marque'] . ' ' . $r['modele']) ?><span class="cell-sub"><?= e($r['immatriculation']) ?></span></td>
                         <td class="num"><?= e(date('d/m/Y', strtotime($r['date_debut']))) ?><span class="cell-sub">au <?= e(date('d/m/Y', strtotime($r['date_fin']))) ?>, <?= (int)$r['nb_jours'] ?> j</span></td>
@@ -87,6 +87,9 @@ $bouton = function (array $r, string $action, string $label, string $classe, ?st
                                 <?php else: ?>
                                     <?php $bouton($r, 'annuler', 'Annuler', 'btn-refuse', $statut); ?>
                                 <?php endif; ?>
+                            <?php endif; ?>
+                            <?php if (in_array($r['statut_reservation'], ['validee', 'terminee'], true)): ?>
+                                <a class="btn btn-sm btn-outline-light" href="<?= BASE_URL ?>/admin/reservation.php?id=<?= (int)$r['id'] ?>">Dossier</a>
                             <?php endif; ?>
                             </div>
                         </td>

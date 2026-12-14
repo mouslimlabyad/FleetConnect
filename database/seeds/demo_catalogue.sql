@@ -20,3 +20,11 @@ INSERT IGNORE INTO vehicules (id_agence, marque, modele, immatriculation, annee,
  (@menara, 'Hyundai',    'i10',       '44444-D-7', 2024, 'essence',    'manuelle',    4, 200.00, 2500.00, 'actif'),
  (@menara, 'Renault',    'Megane E',  '55555-E-7', 2024, 'electrique', 'automatique', 5, 600.00, 9000.00, 'actif'),
  (@menara, 'Kia',        'Sportage',  '66666-F-7', 2023, 'diesel',     'automatique', 5, 650.00, 9000.00, 'actif');
+
+-- Sprint 5 demo: documents that expire soon or have expired (needs migration 002)
+UPDATE vehicules SET kilometrage = 42000, assurance_fin = DATE_ADD(CURDATE(), INTERVAL 20 DAY),
+       visite_technique_fin = DATE_ADD(CURDATE(), INTERVAL 200 DAY), vignette_annee = YEAR(CURDATE())
+ WHERE immatriculation = '12345-A-6' AND kilometrage IS NULL;
+UPDATE vehicules SET kilometrage = 31000, assurance_fin = DATE_ADD(CURDATE(), INTERVAL 150 DAY),
+       visite_technique_fin = DATE_SUB(CURDATE(), INTERVAL 3 DAY), vignette_annee = YEAR(CURDATE())
+ WHERE immatriculation = '23456-B-6' AND kilometrage IS NULL;

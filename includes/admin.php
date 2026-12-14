@@ -222,6 +222,10 @@ function valider_vehicule(array $in): array
         'prix_jour'       => str_replace(',', '.', trim((string)($in['prix_jour'] ?? ''))),
         'caution'         => str_replace(',', '.', trim((string)($in['caution'] ?? '0'))),
         'statut'          => (string)($in['statut'] ?? 'actif'),
+        'kilometrage'          => trim((string)($in['kilometrage'] ?? '')),
+        'assurance_fin'        => trim((string)($in['assurance_fin'] ?? '')),
+        'visite_technique_fin' => trim((string)($in['visite_technique_fin'] ?? '')),
+        'vignette_annee'       => trim((string)($in['vignette_annee'] ?? '')),
     ];
     $e = [];
     foreach (['marque' => 'La marque', 'modele' => 'Le modèle'] as $k => $label) {
@@ -246,6 +250,15 @@ function valider_vehicule(array $in): array
         $e['caution'] = 'Caution invalide.';
     }
     if (!in_array($d['statut'], ['actif', 'maintenance'], true)) $e['statut'] = 'Statut invalide.';
+    if ($d['kilometrage'] !== '' && filter_var($d['kilometrage'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 2000000]]) === false) {
+        $e['kilometrage'] = 'Kilométrage invalide.';
+    }
+    foreach (['assurance_fin' => "Date de fin d'assurance", 'visite_technique_fin' => 'Date de visite technique'] as $k => $label) {
+        if ($d[$k] !== '' && parse_date($d[$k]) === null) $e[$k] = "$label invalide.";
+    }
+    if ($d['vignette_annee'] !== '' && filter_var($d['vignette_annee'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 2000, 'max_range' => (int)date('Y') + 1]]) === false) {
+        $e['vignette_annee'] = 'Année de vignette invalide.';
+    }
     return [$d, $e];
 }
 
@@ -254,7 +267,7 @@ function valider_vehicule(array $in): array
  * Checks: upload error, size, real MIME type (finfo) and that it is a decodable image.
  * The file gets a random name; the original name is never used.
  */
-function enregistrer_photo(array $file, string $racine): array
+function enregistrer_photo(array $file, string $racine, string $sousDossier = PHOTO_DOSSIER): array
 {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
         return [null, null];
@@ -272,7 +285,7 @@ function enregistrer_photo(array $file, string $racine): array
     if (!isset(PHOTO_TYPES[$mime]) || @getimagesize($file['tmp_name']) === false) {
         return [null, 'Format refusé : JPG, PNG ou WEBP uniquement.'];
     }
-    $dossier = rtrim($racine, '/') . '/' . PHOTO_DOSSIER;
+    $dossier = rtrim($racine, '/') . '/' . $sousDossier;
     if (!is_dir($dossier) && !mkdir($dossier, 0755, true)) {
         return [null, "Impossible d'enregistrer la photo."];
     }
@@ -280,13 +293,13 @@ function enregistrer_photo(array $file, string $racine): array
     $ok  = is_uploaded_file($file['tmp_name'])
         ? move_uploaded_file($file['tmp_name'], "$dossier/$nom")
         : false;
-    return $ok ? [PHOTO_DOSSIER . '/' . $nom, null] : [null, "Impossible d'enregistrer la photo."];
+    return $ok ? [$sousDossier . '/' . $nom, null] : [null, "Impossible d'enregistrer la photo."];
 }
 
 /** Delete a stored photo (only inside the uploads folder). */
 function supprimer_photo(?string $chemin, string $racine): void
 {
-    if ($chemin && preg_match('#^' . preg_quote(PHOTO_DOSSIER, '#') . '/[a-f0-9]{32}\.(jpg|png|webp)$#', $chemin)) {
+    if ($chemin && preg_match('#^uploads/(vehicules|etats)/[a-f0-9]{32}\.(jpg|png|webp)$#', $chemin)) {
         @unlink(rtrim($racine, '/') . '/' . $chemin);
     }
 }

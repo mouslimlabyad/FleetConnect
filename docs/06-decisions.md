@@ -21,3 +21,7 @@
 | 17 | Retirer une voiture = l'archiver, jamais la supprimer | Garder l'historique des réservations et du chiffre d'affaires | Appliqué |
 | 18 | Le nombre de voitures est limité par l'offre (plans.max_vehicules) | Base du modèle par abonnement | Appliqué, prix à valider |
 | 19 | Back-office sombre « verre », jaune = action, cyan = données | Plan de design initial du projet | Appliqué |
+| 20 | Contrat en HTML imprimable, PDF via le navigateur | Aucune bibliothèque à installer sur le serveur ; rendu identique | Appliqué |
+| 21 | Les conditions générales du contrat sont un modèle | Elles doivent être relues par un juriste avant toute utilisation réelle | À faire avant le pilote |
+| 22 | On stocke les numéros de CIN et de permis, pas les scans | Moins de données sensibles (loi 09-08) | Appliqué |
+| 23 | Enregistrer l'état de retour termine la location | Une seule action pour l'agence au retour des clés | Appliqué |

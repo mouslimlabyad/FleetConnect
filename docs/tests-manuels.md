@@ -94,5 +94,26 @@ Préparer : `bash database/create_admin.sh`, rôle 2 (admin d'agence), agence 1 
 | Dépasser le nombre de voitures de l'offre (Starter : 10) | Ajout bloqué avec message |
 | Super admin change d'agence dans le menu | Le tableau de bord affiche l'autre agence ; une agence inventée est ignorée |
 
-## Sprint 5 et suivants
+## Contrat, état des lieux, caution, documents (Sprint 5)
+Base existante : `bash database/migrate.sh` (applique `002_...`). Nouvelle base : `install.sh` le fait tout seul.
+
+| Test | Attendu |
+|---|---|
+| `migrate.sh` lancé deux fois | La 2e fois : « Migrations applied: 0 » |
+| Agence B ouvre le dossier ou le contrat d'une réservation de A | Retour à la liste, rien n'est affiché |
+| Réservation en attente | Pas de contrat ni d'état des lieux tant qu'elle n'est pas confirmée |
+| Conducteur avec CIN/permis | Enregistré et imprimé sur le contrat ; valeurs invalides refusées |
+| Caution : rendre avant d'avoir encaissé | Impossible |
+| Retenir plus que le montant encaissé, ou sans motif | Refusé |
+| Retenue de 400 MAD avec motif | Le client voit « 400 MAD retenus (motif) » dans Mes réservations |
+| État de retour avant l'état de départ | Refusé |
+| Kilométrage inférieur au compteur du véhicule ou au départ | Refusé |
+| Départ avec 2 photos | Enregistré, photos datées en `uploads/etats/` avec un nom aléatoire, compteur du véhicule mis à jour |
+| Une photo invalide ou plus de 8 photos | Tout l'état des lieux est refusé, aucun fichier gardé |
+| État de retour enregistré | Location « Terminée », distance parcourue affichée |
+| Contrat | Numéro FC-AAAA-NNNNN, conducteur, véhicule, prix, caution, états des lieux, bouton Imprimer / PDF |
+| Assurance qui expire dans moins de 30 jours, visite technique dépassée | Listées dans « Documents à renouveler » du tableau de bord |
+| Mettre à jour la date dans la fiche voiture | L'alerte disparaît |
+
+## Sprint 6 et suivants
 À compléter au fur et à mesure.

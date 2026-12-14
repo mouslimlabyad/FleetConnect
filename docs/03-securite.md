@@ -51,5 +51,10 @@
 - [ ] `config/db.php` hors du dépôt Git, mots de passe uniques et forts
 - [ ] Dépôt GitHub privé
 
+## Contrat et état des lieux (Sprint 5, fait)
+- [x] Dossier, contrat et actions filtrés par l'agence de la session
+- [x] Transitions de caution vérifiées dans la requête SQL
+- [x] Photos d'état des lieux : mêmes contrôles que les photos de véhicules ; tout est annulé si une photo est refusée
+
 ## Données personnelles
-On ne collecte que le nécessaire (nom, email, téléphone, pièces du locataire si le contrat l'exige). Conformité à la loi 09-08 (CNDP) : à faire valider par un professionnel avant le lancement.
+On ne collecte que le nécessaire (nom, email, téléphone ; n° de CIN/passeport et de permis du conducteur, saisis par l'agence pour le contrat). Pas de copie scannée des pièces d'identité. Conformité à la loi 09-08 (CNDP) : à faire valider par un professionnel avant le lancement.

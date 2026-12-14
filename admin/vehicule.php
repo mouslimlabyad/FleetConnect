@@ -14,7 +14,8 @@ if ($id && (!$existant || $existant['statut'] === 'archive')) {
 $limite  = limite_flotte($pdo, $idAgence);
 $plein   = !$existant && $limite['max'] !== null && $limite['utilises'] >= $limite['max'];
 $d       = $existant ?? ['marque' => '', 'modele' => '', 'immatriculation' => '', 'annee' => '', 'carburant' => 'diesel',
-                         'boite_vitesse' => 'manuelle', 'nb_places' => 5, 'prix_jour' => '', 'caution' => '', 'statut' => 'actif', 'image_url' => null];
+                         'boite_vitesse' => 'manuelle', 'nb_places' => 5, 'prix_jour' => '', 'caution' => '', 'statut' => 'actif', 'image_url' => null,
+                         'kilometrage' => '', 'assurance_fin' => '', 'visite_technique_fin' => '', 'vignette_annee' => ''];
 $erreurs = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -41,16 +42,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $valeurs = [$d['marque'], $d['modele'], $d['immatriculation'], $d['annee'] !== '' ? (int)$d['annee'] : null,
                         $d['carburant'], $d['boite_vitesse'], (int)$d['nb_places'], round((float)$d['prix_jour'], 2),
-                        round((float)$d['caution'], 2), $d['statut'], $d['image_url']];
+                        round((float)$d['caution'], 2), $d['statut'], $d['image_url'],
+                        $d['kilometrage'] !== '' ? (int)$d['kilometrage'] : null,
+                        $d['assurance_fin'] !== '' ? $d['assurance_fin'] : null,
+                        $d['visite_technique_fin'] !== '' ? $d['visite_technique_fin'] : null,
+                        $d['vignette_annee'] !== '' ? (int)$d['vignette_annee'] : null];
             try {
                 if ($existant) {
                     $sql = 'UPDATE vehicules SET marque=?, modele=?, immatriculation=?, annee=?, carburant=?, boite_vitesse=?,
-                            nb_places=?, prix_jour=?, caution=?, statut=?, image_url=? WHERE id=? AND id_agence=?';
+                            nb_places=?, prix_jour=?, caution=?, statut=?, image_url=?, kilometrage=?, assurance_fin=?,
+                            visite_technique_fin=?, vignette_annee=? WHERE id=? AND id_agence=?';
                     $pdo->prepare($sql)->execute([...$valeurs, $existant['id'], $idAgence]);
                     flash('success', 'Voiture mise à jour.');
                 } else {
                     $sql = 'INSERT INTO vehicules (marque, modele, immatriculation, annee, carburant, boite_vitesse, nb_places,
-                            prix_jour, caution, statut, image_url, id_agence) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)';
+                            prix_jour, caution, statut, image_url, kilometrage, assurance_fin, visite_technique_fin, vignette_annee, id_agence)
+                            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
                     $pdo->prepare($sql)->execute([...$valeurs, $idAgence]);
                     flash('success', 'Voiture ajoutée. Elle est visible sur le site si son statut est « En location ».');
                 }
@@ -155,6 +162,26 @@ $aide = function (string $nom) use ($erreurs): void {
                 <option value="maintenance" <?= $d['statut'] === 'maintenance' ? 'selected' : '' ?>>Maintenance (masquée)</option>
             </select>
             <?php $aide('statut'); ?>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label" for="kilometrage">Kilométrage</label>
+            <input class="form-control<?= $champ('kilometrage') ?>" id="kilometrage" name="kilometrage" inputmode="numeric" value="<?= e((string)($d['kilometrage'] ?? '')) ?>" placeholder="42000">
+            <?php $aide('kilometrage'); ?>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label" for="assurance_fin">Fin d'assurance</label>
+            <input class="form-control<?= $champ('assurance_fin') ?>" id="assurance_fin" name="assurance_fin" type="date" value="<?= e((string)($d['assurance_fin'] ?? '')) ?>">
+            <?php $aide('assurance_fin'); ?>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label" for="visite_technique_fin">Prochaine visite technique</label>
+            <input class="form-control<?= $champ('visite_technique_fin') ?>" id="visite_technique_fin" name="visite_technique_fin" type="date" value="<?= e((string)($d['visite_technique_fin'] ?? '')) ?>">
+            <?php $aide('visite_technique_fin'); ?>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label" for="vignette_annee">Vignette payée pour</label>
+            <input class="form-control<?= $champ('vignette_annee') ?>" id="vignette_annee" name="vignette_annee" inputmode="numeric" value="<?= e((string)($d['vignette_annee'] ?? '')) ?>" placeholder="<?= date('Y') ?>">
+            <?php $aide('vignette_annee'); ?>
         </div>
         <div class="col-md-8">
             <label class="form-label" for="photo">Photo (JPG, PNG ou WEBP, 2 Mo maximum)</label>

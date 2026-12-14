@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 5 : contrat, état des lieux, caution, documents
+- Migrations de base de données : `database/migrate.sh` + table `schema_migrations` ; migration `002` (documents des véhicules, conducteur, caution, états des lieux, photos)
+- Dossier de réservation côté agence : conducteur (CIN/passeport, permis), caution (encaissée, rendue, retenue avec motif)
+- États des lieux de départ et de retour : kilométrage, carburant, propreté, remarques, jusqu'à 8 photos datées ; le retour termine la location et met à jour le compteur
+- Contrat de location imprimable (A4), enregistrable en PDF depuis le navigateur
+- Alertes « Documents à renouveler » : assurance, visite technique (30 jours), vignette de l'année
+- Le client voit le résultat de sa caution
 ### Sprint 4 : espace agence
 - Back-office sombre (verre dépoli, jaune pour l'action, cyan pour les données) avec menu latéral, responsive
 - Tableau de bord : demandes à traiter, voitures louées aujourd'hui, chiffre d'affaires et taux d'occupation du mois, prochains départs et retours
