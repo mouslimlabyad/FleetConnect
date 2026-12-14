@@ -16,6 +16,13 @@ function redirect(string $path): never
     exit;
 }
 
+/** Redirect to a full internal URL that already contains BASE_URL. */
+function redirect_to(string $url): never
+{
+    header('Location: ' . $url);
+    exit;
+}
+
 /** Format a price in Moroccan dirhams. */
 function money(float $amount): string
 {
@@ -41,8 +48,10 @@ function csrf_field(): string
 /** Call at the top of every POST handler. */
 function csrf_verify(): void
 {
-    $sent = $_POST['csrf'] ?? '';
-    if (!hash_equals($_SESSION['csrf'] ?? '', $sent)) {
+    $sent     = (string)($_POST['csrf'] ?? '');
+    $expected = (string)($_SESSION['csrf'] ?? '');
+    // An empty token never matches (a fresh session has no token yet)
+    if ($expected === '' || $sent === '' || !hash_equals($expected, $sent)) {
         http_response_code(403);
         exit('Requête invalide (CSRF).');
     }

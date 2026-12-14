@@ -28,8 +28,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $upd = $pdo->prepare('UPDATE utilisateurs SET mot_de_passe = ? WHERE id = ?');
             $upd->execute([password_hash($password, PASSWORD_DEFAULT), $user['id']]);
         }
+        $returnUrl = pull_return_url();          // read before the session id changes
         login_user($user);
         flash('success', 'Bienvenue, ' . $user['nom'] . ' !');
+        if ($returnUrl !== null) {
+            redirect_to($returnUrl);
+        }
         redirect(home_for_role($user['role']));
     }
 

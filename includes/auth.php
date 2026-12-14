@@ -52,12 +52,45 @@ function logout_user(): void
 }
 
 /** Page reserved for logged-in users. */
-function require_login(): void
+function require_login(string $message = 'Veuillez vous connecter pour accéder à cette page.'): void
 {
     if (!is_logged_in()) {
-        flash('warning', 'Veuillez vous connecter pour accéder à cette page.');
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            remember_return_url($_SERVER['REQUEST_URI'] ?? '');
+        }
+        flash('warning', $message);
         redirect('login.php');
     }
+}
+
+/**
+ * Remember where to send the user after login.
+ * Only internal paths of this application are accepted (no open redirect).
+ */
+function remember_return_url(string $url): void
+{
+    if (is_safe_return_url($url)) {
+        $_SESSION['return_url'] = $url;
+    }
+}
+
+function is_safe_return_url(string $url): bool
+{
+    $prefix = BASE_URL . '/';
+    return $url !== ''
+        && str_starts_with($url, $prefix)
+        && !str_starts_with($url, '//')
+        && !preg_match('/[\r\n\\\\]/', $url)
+        && !str_contains($url, '://')
+        && strlen($url) <= 500;
+}
+
+/** Take (and forget) the remembered URL, or null. */
+function pull_return_url(): ?string
+{
+    $url = $_SESSION['return_url'] ?? null;
+    unset($_SESSION['return_url']);
+    return ($url !== null && is_safe_return_url($url)) ? $url : null;
 }
 
 /** Page reserved for specific roles. */
