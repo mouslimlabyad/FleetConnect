@@ -136,9 +136,9 @@ function historique_abonnement(PDO $pdo, int $idAgence, int $limite = 10): array
          FROM abonnement_historique h
          LEFT JOIN plans p ON p.id = h.id_plan
          LEFT JOIN utilisateurs u ON u.id = h.id_auteur
-         WHERE h.id_agence = ? ORDER BY h.id DESC LIMIT :n"
+         WHERE h.id_agence = :agence ORDER BY h.id DESC LIMIT :n"
     );
-    $stmt->bindValue(1, $idAgence, PDO::PARAM_INT);
+    $stmt->bindValue(":agence", $idAgence, PDO::PARAM_INT);
     $stmt->bindValue(':n', $limite, PDO::PARAM_INT);
     $stmt->execute();
     return $stmt->fetchAll();
