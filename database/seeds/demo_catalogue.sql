@@ -2,6 +2,7 @@
 -- Safe to run several times. NEVER import in production.
 -- Usage (Git Bash):  "$MYSQL" -h 127.0.0.1 -P 3309 -u root fleetconnect < database/seeds/demo_catalogue.sql
 USE fleetconnect;
+SET NAMES utf8mb4;
 
 INSERT IGNORE INTO agences (nom, slug, ville, adresse, telephone, whatsapp, email, id_plan, statut_abonnement, fin_essai)
 VALUES ('Menara Cars', 'menara-cars', 'Marrakech', 'Av. Mohammed VI, Marrakech',
@@ -28,3 +29,11 @@ UPDATE vehicules SET kilometrage = 42000, assurance_fin = DATE_ADD(CURDATE(), IN
 UPDATE vehicules SET kilometrage = 31000, assurance_fin = DATE_ADD(CURDATE(), INTERVAL 150 DAY),
        visite_technique_fin = DATE_SUB(CURDATE(), INTERVAL 3 DAY), vignette_annee = YEAR(CURDATE())
  WHERE immatriculation = '23456-B-6' AND kilometrage IS NULL;
+
+-- Sprint 7 demo: public page texts (needs migration 004)
+UPDATE agences SET description = 'Agence familiale au centre de Casablanca depuis 2012. Voitures récentes, livraison possible à l''aéroport Mohammed V.',
+                   horaires = 'Tous les jours, 8 h 30 - 20 h'
+ WHERE slug = 'atlas-auto-location' AND description IS NULL;
+UPDATE agences SET description = 'Location de citadines, SUV et 7 places à Marrakech. Remise des clés à la gare ou à l''aéroport Menara.',
+                   horaires = 'Lun - sam, 9 h - 19 h'
+ WHERE slug = 'menara-cars' AND description IS NULL;

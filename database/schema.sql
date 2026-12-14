@@ -6,6 +6,7 @@
 
 CREATE DATABASE IF NOT EXISTS fleetconnect CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE fleetconnect;
+SET NAMES utf8mb4;
 
 -- ---------------------------------------------------------------------
 -- 1. PLANS : subscription tiers sold to agencies

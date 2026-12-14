@@ -174,3 +174,18 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .display { font-stretch: 112%; font-weight: 800;
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Sprint 7: notifications and agency page */
+.badge-count { display: inline-block; min-width: 1.35em; padding: 0 .4em; border-radius: 999px; background: var(--fc-marking); color: var(--fc-asphalt); font-size: .75rem; font-weight: 800; text-align: center; line-height: 1.35em; }
+.notif-list { list-style: none; padding: 0; margin: 0; }
+.notif-list li { background: #fff; border: 1px solid var(--fc-line); border-radius: var(--fc-radius-card); padding: .9rem 1.1rem; margin-bottom: .6rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.notif-list li.unread { border-left: 4px solid var(--fc-marking); font-weight: 600; }
+.notif-date { color: var(--fc-muted); font-size: .85rem; font-weight: 400; }
+.agency-hero { background: var(--fc-asphalt); color: #fff; padding: 2.5rem 0 2.75rem; margin-bottom: 2rem; position: relative; }
+.agency-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 14px; height: 4px; background: repeating-linear-gradient(90deg, var(--fc-marking) 0 46px, transparent 46px 80px); }
+.agency-logo { width: 84px; height: 84px; border-radius: 18px; object-fit: cover; background: var(--fc-marking); color: var(--fc-asphalt); display: grid; place-items: center; font-weight: 800; font-size: 2rem; font-stretch: 125%; flex-shrink: 0; }
+.agency-meta { color: rgba(255,255,255,.75); margin: 0; }
+.agency-desc { max-width: 62ch; color: rgba(255,255,255,.85); }
+.agency-hero .btn-light-outline { --bs-btn-color: #fff; --bs-btn-border-color: rgba(255,255,255,.4); --bs-btn-hover-bg: rgba(255,255,255,.1); --bs-btn-hover-color: #fff; --bs-btn-hover-border-color: #fff; }
+.agency-search { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; background: #fff; border: 1px solid var(--fc-line); border-radius: var(--fc-radius-card); padding: 1rem 1.1rem; margin-bottom: 1.5rem; }
+.agency-search .form-label { font-size: .85rem; font-weight: 600; color: var(--fc-muted); margin-bottom: .25rem; }

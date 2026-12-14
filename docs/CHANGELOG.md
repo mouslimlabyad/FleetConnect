@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 7 : page publique d'agence et notifications
+- Page publique par agence (`agence.php?a=<slug>`) : logo, adresse, horaires, présentation, voitures libres par dates, WhatsApp, partage, balises de partage (Open Graph)
+- Espace agence « Ma page publique » : lien à copier et à partager, textes, contact et logo modifiables
+- Notifications dans l'application : nouvelle demande (tous les admins de l'agence), confirmation, refus avec motif, annulation ; pastille de nombre non lu dans les deux menus
+- Bouton « Prévenir sur WhatsApp » avec message prêt pour le client ; numéros marocains 06... convertis pour WhatsApp
+- Carte de véhicule partagée entre le catalogue et la page agence (`includes/partials/carte_vehicule.php`)
+### Corrigé
+- Les imports SQL forcent l'UTF-8 (accents des données de démo)
 ### Sprint 6 : sécurité de connexion et abonnements
 - Limitation des tentatives de connexion : 5 échecs par email et adresse IP, 20 par IP, sur 15 minutes ; réponse 429 avec `Retry-After` ; les essais bloqués ne prolongent pas le blocage
 - Abonnement des agences : l'état réel est calculé (essai jusqu'à `fin_essai`, abonnement actif jusqu'à `fin_abonnement`) ; une agence sans abonnement en cours n'est plus visible sur le site et son espace passe en lecture seule

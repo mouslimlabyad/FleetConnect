@@ -67,6 +67,10 @@ function creer_reservation(PDO $pdo, int $idClient, int $idVehicule, string $deb
         $id = (int)$pdo->lastInsertId();
 
         $pdo->commit();
+        if ($r = reservation_pour_notif($pdo, $id)) {
+            notifier_agence($pdo, (int)$r['id_agence'], 'Nouvelle demande : ' . resume_reservation($r) . '.',
+                            'admin/reservations.php?statut=en_attente#resa-' . $id);
+        }
         return $id;
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) {
@@ -111,5 +115,10 @@ function annuler_reservation(PDO $pdo, int $idClient, int $idReservation): bool
            AND date_debut > ?"
     );
     $stmt->execute([$idReservation, $idClient, date('Y-m-d')]);   // PHP date: same timezone as the rest of the app
-    return $stmt->rowCount() === 1;
+    $ok = $stmt->rowCount() === 1;
+    if ($ok && $r = reservation_pour_notif($pdo, $idReservation)) {
+        notifier_agence($pdo, (int)$r['id_agence'], 'Le client a annulé : ' . resume_reservation($r) . '.',
+                        'admin/reservation.php?id=' . $idReservation);
+    }
+    return $ok;
 }

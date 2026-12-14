@@ -10,7 +10,7 @@ if [ -z "$BIN" ]; then
   BIN=$(ls /c/wamp64/bin/mysql/*/bin/mysql.exe /c/wamp64/bin/mariadb/*/bin/mysql.exe 2>/dev/null | tail -1 || true)
 fi
 [ -n "$BIN" ] || { echo "ERROR: MySQL client not found. Run: MYSQL_BIN=/path/to/mysql.exe bash database/migrate.sh"; exit 1; }
-ARGS=(-h 127.0.0.1 -P "$PORT" -u "$USER_DB" fleetconnect)
+ARGS=(--default-character-set=utf8mb4 -h 127.0.0.1 -P "$PORT" -u "$USER_DB" fleetconnect)
 [ -n "$PASS_DB" ] && ARGS+=("-p$PASS_DB")
 
 "$BIN" "${ARGS[@]}" -e "CREATE TABLE IF NOT EXISTS schema_migrations (version VARCHAR(100) PRIMARY KEY, applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB"

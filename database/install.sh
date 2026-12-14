@@ -16,7 +16,7 @@ if [ -z "$BIN" ]; then
 fi
 [ -n "$BIN" ] || { echo "ERROR: MySQL client not found. Run: MYSQL_BIN=/path/to/mysql.exe bash database/install.sh"; exit 1; }
 
-ARGS=(-h 127.0.0.1 -P "$PORT" -u "$USER_DB")
+ARGS=(--default-character-set=utf8mb4 -h 127.0.0.1 -P "$PORT" -u "$USER_DB")
 [ -n "$PASS_DB" ] && ARGS+=("-p$PASS_DB")
 
 echo "Client : $BIN"

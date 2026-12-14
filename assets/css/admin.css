@@ -137,3 +137,14 @@ h1, h2, h3, .h1, .h2, .h3, .h4 { font-stretch: 112%; font-weight: 800; letter-sp
 .status-abo-actif   { background: rgba(63,214,166,.14); color: var(--fc-free); }
 .status-abo-suspendu { background: rgba(245,197,24,.16); color: var(--fc-marking); }
 .status-abo-expire  { background: rgba(255,122,89,.14); color: var(--fc-busy); }
+
+/* Sprint 7: notifications and public page */
+.badge-count { display: inline-block; min-width: 1.35em; padding: 0 .4em; border-radius: 999px; background: var(--fc-marking); color: var(--fc-night); font-size: .75rem; font-weight: 800; text-align: center; line-height: 1.35em; }
+.admin-nav a.active .badge-count { background: var(--fc-night); color: var(--fc-marking); }
+.notif-list { list-style: none; padding: 0; margin: 0; }
+.notif-list li { border-bottom: 1px solid var(--fc-line); padding: .85rem 0; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.notif-list li:last-child { border-bottom: 0; }
+.notif-list li.unread a, .notif-list li.unread { color: #fff; font-weight: 600; }
+.notif-list li.unread::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--fc-marking); margin-top: .5rem; flex-shrink: 0; }
+.notif-date { color: var(--fc-muted); font-size: .85rem; font-weight: 400; margin-left: auto; }
+.share-url { font-family: inherit; }

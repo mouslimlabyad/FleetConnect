@@ -57,4 +57,4 @@ docs/       règles du projet, décisions, tests
 - [x] Sprint 4 : espace agence (tableau de bord, réservations, flotte, photos)
 - [x] Sprint 5 : contrat imprimable, état des lieux avec photos, caution, alertes documents
 - [x] Sprint 6 : limitation des tentatives de connexion, abonnements des agences
-- [ ] Sprint 7 : contrat PDF, notifications
+- [x] Sprint 7 : page publique d'agence, notifications, messages WhatsApp

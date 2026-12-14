@@ -34,3 +34,4 @@ require_once __DIR__ . '/../includes/reservations.php';
 require_once __DIR__ . '/../includes/abonnements.php';
 require_once __DIR__ . '/../includes/admin.php';
 require_once __DIR__ . '/../includes/contrats.php';
+require_once __DIR__ . '/../includes/notifications.php';

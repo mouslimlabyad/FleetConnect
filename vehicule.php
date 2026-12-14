@@ -56,10 +56,11 @@ require __DIR__ . '/includes/header.php';
         <div class="panel mt-4">
             <div class="p-4">
                 <h2 class="panel-title">L'agence</h2>
-                <p class="mb-1 fw-semibold"><?= e($v['agence_nom']) ?></p>
+                <p class="mb-1 fw-semibold"><a class="text-reset" href="<?= e(agence_url($v['agence_slug'])) ?>"><?= e($v['agence_nom']) ?></a></p>
                 <p class="text-muted mb-3"><?= e(trim(($v['adresse'] ?? '') !== '' ? $v['adresse'] : $v['ville'])) ?></p>
                 <?php if ($whatsapp): ?>
                     <a class="btn btn-ghost btn-sm" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener">Écrire à l'agence sur WhatsApp</a>
+                    <a class="btn btn-link btn-sm" href="<?= e(agence_url($v['agence_slug'])) ?>">Toutes les voitures de l'agence</a>
                 <?php endif; ?>
             </div>
         </div>

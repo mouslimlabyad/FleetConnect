@@ -9,6 +9,13 @@ $pageTitle = $pageTitle ?? APP_NAME;
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#1E2227">
     <title><?= e($pageTitle) ?> | <?= e(APP_NAME) ?></title>
+    <?php if (!empty($metaDescription)): ?>
+        <meta name="description" content="<?= e($metaDescription) ?>">
+        <meta property="og:title" content="<?= e($pageTitle) ?>">
+        <meta property="og:description" content="<?= e($metaDescription) ?>">
+        <meta property="og:type" content="website">
+        <?php if (!empty($metaImage)): ?><meta property="og:image" content="<?= e($metaImage) ?>"><?php endif; ?>
+    <?php endif; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -29,6 +36,8 @@ $pageTitle = $pageTitle ?? APP_NAME;
                 <?php if (is_logged_in()): ?>
                     <?php if (has_role(ROLE_CLIENT)): ?>
                         <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/mes-reservations.php">Mes réservations</a></li>
+                        <?php $nbNotif = notifications_non_lues($pdo, (int)current_user()['id']); ?>
+                        <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/notifications.php">Notifications<?php if ($nbNotif): ?> <span class="badge-count" aria-label="<?= $nbNotif ?> non lues"><?= $nbNotif ?></span><?php endif; ?></a></li>
                     <?php endif; ?>
                     <?php if (has_role(ROLE_AGENCE, ROLE_SUPER)): ?>
                         <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/admin/index.php">Espace agence</a></li>
