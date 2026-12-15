@@ -191,5 +191,17 @@ En local, les emails s'ouvrent sur `http://localhost/fleetconnect/dev-emails.php
 | `/storage/emails/` dans le navigateur | 404 |
 | `dev-emails.php` en production (`env` = prod) | 404 |
 
-## Sprint 11 et suivants
+## Statistiques (Sprint 11)
+| Test | Attendu |
+|---|---|
+| Gérant d'une agence Starter ouvre « Statistiques » | Page « Inclus dans les offres Pro et Business » avec lien vers les offres ; l'export ne télécharge rien |
+| Super admin, même agence | Les chiffres s'affichent, avec une note sur l'offre |
+| Agence Pro | Chiffre d'affaires = somme des réservations confirmées et terminées qui démarrent dans la période ; refusées, annulées, en attente non comptées |
+| Location confirmée dans le futur | Comptée, et rappelée dans « dont … de locations à venir » |
+| Location du 30/12 au 02/01 | Ses jours comptent dans les deux mois, son montant au mois de départ |
+| Choisir une année dans le menu | Graphique et chiffres de cette année seulement |
+| « Exporter les réservations (Excel) » | Fichier .csv qui s'ouvre dans Excel avec les accents, dates jj/mm/aaaa, statuts en français ; jamais les réservations d'une autre agence |
+| Client dont le nom commence par `=` | Dans Excel, le nom s'affiche comme texte, aucune formule ne s'exécute |
+
+## Sprint 12 et suivants
 À compléter au fur et à mesure.

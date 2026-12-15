@@ -50,3 +50,4 @@ require_once __DIR__ . '/../includes/planning.php';
 require_once __DIR__ . '/../includes/profil.php';
 require_once __DIR__ . '/../includes/emails.php';
 require_once __DIR__ . '/../includes/mot_de_passe.php';
+require_once __DIR__ . '/../includes/statistiques.php';

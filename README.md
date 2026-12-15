@@ -61,3 +61,4 @@ docs/       règles du projet, décisions, tests
 - [x] Sprint 8 : prêt pour la mise en ligne (sécurité Apache, mode prod, création d'agences, guide `docs/08-deploiement.md`)
 - [x] Sprint 9 : planning visuel de la flotte, page « Mon compte » (profil, mot de passe)
 - [x] Sprint 10 : mot de passe oublié, notifications par email, offres en français
+- [x] Sprint 11 : statistiques de l'agence (CA par mois, occupation, par voiture), export Excel
