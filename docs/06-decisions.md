@@ -50,3 +50,5 @@
 | 46 | API REST JSON en PHP natif dans `api/v1`, réutilisant les fonctions du site | Une seule source de règles (prix, disponibilité, limites) pour le site et l'application ; versionnée pour ne jamais casser une app déjà installée | Appliqué |
 | 47 | Authentification de l'API par jeton opaque par appareil, haché en base, plutôt que JWT | Révocable tout de suite (déconnexion, mot de passe changé) ; rien de secret à gérer côté serveur | Appliqué |
 | 48 | L'API ne sert que les comptes clients | Les gérants travaillent dans l'espace agence web (décision 45) ; surface d'attaque réduite | Appliqué |
+| 49 | Supprimer un compte rend les réservations anonymes au lieu de les effacer | L'App Store l'exige et la loi 09-08 le prévoit ; les agences doivent garder leurs contrats et leur comptabilité | Appliqué |
+| 50 | Refuser la suppression tant qu'une demande est en attente ou une location confirmée pas terminée | Une agence ne doit pas perdre le contact d'un client qui a ses clés ou qu'elle attend | Appliqué |

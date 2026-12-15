@@ -92,6 +92,51 @@ GET /api/v1/vehicules?ville=Casablanca&debut=2027-01-10&fin=2027-01-12
 
 Limites : 5 échecs de connexion par email et adresse IP sur 15 minutes (20 par IP), partagés avec le site ; 5 inscriptions par IP sur 15 minutes ; 5 demandes « mot de passe oublié » par IP sur 15 minutes.
 
+## Routes du Sprint 14 (jeton obligatoire)
+
+### Réservations
+
+| Méthode | Adresse | Corps | Réponse |
+|---|---|---|---|
+| GET | `/reservations?periode=a_venir\|passees` | | Réservations du client, voyage le plus récent d'abord |
+| POST | `/reservations` | `id_vehicule, debut, fin` | `201` demande en attente ; l'agence est prévenue (application + email) |
+| GET | `/reservations/{id}` | | Une réservation du client |
+| POST | `/reservations/{id}/annulation` | | La réservation annulée |
+
+- Le prix est toujours recalculé par le serveur : un `prix_total` envoyé par l'application est ignoré.
+- `409 reservation_impossible` : voiture prise entre-temps, dates passées, plus de 90 jours, 3 demandes déjà en attente… avec un `message` à afficher tel quel.
+- `409 non_annulable` : déjà commencée, terminée, refusée ou annulée.
+- La réservation d'un autre client répond `404`, comme une réservation qui n'existe pas.
+
+```json
+{ "data": {
+    "id": 42, "statut": "refusee", "statut_libelle": "Refusée",
+    "debut": "2027-01-10", "fin": "2027-01-12", "jours": 3, "prix_total": 750.0, "caution": 3000.0,
+    "motif_agence": "Voiture au garage", "annulable": false, "cree_le": "2026-12-15T21:02:11+00:00",
+    "vehicule": { "id": 1, "marque": "Dacia", "modele": "Logan", "image": "https://…/uploads/vehicules/….jpg" },
+    "agence": { "nom": "Atlas Auto Location", "ville": "Casablanca", "telephone": "0522…", "whatsapp": "0661…" } } }
+```
+`statut` : `en_attente`, `validee`, `refusee`, `annulee`, `terminee`.
+
+### Notifications
+
+| Méthode | Adresse | Réponse |
+|---|---|---|
+| GET | `/notifications?limite=50` | Les plus récentes d'abord, `meta.non_lues` ; `reservation_id` pour ouvrir la réservation |
+| POST | `/notifications/lues` | `204`, tout est marqué comme lu |
+
+### Compte
+
+| Méthode | Adresse | Corps | Réponse |
+|---|---|---|---|
+| PATCH | `/moi` | `nom?`, `telephone?` | Le client modifié (l'email ne se change pas) |
+| POST | `/moi/mot-de-passe` | `actuel, nouveau, confirmation` | `204` ; **les autres appareils sont déconnectés**, celui-ci reste connecté |
+| GET | `/moi/appareils` | | Appareils connectés, `actuel` = celui-ci |
+| DELETE | `/moi/appareils/{id}` | | `204`, déconnecte cet appareil |
+| DELETE | `/moi` | `password` | `204`, compte supprimé |
+
+**Suppression de compte** (obligatoire pour l'App Store, droit prévu par la loi 09-08) : refusée (`409 suppression_impossible`) tant qu'une demande est en attente ou qu'une location confirmée n'est pas terminée. Sinon nom, email, téléphone et mot de passe sont remplacés, notifications et jetons effacés, un email de confirmation part ; les agences gardent la trace anonyme des anciennes locations. La même action existe sur le site, dans « Mon compte ».
+
 ## Navigateur (Expo web)
 
 Une application native n'envoie pas d'en-tête `Origin` : rien à configurer. Pour tester dans un navigateur, les origines permises sont dans `config/config.local.php` → `api_cors` (en dev par défaut : `http://localhost:8081` et `http://localhost:19006`).
