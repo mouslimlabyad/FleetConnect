@@ -7,6 +7,7 @@ $agencesList = has_role(ROLE_SUPER) ? agences_admin($pdo) : [];
 $liens = [
     'dashboard'    => ['index.php', 'Tableau de bord'],
     'reservations' => ['reservations.php', 'Réservations'],
+    'planning'     => ['planning.php', 'Planning'],
     'vehicules'    => ['vehicules.php', 'Flotte'],
     'abonnement'   => ['abonnement.php', 'Abonnement'],
     'page'         => ['page-agence.php', 'Ma page publique'],
@@ -58,7 +59,7 @@ $abonnementHeader = $agenceCour ? agence_abonnement($pdo, (int)$agenceCour['id']
             <a href="<?= BASE_URL ?>/index.php">Voir le site public</a>
         </nav>
         <div class="admin-user">
-            <span><?= e(current_user()['nom']) ?></span>
+            <a class="admin-user-link" href="<?= BASE_URL ?>/profil.php" title="Mon compte"><?= e(current_user()['nom']) ?></a>
             <form method="post" action="<?= BASE_URL ?>/logout.php">
                 <?= csrf_field() ?>
                 <button type="submit" class="btn btn-sm btn-outline-light w-100">Se déconnecter</button>
