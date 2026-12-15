@@ -9,7 +9,7 @@
     $attendues = array_map(fn($f) => basename($f, '.sql'), $fichiers);
     sort($attendues);
     $derniere = end($attendues) ?: null;
-    if ($derniere === null || (($_SESSION['schema_ok'] ?? null) === $derniere)) {
+    if ($derniere === null || ((($_SESSION ?? [])['schema_ok'] ?? null) === $derniere)) {
         return;
     }
     try {
@@ -19,11 +19,16 @@
     }
     $manquantes = array_values(array_diff($attendues, $faites));
     if (!$manquantes) {
-        $_SESSION['schema_ok'] = $derniere;
+        if (session_status() === PHP_SESSION_ACTIVE) $_SESSION['schema_ok'] = $derniere;
         return;
     }
     error_log('Database not up to date, missing migrations: ' . implode(', ', $manquantes));
     http_response_code(503);
+    if (defined('FC_API')) {
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode(['erreur' => ['code' => 'maintenance', 'message' => 'Service en maintenance, réessayez dans quelques minutes.']], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
     header('Content-Type: text/html; charset=UTF-8');
     echo '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Base de données à mettre à jour</title>'
        . '<style>body{font-family:system-ui,sans-serif;background:#1E2227;color:#E9ECEF;display:grid;place-items:center;min-height:100vh;margin:0}'

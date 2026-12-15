@@ -12,6 +12,8 @@ define('APP_ENV', $local['env'] ?? 'dev');                    // 'dev' or 'prod'
 // Links in emails never use the Host header sent by the browser (it can be faked): fixed address here
 define('SITE_URL', rtrim((string)($local['site_url'] ?? (APP_ENV === 'dev' ? 'http://localhost' : '')), '/'));
 define('MAIL_CONFIG', ($local['mail'] ?? []) + ['transport' => APP_ENV === 'dev' ? 'fichier' : 'mail', 'from' => 'no-reply@localhost', 'from_nom' => APP_NAME]);
+// Browser origins allowed to call the API (Expo web); native apps need nothing
+define('API_CORS', $local['api_cors'] ?? (APP_ENV === 'dev' ? ['http://localhost:8081', 'http://localhost:19006'] : []));
 unset($local);
 
 // Show errors only in development
@@ -30,7 +32,8 @@ ini_set('session.cookie_samesite', 'Lax');
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') === '443');
 ini_set('session.cookie_secure', $https ? '1' : '0');      // cookie sent only over HTTPS when the site uses it
 unset($https);
-if (session_status() === PHP_SESSION_NONE) {
+// The JSON API (api/v1) authenticates with a token, never with a session cookie: no session there
+if (!defined('FC_API') && session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
@@ -51,3 +54,4 @@ require_once __DIR__ . '/../includes/profil.php';
 require_once __DIR__ . '/../includes/emails.php';
 require_once __DIR__ . '/../includes/mot_de_passe.php';
 require_once __DIR__ . '/../includes/statistiques.php';
+require_once __DIR__ . '/../includes/api.php';

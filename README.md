@@ -65,7 +65,7 @@ docs/       règles du projet, décisions, tests
 - [x] Sprint 12 : application installable (PWA) : icône sur l'écran d'accueil, plein écran, barre d'onglets, mode hors connexion
 
 ### Prochaines étapes : l'application mobile client
-- [ ] Sprint 13 : API JSON sécurisée (`api/v1`) : connexion par jeton, catalogue, fiche voiture
+- [x] Sprint 13 : API JSON sécurisée (`api/v1`) : connexion par jeton, catalogue, fiche voiture (doc : `docs/09-api.md`)
 - [ ] Sprint 14 : API : réservations, mes réservations, notifications, compte
 - [ ] Sprint 15 : application React Native (Expo) : catalogue, recherche, fiche voiture
 - [ ] Sprint 16 : application : connexion, réservation, suivi, notifications push
