@@ -8,6 +8,17 @@ $estAdmin = has_role(ROLE_AGENCE, ROLE_SUPER);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
     $section = (string)($_POST['section'] ?? '');
+    if ($section === 'suppression' && !$estAdmin) {
+        $erreur = supprimer_compte_client($pdo, $idUser, (string)($_POST['mot_de_passe_suppression'] ?? ''));
+        if ($erreur === null) {
+            logout_user();
+            session_start();
+            flash('success', 'Votre compte a été supprimé. Merci d\'avoir utilisé ' . APP_NAME . '.');
+            redirect('index.php');
+        }
+        flash('danger', $erreur);
+        redirect('profil.php#supprimer');
+    }
     $erreur = match ($section) {
         'profil'       => maj_profil($pdo, $idUser, $_POST),
         'mot_de_passe' => changer_mot_de_passe($pdo, $idUser, $_POST),
@@ -79,6 +90,21 @@ if ($estAdmin) {
         <div class="col-12"><button class="<?= $estAdmin ? 'btn btn-outline-light' : 'btn btn-ghost' ?>" type="submit">Changer le mot de passe</button></div>
     </form>
 </section>
+<?php if (!$estAdmin): ?>
+<section class="<?= $carte ?> border-danger-subtle" id="supprimer">
+    <h2 class="panel-title">Supprimer mon compte</h2>
+    <p class="text-muted">Vos informations personnelles sont effacées et vous ne pourrez plus vous connecter. Les agences gardent la trace anonyme de vos anciennes locations, pour leur comptabilité. Impossible tant qu'une demande est en attente ou qu'une location est en cours ou à venir.</p>
+    <form method="post" class="row g-3 align-items-end">
+        <?= csrf_field() ?>
+        <input type="hidden" name="section" value="suppression">
+        <div class="col-md-6">
+            <label class="form-label" for="mot_de_passe_suppression">Votre mot de passe, pour confirmer</label>
+            <input class="form-control" id="mot_de_passe_suppression" name="mot_de_passe_suppression" type="password" required autocomplete="current-password">
+        </div>
+        <div class="col-md-6"><button class="btn btn-outline-danger" type="submit">Supprimer définitivement mon compte</button></div>
+    </form>
+</section>
+<?php endif; ?>
 <?php
 if ($estAdmin) {
     require __DIR__ . '/includes/admin_footer.php';

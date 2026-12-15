@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 14 : API JSON (réservations, notifications, compte)
+- Réservations : liste (à venir / passées), création avec prix recalculé et agence prévenue, détail, annulation ; motif de refus de l'agence
+- Notifications : liste avec l'identifiant de la réservation, nombre de non lues, tout marquer comme lu
+- Compte : modifier nom et téléphone, changer le mot de passe (autres appareils déconnectés), voir et déconnecter ses appareils
+- Suppression de compte, dans l'application et dans « Mon compte » du site : données personnelles effacées, réservations gardées anonymes pour les agences, refusée tant qu'une location est en cours ou à venir
+
 ### Sprint 13 : API JSON (catalogue et comptes)
 - `api/v1` : routeur JSON (avec ou sans réécriture d'URL), réponses `data`/`meta` et erreurs `{code, message, champs}`, en-têtes `no-store`, CORS limité aux origines configurées
 - Jetons d'accès par appareil (`Authorization: Bearer fc_…`) : seul le hachage SHA-256 est stocké, expiration après 90 jours sans usage, déconnexion par appareil

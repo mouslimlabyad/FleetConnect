@@ -234,5 +234,19 @@ Avec curl, Postman ou Insomnia (voir `docs/09-api.md`). Après `bash database/mi
 | `POST` en `application/x-www-form-urlencoded` | `415` |
 | `/api/v1/routes/auth.php` dans le navigateur | 404 |
 
-## Sprint 14 et suivants
+## API : réservations, notifications, compte (Sprint 14)
+| Test | Attendu |
+|---|---|
+| `POST /reservations` avec `id_vehicule`, `debut`, `fin` | `201`, statut `en_attente`, prix calculé par le serveur ; le gérant reçoit la notification et l'email |
+| Même voiture, mêmes dates, autre client | `409 reservation_impossible` |
+| 4e demande en attente | `409`, message « 3 demandes en attente » |
+| Le gérant confirme ou refuse sur le site | `GET /reservations/{id}` montre `validee` ou `refusee` avec `motif_agence` |
+| `GET /reservations/{id}` d'un autre client | `404` |
+| Annuler deux fois | `409 non_annulable` |
+| `GET /notifications` | `meta.non_lues`, `reservation_id` ; `POST /notifications/lues` remet à 0 |
+| Changer le mot de passe depuis l'app | Cet appareil reste connecté, les autres reçoivent `401` |
+| `DELETE /moi` avec une demande en attente | `409` ; après annulation : `204`, plus de connexion possible, l'email peut resservir |
+| « Mon compte » sur le site (client) | Section « Supprimer mon compte » ; absente pour un gérant |
+
+## Sprint 15 et suivants
 À compléter au fur et à mesure.
