@@ -62,3 +62,12 @@ docs/       règles du projet, décisions, tests
 - [x] Sprint 9 : planning visuel de la flotte, page « Mon compte » (profil, mot de passe)
 - [x] Sprint 10 : mot de passe oublié, notifications par email, offres en français
 - [x] Sprint 11 : statistiques de l'agence (CA par mois, occupation, par voiture), export Excel
+- [x] Sprint 12 : application installable (PWA) : icône sur l'écran d'accueil, plein écran, barre d'onglets, mode hors connexion
+
+### Prochaines étapes : l'application mobile client
+- [ ] Sprint 13 : API JSON sécurisée (`api/v1`) : connexion par jeton, catalogue, fiche voiture
+- [ ] Sprint 14 : API : réservations, mes réservations, notifications, compte
+- [ ] Sprint 15 : application React Native (Expo) : catalogue, recherche, fiche voiture
+- [ ] Sprint 16 : application : connexion, réservation, suivi, notifications push
+- [ ] Sprint 17 : publication Play Store et App Store
+- [ ] Ensuite : paiement des abonnements des agences

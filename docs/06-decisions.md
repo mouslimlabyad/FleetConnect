@@ -44,3 +44,6 @@
 | 40 | Statistiques : on compte les réservations confirmées ou terminées, au mois de leur départ ; les jours loués sont coupés aux limites de la période | Un chiffre d'affaires que l'agence retrouve dans ses contrats ; une location à cheval sur deux mois compte ses jours dans chacun | Appliqué |
 | 41 | Statistiques réservées aux offres Pro et Business | C'est ce que disent les descriptions des offres ; donne une raison de passer à Pro | Appliqué |
 | 42 | Export en CSV (`;`, UTF-8 avec BOM) plutôt qu'en .xlsx | S'ouvre directement dans Excel en français sans bibliothèque ; une cellule qui commence par = + - @ est préfixée d'une apostrophe | Appliqué |
+| 43 | Application client en trois temps : PWA, puis API JSON, puis application React Native (Expo) | La PWA donne une app tout de suite sans rien réécrire ; l'API servira l'app native et plus tard le paiement ; React Native est connu du fondateur | Appliqué (PWA) |
+| 44 | Le service worker ne met jamais une page en cache, seulement design, polices et photos | Les pages contiennent des données personnelles et des disponibilités qui doivent être exactes ; sur un téléphone partagé rien ne reste | Appliqué |
+| 45 | L'espace agence reste web, pas dans l'application client | Les gérants travaillent surtout sur ordinateur ; une app gérant pourra venir plus tard | Appliqué |
