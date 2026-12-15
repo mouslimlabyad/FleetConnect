@@ -4,12 +4,13 @@
  * A notification never blocks the action that created it: errors are only logged.
  */
 
-/** Notify one user. $lien is an internal path without BASE_URL (e.g. 'mes-reservations.php#resa-3'). */
+/** Notify one user, in the app and by email. $lien is an internal path without BASE_URL (e.g. 'mes-reservations.php#resa-3'). */
 function notifier(PDO $pdo, int $idUtilisateur, string $message, ?string $lien = null): void
 {
     try {
         $pdo->prepare('INSERT INTO notifications (id_utilisateur, message, lien) VALUES (?, ?, ?)')
             ->execute([$idUtilisateur, mb_substr($message, 0, 255), $lien]);
+        email_notification($pdo, $idUtilisateur, $message, $lien);   // Sprint 10: same message by email
     } catch (Throwable $e) {
         error_log('notifier: ' . $e->getMessage());
     }

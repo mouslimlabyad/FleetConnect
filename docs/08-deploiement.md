@@ -38,13 +38,20 @@ Avec SSH, à la place : `bash database/install.sh --prod` (même résultat).
 1. Crée `config/db.php` à partir de `config/db.example.php` avec l'hôte, le port (souvent 3306), le nom de la base, l'utilisateur et le mot de passe.
 2. Crée `config/config.local.php` à partir de `config/config.local.example.php` :
    ```php
-   return ['env' => 'prod', 'base_url' => ''];
+   return [
+       'env'      => 'prod',
+       'base_url' => '',
+       'site_url' => 'https://ton-domaine.ma',
+       'mail'     => ['transport' => 'mail', 'from' => 'no-reply@ton-domaine.ma', 'from_nom' => 'FleetConnect'],
+   ];
    ```
    `'prod'` cache les erreurs PHP aux visiteurs ; `''` = site à la racine du domaine.
+   `site_url` est **obligatoire** : c'est lui qui construit les liens des emails (mot de passe oublié, notifications). Sans lui, aucun lien n'est envoyé.
+   `from` doit être une adresse **de ton domaine** ; crée-la chez l'hébergeur et active SPF/DKIM dans son panneau, sinon les emails finissent en spam.
 3. Dans `.htaccess` à la racine :
    - remplace `/fleetconnect/404.php` par `/404.php` sur les deux lignes `ErrorDocument` ;
    - décommente le bloc « force HTTPS » une fois le certificat installé.
-4. Vérifie que le dossier `uploads/` est accessible en écriture par PHP (droits 755, ou 775 selon l'hébergeur).
+4. Vérifie que les dossiers `uploads/` et `storage/` sont accessibles en écriture par PHP (droits 755, ou 775 selon l'hébergeur).
 
 ## 5. Premier compte super admin
 
@@ -68,6 +75,8 @@ Connecte-toi, puis **Toutes les agences → Ajouter une agence** : l'agence est 
 | Cookie de session (outils du navigateur) | Attributs `Secure`, `HttpOnly`, `SameSite=Lax` |
 | Ajout d'une voiture avec photo | La photo s'affiche ; un fichier `.php` envoyé dans `uploads/` ne s'exécute pas |
 | `bash database/migrate.sh` (SSH) ou page « Base de données à mettre à jour » absente | Base à jour |
+
+Emails : fais « Mot de passe oublié » avec ton propre compte ; l'email doit arriver (regarde les spams) et le lien doit commencer par ton domaine.
 
 ## 7. Mises à jour suivantes
 
