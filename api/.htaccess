@@ -1,0 +1,11 @@
+# FleetConnect API: every /api/v1/... address goes to api/v1/index.php
+# (without mod_rewrite, /api/v1/index.php/vehicules works too)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^v1(/.*)?$ v1/index.php [QSA,L]
+</IfModule>
+# Some Apache setups drop the Authorization header before PHP sees it
+<IfModule mod_setenvif.c>
+    SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+</IfModule>

@@ -11,7 +11,7 @@ function maj_profil(PDO $pdo, int $idUser, array $in): ?string
     if (mb_strlen($nom) < 2 || mb_strlen($nom) > 120) return 'Le nom doit contenir entre 2 et 120 caractères.';
     if ($tel !== '' && !preg_match('/^\+?[0-9 ]{8,20}$/', $tel)) return 'Numéro de téléphone invalide (chiffres, espaces et + uniquement).';
     $pdo->prepare('UPDATE utilisateurs SET nom = ?, telephone = ? WHERE id = ?')->execute([$nom, $tel !== '' ? $tel : null, $idUser]);
-    $_SESSION['user']['nom'] = $nom;
+    if (session_status() === PHP_SESSION_ACTIVE) $_SESSION['user']['nom'] = $nom;
     return null;
 }
 
@@ -32,8 +32,11 @@ function changer_mot_de_passe(PDO $pdo, int $idUser, array $in): ?string
     if ($nouveau !== $confirm) return 'Les deux nouveaux mots de passe ne correspondent pas.';
     if (password_verify($nouveau, $hash)) return 'Choisissez un mot de passe différent de l\'actuel.';
     $pdo->prepare('UPDATE utilisateurs SET mot_de_passe = ? WHERE id = ?')->execute([password_hash($nouveau, PASSWORD_DEFAULT), $idUser]);
-    session_regenerate_id(true);
-    unset($_SESSION['csrf']);
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_regenerate_id(true);
+        unset($_SESSION['csrf']);
+    }
+    api_revoquer_jetons($pdo, $idUser, defined('FC_API_JETON') ? FC_API_JETON : null);   // Sprint 13: other devices signed out
     $u = $pdo->prepare('SELECT nom, email FROM utilisateurs WHERE id = ?');
     $u->execute([$idUser]);
     if ($row = $u->fetch()) email_mot_de_passe_change($row['email'], $row['nom']);   // Sprint 10: security notice

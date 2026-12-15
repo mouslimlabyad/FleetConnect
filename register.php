@@ -15,59 +15,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $old['nom']       = trim($_POST['nom'] ?? '');
     $old['email']     = strtolower(trim($_POST['email'] ?? ''));
     $old['telephone'] = trim($_POST['telephone'] ?? '');
-    $password         = $_POST['password'] ?? '';
-    $confirm          = $_POST['password_confirm'] ?? '';
-
-    if (mb_strlen($old['nom']) < 2 || mb_strlen($old['nom']) > 120) {
-        $errors[] = 'Le nom doit contenir entre 2 et 120 caractères.';
+    $res = inscrire_client($pdo, [
+        'nom' => $old['nom'], 'email' => $old['email'], 'telephone' => $old['telephone'],
+        'password' => (string)($_POST['password'] ?? ''), 'password_confirm' => (string)($_POST['password_confirm'] ?? ''),
+    ]);
+    if ($res['id'] !== null) {
+        flash('success', 'Compte créé avec succès. Vous pouvez maintenant vous connecter.');
+        redirect('login.php');
     }
-    if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL) || strlen($old['email']) > 150) {
-        $errors[] = 'Adresse email invalide.';
-    }
-    if ($old['telephone'] !== '' && !preg_match('/^\+?[0-9 ]{8,20}$/', $old['telephone'])) {
-        $errors[] = 'Numéro de téléphone invalide (chiffres, espaces et + uniquement).';
-    }
-    if (strlen($password) < 8) {
-        $errors[] = 'Le mot de passe doit contenir au moins 8 caractères.';
-    } elseif (strlen($password) > 72) {
-        $errors[] = 'Le mot de passe ne doit pas dépasser 72 caractères.';
-    }
-    if ($password !== $confirm) {
-        $errors[] = 'Les deux mots de passe ne correspondent pas.';
-    }
-
-    if (!$errors) {
-        $stmt = $pdo->prepare('SELECT id FROM utilisateurs WHERE email = ?');
-        $stmt->execute([$old['email']]);
-        if ($stmt->fetch()) {
-            $errors[] = 'Cette adresse email est déjà utilisée.';
-        }
-    }
-
-    if (!$errors) {
-        try {
-            $stmt = $pdo->prepare(
-                'INSERT INTO utilisateurs (nom, email, telephone, mot_de_passe, role)
-                 VALUES (?, ?, ?, ?, ?)'
-            );
-            $stmt->execute([
-                $old['nom'],
-                $old['email'],
-                $old['telephone'] !== '' ? $old['telephone'] : null,
-                password_hash($password, PASSWORD_DEFAULT),
-                ROLE_CLIENT,
-            ]);
-            flash('success', 'Compte créé avec succès. Vous pouvez maintenant vous connecter.');
-            redirect('login.php');
-        } catch (PDOException $e) {
-            if ($e->getCode() === '23000') {            // unique email race condition
-                $errors[] = 'Cette adresse email est déjà utilisée.';
-            } else {
-                error_log('Register error: ' . $e->getMessage());
-                $errors[] = 'Une erreur est survenue. Veuillez réessayer.';
-            }
-        }
-    }
+    $errors = array_values($res['erreurs']);
 }
 
 require __DIR__ . '/includes/header.php';

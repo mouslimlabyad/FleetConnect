@@ -84,6 +84,7 @@ function reinitialiser_mot_de_passe(PDO $pdo, string $jeton, string $nouveau, st
         // Every link of this account stops working, and the login lock for this email is lifted
         $pdo->prepare('UPDATE mot_de_passe_jetons SET utilise_at = NOW() WHERE id_utilisateur = ? AND utilise_at IS NULL')->execute([$u['id']]);
         $pdo->prepare('DELETE FROM connexion_tentatives WHERE email = ?')->execute([$u['email']]);
+        api_revoquer_jetons($pdo, (int)$u['id']);   // Sprint 13: the app asks to sign in again
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
