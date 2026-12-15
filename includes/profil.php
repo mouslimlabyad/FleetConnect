@@ -34,5 +34,8 @@ function changer_mot_de_passe(PDO $pdo, int $idUser, array $in): ?string
     $pdo->prepare('UPDATE utilisateurs SET mot_de_passe = ? WHERE id = ?')->execute([password_hash($nouveau, PASSWORD_DEFAULT), $idUser]);
     session_regenerate_id(true);
     unset($_SESSION['csrf']);
+    $u = $pdo->prepare('SELECT nom, email FROM utilisateurs WHERE id = ?');
+    $u->execute([$idUser]);
+    if ($row = $u->fetch()) email_mot_de_passe_change($row['email'], $row['nom']);   // Sprint 10: security notice
     return null;
 }

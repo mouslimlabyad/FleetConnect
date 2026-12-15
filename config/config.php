@@ -9,6 +9,9 @@ const APP_VENDOR = 'FluxCore Labs';
 $local = is_file(__DIR__ . '/config.local.php') ? require __DIR__ . '/config.local.php' : [];
 define('BASE_URL', $local['base_url'] ?? '/fleetconnect');   // folder under C:\wamp64\www ; '' at the root of a domain
 define('APP_ENV', $local['env'] ?? 'dev');                    // 'dev' or 'prod'
+// Links in emails never use the Host header sent by the browser (it can be faked): fixed address here
+define('SITE_URL', rtrim((string)($local['site_url'] ?? (APP_ENV === 'dev' ? 'http://localhost' : '')), '/'));
+define('MAIL_CONFIG', ($local['mail'] ?? []) + ['transport' => APP_ENV === 'dev' ? 'fichier' : 'mail', 'from' => 'no-reply@localhost', 'from_nom' => APP_NAME]);
 unset($local);
 
 // Show errors only in development
@@ -45,3 +48,5 @@ require_once __DIR__ . '/../includes/contrats.php';
 require_once __DIR__ . '/../includes/notifications.php';
 require_once __DIR__ . '/../includes/planning.php';
 require_once __DIR__ . '/../includes/profil.php';
+require_once __DIR__ . '/../includes/emails.php';
+require_once __DIR__ . '/../includes/mot_de_passe.php';

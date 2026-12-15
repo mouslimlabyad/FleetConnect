@@ -174,5 +174,22 @@ Base existante : `bash database/migrate.sh` (applique `004_...`).
 | Navigateur en anglais : champs de date | Affichés `jj/mm/aaaa` ; « 25122026 » devient 25/12/2026 ; 31/02/2027 refusé avec message ; retour avant départ refusé |
 | Calendrier (bouton à droite du champ) | La date choisie s'affiche en jj/mm/aaaa |
 
-## Sprint 10 et suivants
+## Mot de passe oublié et emails (Sprint 10)
+En local, les emails s'ouvrent sur `http://localhost/fleetconnect/dev-emails.php`.
+
+| Test | Attendu |
+|---|---|
+| Connexion → « Mot de passe oublié ? » avec un email inscrit | Message « Si un compte existe… » ; un email avec un lien `.../reinitialiser-mot-de-passe.php?jeton=…` |
+| Même chose avec un email inconnu | Même message, aucun email |
+| Ouvrir le lien, mettre un nouveau mot de passe | Retour à la connexion ; l'ancien mot de passe ne marche plus, le nouveau oui ; email « mot de passe changé » |
+| Rouvrir le même lien | « Ce lien n'est plus valable » |
+| Lien de plus d'une heure | « Ce lien n'est plus valable » |
+| 4 demandes pour le même compte en une heure | 3 emails seulement |
+| 6 demandes en 15 minutes depuis la même connexion | « Trop de demandes » |
+| Client fait une demande de réservation | Le gérant reçoit un email « Nouvelle demande » avec le lien |
+| Gérant confirme ou refuse | Le client reçoit l'email correspondant |
+| `/storage/emails/` dans le navigateur | 404 |
+| `dev-emails.php` en production (`env` = prod) | 404 |
+
+## Sprint 11 et suivants
 À compléter au fur et à mesure.

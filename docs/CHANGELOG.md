@@ -1,6 +1,15 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 10 : mot de passe oublié et emails
+- « Mot de passe oublié ? » sur la page de connexion : lien par email valable 1 heure, une seule fois ; seul le hachage SHA-256 du jeton est stocké ; même réponse que l'email existe ou non
+- Limites : 5 demandes par adresse IP sur 15 minutes, 3 emails par compte et par heure
+- Après réinitialisation : tous les autres liens du compte sont annulés et le blocage de connexion levé ; email « mot de passe changé » (aussi après un changement dans Mon compte)
+- Chaque notification (nouvelle demande, confirmation, refus, annulation) part aussi par email avec son lien
+- Liens des emails construits depuis `site_url` (config), jamais depuis l'en-tête Host envoyé par le navigateur
+- En local, les emails sont écrits dans `storage/emails/` et lisibles sur `dev-emails.php` (mode dev et cet ordinateur uniquement)
+- Migration `005` : table `mot_de_passe_jetons`, descriptions des offres en français
+
 ### Sprint 9 : planning de la flotte et compte utilisateur
 - Espace agence « Planning » : une ligne par voiture, 14 jours, période précédente / suivante / date au choix ; réservations à traiter (pointillés), confirmées, terminées ; voitures en maintenance hachurées ; chaque barre ouvre le dossier de réservation
 - Page « Mon compte » (`profil.php`) pour tous les rôles : nom et téléphone modifiables, changement de mot de passe avec l'actuel ; session renouvelée après le changement

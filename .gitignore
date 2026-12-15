@@ -8,6 +8,11 @@ uploads/*
 !uploads/.gitkeep
 !uploads/.htaccess
 
+# Emails written in development (storage/emails), never committed
+storage/*
+!storage/.gitkeep
+!storage/.htaccess
+
 # OS / editor
 Thumbs.db
 .DS_Store
