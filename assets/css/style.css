@@ -189,3 +189,11 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .display { font-stretch: 112%; font-weight: 800;
 .agency-hero .btn-light-outline { --bs-btn-color: #fff; --bs-btn-border-color: rgba(255,255,255,.4); --bs-btn-hover-bg: rgba(255,255,255,.1); --bs-btn-hover-color: #fff; --bs-btn-hover-border-color: #fff; }
 .agency-search { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; background: #fff; border: 1px solid var(--fc-line); border-radius: var(--fc-radius-card); padding: 1rem 1.1rem; margin-bottom: 1.5rem; }
 .agency-search .form-label { font-size: .85rem; font-weight: 600; color: var(--fc-muted); margin-bottom: .25rem; }
+
+/* Dates shown as jj/mm/aaaa (assets/js/date-fr.js) */
+.fc-date { position: relative; display: block; }
+.fc-date > input[type="text"] { padding-right: 2.6rem; }
+.fc-date-natif { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+.fc-date-btn { position: absolute; top: 50%; right: .35rem; transform: translateY(-50%); width: 34px; height: 34px; display: grid; place-items: center;
+               border: 0; border-radius: 8px; background: transparent; color: inherit; opacity: .75; cursor: pointer; }
+.fc-date-btn:hover, .fc-date-btn:focus-visible { opacity: 1; outline: 2px solid #F5C518; outline-offset: 0; }

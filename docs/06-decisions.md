@@ -37,3 +37,4 @@
 | 33 | Le super admin crée l'agence et le compte du gérant ; pas d'inscription publique d'agence pour l'instant | Pilote accompagné, contrôle de qui entre sur la plateforme | Appliqué |
 | 34 | Le planning n'affiche que les réservations à traiter, confirmées ou terminées | Une demande refusée ou annulée n'occupe pas la voiture | Appliqué |
 | 35 | L'email de connexion ne se change pas depuis « Mon compte » | Il sert d'identifiant ; un changement sans vérification par email permettrait de prendre un compte. À revoir quand l'envoi d'emails existera | Appliqué |
+| 36 | Dates en jj/mm/aaaa partout, par un script qui garde le vrai champ date caché | Un navigateur en anglais affichait mm/jj/aaaa : un super admin a enregistré le 11 janvier au lieu du 1er novembre. Le PHP ne change pas | Appliqué |
