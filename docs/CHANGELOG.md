@@ -5,6 +5,7 @@
 - Espace agence « Planning » : une ligne par voiture, 14 jours, période précédente / suivante / date au choix ; réservations à traiter (pointillés), confirmées, terminées ; voitures en maintenance hachurées ; chaque barre ouvre le dossier de réservation
 - Page « Mon compte » (`profil.php`) pour tous les rôles : nom et téléphone modifiables, changement de mot de passe avec l'actuel ; session renouvelée après le changement
 - Le nom dans le menu (site public et espace agence) mène à « Mon compte »
+- Toutes les dates se saisissent et s'affichent en jj/mm/aaaa, quelle que soit la langue du navigateur (`assets/js/date-fr.js`) ; bouton calendrier ; on peut taper 25122026 ; le serveur reçoit toujours AAAA-MM-JJ
 
 ## [1.0.0] - 2026-12-14
 Sprints 0 à 8 réunis sur `main`.
