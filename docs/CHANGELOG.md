@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 12 : application installable (PWA)
+- Manifeste (`manifest.webmanifest`) et icônes : FleetConnect s'installe sur l'écran d'accueil (Android, iPhone, ordinateur), s'ouvre en plein écran
+- Service worker (`sw.js`) : design, Bootstrap, polices et photos des voitures gardés sur le téléphone ; les pages viennent toujours du serveur (jamais de données personnelles en cache) ; sans réseau, page « Pas de connexion » qui se recharge seule
+- Dans l'application installée sur téléphone : barre d'onglets en bas (Voitures, Réservations, Alertes, Compte ; Agence pour les gérants), sans menu ni pied de page
+- Page « L'application » (`application.php`) : bouton « Installer » (Chrome, Edge, Samsung Internet) et étapes pour iPhone ; bandeau d'invitation sur téléphone, refermable 14 jours
+- Raccourcis de l'icône (appui long) : Mes réservations, Notifications
+- Nouvelle roadmap : API (Sprints 13-14), application React Native (15-16), stores (17), puis paiement
+
 ### Sprint 11 : statistiques de l'agence
 - Page « Statistiques » de l'espace agence : chiffre d'affaires (dont locations à venir), nombre de locations et durée moyenne, taux d'occupation, panier moyen
 - Graphique du chiffre d'affaires sur 12 mois (ou une année au choix), mois en cours en jaune, nombre de locations sous chaque mois
