@@ -41,3 +41,6 @@
 | 37 | Emails en texte simple, envoyés par `mail()` de l'hébergeur ; en local écrits dans des fichiers | Aucune bibliothèque à installer, fonctionne sur un hébergement mutualisé ; un SMTP (PHPMailer) pourra remplacer `mail()` si les emails arrivent en spam | Appliqué |
 | 38 | Les liens des emails viennent de `site_url` et jamais de l'en-tête Host | Sinon un attaquant peut faire partir un lien de réinitialisation vers son propre site | Appliqué |
 | 39 | « Mot de passe oublié » répond pareil que le compte existe ou non | Ne pas révéler qui est inscrit | Appliqué |
+| 40 | Statistiques : on compte les réservations confirmées ou terminées, au mois de leur départ ; les jours loués sont coupés aux limites de la période | Un chiffre d'affaires que l'agence retrouve dans ses contrats ; une location à cheval sur deux mois compte ses jours dans chacun | Appliqué |
+| 41 | Statistiques réservées aux offres Pro et Business | C'est ce que disent les descriptions des offres ; donne une raison de passer à Pro | Appliqué |
+| 42 | Export en CSV (`;`, UTF-8 avec BOM) plutôt qu'en .xlsx | S'ouvre directement dans Excel en français sans bibliothèque ; une cellule qui commence par = + - @ est préfixée d'une apostrophe | Appliqué |

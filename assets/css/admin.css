@@ -182,3 +182,32 @@ a.bar:hover { filter: brightness(1.12); }
 .fc-date-btn { position: absolute; top: 50%; right: .35rem; transform: translateY(-50%); width: 34px; height: 34px; display: grid; place-items: center;
                border: 0; border-radius: 8px; background: transparent; color: inherit; opacity: .75; cursor: pointer; }
 .fc-date-btn:hover, .fc-date-btn:focus-visible { opacity: 1; outline: 2px solid #F5C518; outline-offset: 0; }
+
+/* Sprint 11: statistics */
+.stats-kpis { display: grid; grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+@media (max-width: 1100px) { .stats-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px)  { .stats-kpis { grid-template-columns: minmax(0, 1fr); } }
+.stat-tile { padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: .2rem; }
+.stat-label { color: var(--fc-muted); font-size: .9rem; }
+.stat-value { font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 800; font-stretch: 110%; line-height: 1.1; }
+.stat-main { border-color: rgba(245,197,24,.45); }
+.stat-main .stat-value { color: var(--fc-marking); }
+.stats-chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .5rem; height: 230px; align-items: end; }
+.stats-col { display: grid; grid-template-rows: auto 1fr auto; height: 100%; text-align: center; }
+.stats-col .stats-val { font-size: .78rem; color: var(--fc-muted); min-height: 1.1rem; align-self: end; }
+.stats-col { position: relative; }
+.stats-bar { align-self: end; width: 100%; max-width: 46px; justify-self: center; border-radius: 8px 8px 2px 2px; background: var(--fc-data); min-height: 0; }
+.stats-col.is-current .stats-bar { background: var(--fc-marking); }
+.stats-col { grid-template-rows: auto minmax(0, 1fr) auto; }
+.stats-mois { font-size: .8rem; color: var(--fc-muted); padding-top: .35rem; border-top: 1px solid var(--fc-line); }
+.stats-mois small { display: block; color: var(--fc-text); font-weight: 600; min-height: 1rem; }
+.stats-col.is-current .stats-mois { color: var(--fc-marking); font-weight: 700; }
+.occ { display: flex; align-items: center; gap: .6rem; }
+.occ-bar { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+.occ-bar i { display: block; height: 100%; background: var(--fc-data); border-radius: 4px; }
+.stats-dl { margin: 0; }
+.stats-dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--fc-line); }
+.stats-dl div:last-child { border-bottom: 0; }
+.stats-dl dt { font-weight: 500; color: var(--fc-muted); }
+.stats-dl dd { margin: 0; font-weight: 700; }
+.stats-verrou { max-width: 640px; }
