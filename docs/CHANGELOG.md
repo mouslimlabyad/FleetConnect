@@ -1,7 +1,15 @@
 # Changelog
 
 ## [Non publié]
-Rien pour l'instant.
+### Sprint 13 : API JSON (catalogue et comptes)
+- `api/v1` : routeur JSON (avec ou sans réécriture d'URL), réponses `data`/`meta` et erreurs `{code, message, champs}`, en-têtes `no-store`, CORS limité aux origines configurées
+- Jetons d'accès par appareil (`Authorization: Bearer fc_…`) : seul le hachage SHA-256 est stocké, expiration après 90 jours sans usage, déconnexion par appareil
+- Routes publiques : villes, catalogue avec filtres et prix total, fiche voiture avec disponibilité, page agence
+- Comptes : inscription, connexion (comptes agence refusés), déconnexion, mot de passe oublié, profil
+- Mêmes limites que le site (connexion, mot de passe oublié) ; 5 inscriptions par IP sur 15 minutes
+- Changer ou réinitialiser le mot de passe déconnecte les autres appareils
+- Règles d'inscription regroupées dans `inscrire_client()` (site et API)
+- Migration `006` : table `api_jetons` ; documentation `docs/09-api.md`
 
 ## [1.1.0] - 2026-12-15
 Sprints 9 à 12 réunis sur `main` (pull requests #11 à #15).

@@ -217,5 +217,22 @@ En local, les emails s'ouvrent sur `http://localhost/fleetconnect/dev-emails.php
 | Appui long sur l'icône (Android) | Raccourcis « Mes réservations » et « Notifications » |
 | Outils de développement → Application → Cache | Seulement des fichiers `assets/`, polices, Bootstrap, photos ; aucune page `.php` |
 
-## Sprint 13 et suivants
+## API : catalogue et comptes (Sprint 13)
+Avec curl, Postman ou Insomnia (voir `docs/09-api.md`). Après `bash database/migrate.sh`.
+
+| Test | Attendu |
+|---|---|
+| `GET /api/v1/` | `{"data":{"nom":"FleetConnect API","version":"1.0",…}}` |
+| `GET /api/v1/vehicules?ville=Casablanca` | Voitures de Casablanca, 9 par page, `meta.total` |
+| Avec `debut` et `fin` | Seulement les voitures libres, `periode.prix_total` = jours × prix |
+| `debut` dans le passé | `422`, `erreur.code` = `dates` |
+| `POST /auth/inscription` (JSON) | `201`, un jeton `fc_…` ; le même compte se connecte sur le site |
+| `POST /auth/connexion` avec un compte agence | `403 compte_agence` |
+| `GET /moi` sans jeton / avec jeton | `401` / le client |
+| 6 mauvais mots de passe | `429` avec `Retry-After` |
+| Changer le mot de passe sur le site | L'ancien jeton rend `401` |
+| `POST` en `application/x-www-form-urlencoded` | `415` |
+| `/api/v1/routes/auth.php` dans le navigateur | 404 |
+
+## Sprint 14 et suivants
 À compléter au fur et à mesure.

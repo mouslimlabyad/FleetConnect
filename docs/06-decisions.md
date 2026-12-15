@@ -47,3 +47,6 @@
 | 43 | Application client en trois temps : PWA, puis API JSON, puis application React Native (Expo) | La PWA donne une app tout de suite sans rien réécrire ; l'API servira l'app native et plus tard le paiement ; React Native est connu du fondateur | Appliqué (PWA) |
 | 44 | Le service worker ne met jamais une page en cache, seulement design, polices et photos | Les pages contiennent des données personnelles et des disponibilités qui doivent être exactes ; sur un téléphone partagé rien ne reste | Appliqué |
 | 45 | L'espace agence reste web, pas dans l'application client | Les gérants travaillent surtout sur ordinateur ; une app gérant pourra venir plus tard | Appliqué |
+| 46 | API REST JSON en PHP natif dans `api/v1`, réutilisant les fonctions du site | Une seule source de règles (prix, disponibilité, limites) pour le site et l'application ; versionnée pour ne jamais casser une app déjà installée | Appliqué |
+| 47 | Authentification de l'API par jeton opaque par appareil, haché en base, plutôt que JWT | Révocable tout de suite (déconnexion, mot de passe changé) ; rien de secret à gérer côté serveur | Appliqué |
+| 48 | L'API ne sert que les comptes clients | Les gérants travaillent dans l'espace agence web (décision 45) ; surface d'attaque réduite | Appliqué |

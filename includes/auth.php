@@ -161,3 +161,58 @@ function login_reussi(PDO $pdo, string $email): void
     $stmt = $pdo->prepare('DELETE FROM connexion_tentatives WHERE email = ? AND ip = ?');
     $stmt->execute([substr($email, 0, 150), client_ip()]);
 }
+
+/* ---------- Sign-up (Sprint 13: shared by register.php and the API) ---------- */
+
+/**
+ * Create a client account. Returns ['id' => int|null, 'erreurs' => [field => message]].
+ * $in: nom, email, telephone (optional), password, password_confirm.
+ */
+function inscrire_client(PDO $pdo, array $in): array
+{
+    $nom   = trim((string)($in['nom'] ?? ''));
+    $email = strtolower(trim((string)($in['email'] ?? '')));
+    $tel   = trim((string)($in['telephone'] ?? ''));
+    $mdp   = (string)($in['password'] ?? '');
+    $conf  = (string)($in['password_confirm'] ?? '');
+    $err   = [];
+
+    if (mb_strlen($nom) < 2 || mb_strlen($nom) > 120) {
+        $err['nom'] = 'Le nom doit contenir entre 2 et 120 caractères.';
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
+        $err['email'] = 'Adresse email invalide.';
+    }
+    if ($tel !== '' && !preg_match('/^\+?[0-9 ]{8,20}$/', $tel)) {
+        $err['telephone'] = 'Numéro de téléphone invalide (chiffres, espaces et + uniquement).';
+    }
+    if (strlen($mdp) < 8) {
+        $err['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+    } elseif (strlen($mdp) > 72) {
+        $err['password'] = 'Le mot de passe ne doit pas dépasser 72 caractères.';
+    }
+    if ($mdp !== $conf) {
+        $err['password_confirm'] = 'Les deux mots de passe ne correspondent pas.';
+    }
+    if (!$err) {
+        $stmt = $pdo->prepare('SELECT id FROM utilisateurs WHERE email = ?');
+        $stmt->execute([$email]);
+        if ($stmt->fetch()) {
+            $err['email'] = 'Cette adresse email est déjà utilisée.';
+        }
+    }
+    if ($err) {
+        return ['id' => null, 'erreurs' => $err];
+    }
+    try {
+        $pdo->prepare('INSERT INTO utilisateurs (nom, email, telephone, mot_de_passe, role) VALUES (?, ?, ?, ?, ?)')
+            ->execute([$nom, $email, $tel !== '' ? $tel : null, password_hash($mdp, PASSWORD_DEFAULT), ROLE_CLIENT]);
+        return ['id' => (int)$pdo->lastInsertId(), 'erreurs' => []];
+    } catch (PDOException $e) {
+        if ($e->getCode() === '23000') {            // unique email race condition
+            return ['id' => null, 'erreurs' => ['email' => 'Cette adresse email est déjà utilisée.']];
+        }
+        error_log('Register error: ' . $e->getMessage());
+        return ['id' => null, 'erreurs' => ['general' => 'Une erreur est survenue. Veuillez réessayer.']];
+    }
+}
