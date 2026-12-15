@@ -17,6 +17,14 @@ Options -Indexes
     Require all denied
 </FilesMatch>
 
+# Installable app (Sprint 12): manifest type, and the service worker is never cached by the browser
+AddType application/manifest+json .webmanifest
+<IfModule mod_headers.c>
+    <Files "sw.js">
+        Header set Cache-Control "no-cache"
+    </Files>
+</IfModule>
+
 # Custom error pages
 ErrorDocument 403 /fleetconnect/404.php
 ErrorDocument 404 /fleetconnect/404.php

@@ -25,6 +25,8 @@ $abonnementHeader = $agenceCour ? agence_abonnement($pdo, (int)$agenceCour['id']
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#14171B">
     <meta name="robots" content="noindex">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= BASE_URL ?>/assets/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="<?= BASE_URL ?>/assets/icons/apple-touch-icon.png">
     <title><?= e($pageTitle) ?> | <?= e(APP_NAME) ?> agence</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

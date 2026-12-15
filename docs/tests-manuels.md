@@ -203,5 +203,19 @@ En local, les emails s'ouvrent sur `http://localhost/fleetconnect/dev-emails.php
 | « Exporter les réservations (Excel) » | Fichier .csv qui s'ouvre dans Excel avec les accents, dates jj/mm/aaaa, statuts en français ; jamais les réservations d'une autre agence |
 | Client dont le nom commence par `=` | Dans Excel, le nom s'affiche comme texte, aucune formule ne s'exécute |
 
-## Sprint 12 et suivants
+## Application installable (Sprint 12)
+À tester sur un vrai téléphone : le service worker demande `https://` ou `localhost`. En local depuis un téléphone (adresse IP du PC), l'installation ne marche pas : tester sur le site en ligne.
+
+| Test | Attendu |
+|---|---|
+| Android, Chrome : ouvrir le site | Bandeau « FleetConnect sur votre téléphone » ; sur « L'application », bouton « Installer l'application » |
+| Installer | Icône F jaune et noire sur l'écran d'accueil ; s'ouvre en plein écran sur le catalogue |
+| Dans l'application | Barre d'onglets en bas ; l'onglet de la page ouverte est en jaune ; pas de menu ni de pied de page |
+| iPhone, Safari | Bandeau ; la page « L'application » affiche « Vous êtes sur iPhone » et les 3 étapes ; « Sur l'écran d'accueil » installe l'icône |
+| Couper le réseau, ouvrir une page | « Pas de connexion » ; au retour du réseau la page se recharge |
+| Fermer le bandeau | Il ne revient pas pendant 14 jours |
+| Appui long sur l'icône (Android) | Raccourcis « Mes réservations » et « Notifications » |
+| Outils de développement → Application → Cache | Seulement des fichiers `assets/`, polices, Bootstrap, photos ; aucune page `.php` |
+
+## Sprint 13 et suivants
 À compléter au fur et à mesure.
