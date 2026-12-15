@@ -6,8 +6,15 @@ $pageTitle = $pageTitle ?? APP_NAME;
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#1E2227">
+    <link rel="manifest" href="<?= BASE_URL ?>/manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= BASE_URL ?>/assets/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="<?= BASE_URL ?>/assets/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FleetConnect">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title><?= e($pageTitle) ?> | <?= e(APP_NAME) ?></title>
     <?php if (!empty($metaDescription)): ?>
         <meta name="description" content="<?= e($metaDescription) ?>">

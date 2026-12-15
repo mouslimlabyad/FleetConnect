@@ -197,3 +197,51 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .display { font-stretch: 112%; font-weight: 800;
 .fc-date-btn { position: absolute; top: 50%; right: .35rem; transform: translateY(-50%); width: 34px; height: 34px; display: grid; place-items: center;
                border: 0; border-radius: 8px; background: transparent; color: inherit; opacity: .75; cursor: pointer; }
 .fc-date-btn:hover, .fc-date-btn:focus-visible { opacity: 1; outline: 2px solid #F5C518; outline-offset: 0; }
+
+/* ---------- Sprint 12: installable app ---------- */
+.fc-app-banner { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 1040;
+                 display: flex; align-items: center; gap: .75rem; padding: .7rem .8rem; border-radius: 16px;
+                 background: var(--fc-asphalt); color: #fff; box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+.fc-app-banner[hidden] { display: none; }
+.fc-app-banner img { border-radius: 10px; flex: none; }
+.fc-app-banner div { flex: 1; min-width: 0; line-height: 1.25; }
+.fc-app-banner strong { display: block; font-size: .95rem; }
+.fc-app-banner span { display: block; font-size: .8rem; color: rgba(255,255,255,.72); }
+.fc-app-banner-close { flex: none; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: #fff; font-size: 1.5rem; line-height: 1; }
+.fc-app-banner-close:focus-visible { outline: 2px solid var(--fc-marking); }
+
+.fc-tabbar { display: none; }
+@media (display-mode: standalone) and (max-width: 991.98px) {
+    body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+    .fc-nav { padding-top: env(safe-area-inset-top); }
+    .fc-nav .navbar-toggler, .fc-nav .navbar-collapse, .fc-footer { display: none !important; }
+    .fc-tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030;
+                 padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--fc-asphalt);
+                 border-top: 1px solid rgba(255,255,255,.08); }
+    .fc-tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center;
+                   color: rgba(255,255,255,.62); text-decoration: none; font-size: .72rem; font-weight: 600; border-radius: 12px; }
+    .fc-tabbar a[aria-current="page"] { color: var(--fc-marking); }
+    .fc-tabbar a:focus-visible { outline: 2px solid var(--fc-marking); outline-offset: -2px; }
+    .fc-tabbar .badge-count { font-size: .62rem; }
+    .fc-app-banner { display: none !important; }
+}
+
+/* Page « L'application » */
+.app-hero { background: var(--fc-asphalt); color: #fff; padding: 3rem 0 0; overflow: hidden; }
+.app-hero h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 900; font-stretch: 118%; line-height: 1.02; }
+.app-hero p { color: rgba(255,255,255,.75); max-width: 46ch; font-size: 1.1rem; }
+.app-phone { width: 260px; max-width: 70vw; margin: 2rem auto 0; aspect-ratio: 9 / 18; border-radius: 34px 34px 0 0;
+             border: 10px solid #0d0f12; border-bottom: 0; background: var(--fc-mist); position: relative; overflow: hidden; }
+.app-phone .bar { height: 44px; background: var(--fc-asphalt); display: flex; align-items: center; gap: 8px; padding: 0 14px; color: #fff; font-weight: 800; font-size: .9rem; }
+.app-phone .bar i { width: 18px; height: 5px; background: repeating-linear-gradient(90deg, var(--fc-marking) 0 7px, transparent 7px 11px); }
+.app-phone .card-m { margin: 10px 12px 0; height: 96px; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.06); display: grid; grid-template-columns: 90px 1fr; gap: 10px; padding: 10px; }
+.app-phone .card-m b { border-radius: 10px; background: #dfe4e9; }
+.app-phone .card-m span { display: block; height: 9px; border-radius: 4px; background: #cfd6dd; margin-top: 8px; }
+.app-phone .card-m span + span { width: 60%; }
+.app-phone .card-m em { display: block; width: 46%; height: 12px; margin-top: 14px; border-radius: 4px; background: var(--fc-free); }
+.app-phone .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: var(--fc-asphalt); display: flex; justify-content: space-around; align-items: center; }
+.app-phone .tabs i { width: 20px; height: 20px; border-radius: 6px; border: 2px solid rgba(255,255,255,.5); }
+.app-phone .tabs i:first-child { border-color: var(--fc-marking); }
+.app-steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+.app-steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid rgba(0,0,0,.08); }
+.app-steps li::before { content: counter(s); width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--fc-marking); color: var(--fc-asphalt); display: grid; place-items: center; font-weight: 800; }
