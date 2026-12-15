@@ -1,6 +1,11 @@
 # Changelog
 
 ## [Non publié]
+Rien pour l'instant.
+
+## [1.1.0] - 2026-12-15
+Sprints 9 à 12 réunis sur `main` (pull requests #11 à #15).
+
 ### Sprint 12 : application installable (PWA)
 - Manifeste (`manifest.webmanifest`) et icônes : FleetConnect s'installe sur l'écran d'accueil (Android, iPhone, ordinateur), s'ouvre en plein écran
 - Service worker (`sw.js`) : design, Bootstrap, polices et photos des voitures gardés sur le téléphone ; les pages viennent toujours du serveur (jamais de données personnelles en cache) ; sans réseau, page « Pas de connexion » qui se recharge seule
