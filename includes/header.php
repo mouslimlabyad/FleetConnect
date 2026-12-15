@@ -42,7 +42,7 @@ $pageTitle = $pageTitle ?? APP_NAME;
                     <?php if (has_role(ROLE_AGENCE, ROLE_SUPER)): ?>
                         <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/admin/index.php">Espace agence</a></li>
                     <?php endif; ?>
-                    <li class="nav-item"><span class="navbar-text fc-user px-lg-2"><?= e(current_user()['nom']) ?></span></li>
+                    <li class="nav-item"><a class="nav-link fc-user px-lg-2" href="<?= BASE_URL ?>/profil.php" title="Mon compte"><?= e(current_user()['nom']) ?></a></li>
                     <li class="nav-item">
                         <form method="post" action="<?= BASE_URL ?>/logout.php" class="d-inline">
                             <?= csrf_field() ?>

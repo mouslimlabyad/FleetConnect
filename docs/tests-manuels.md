@@ -158,5 +158,19 @@ Base existante : `bash database/migrate.sh` (applique `004_...`).
 | Ajouter une agence | Agence en essai + compte gérant qui peut se connecter ; même nom → adresse `-2` ; email de gérant déjà utilisé → refus |
 | Admin d'agence ouvre « Ajouter une agence » | 403 |
 
-## Sprint 9 et suivants
+## Planning et compte (Sprint 9)
+| Test | Attendu |
+|---|---|
+| Agence ouvre « Planning » | 14 jours à partir d'aujourd'hui (colonne du jour en jaune), une ligne par voiture non archivée |
+| Réservation confirmée en cours | Barre cyan qui commence aujourd'hui ; clic → dossier de la réservation |
+| Demande à traiter | Barre en pointillés jaunes ; une demande refusée ou annulée n'apparaît pas |
+| Voiture en maintenance | Ligne hachurée |
+| « Période suivante » / date choisie / date invalide | Fenêtre décalée de 14 jours / à la date / retour à aujourd'hui |
+| Planning d'une autre agence, client, visiteur | Jamais les voitures d'une autre agence ; client 403 ; visiteur → connexion |
+| « Mon compte » : nom et téléphone | Enregistrés, nouveau nom visible dans le menu ; téléphone avec lettres refusé |
+| Mot de passe : actuel faux, moins de 8 caractères, confirmation différente | Refus, l'ancien mot de passe marche toujours |
+| Mot de passe changé | L'ancien ne marche plus, le nouveau oui ; on reste connecté |
+| Envoyer un champ `email` dans le formulaire | Ignoré, l'email ne change pas |
+
+## Sprint 10 et suivants
 À compléter au fur et à mesure.

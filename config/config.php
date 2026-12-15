@@ -43,3 +43,5 @@ require_once __DIR__ . '/../includes/abonnements.php';
 require_once __DIR__ . '/../includes/admin.php';
 require_once __DIR__ . '/../includes/contrats.php';
 require_once __DIR__ . '/../includes/notifications.php';
+require_once __DIR__ . '/../includes/planning.php';
+require_once __DIR__ . '/../includes/profil.php';
