@@ -35,3 +35,5 @@
 | 31 | Les réglages propres à chaque serveur vont dans `config/config.local.php` (hors Git) | Le même code tourne en local et en production sans modification | Appliqué |
 | 32 | Pas de données de démo dans `schema.sql` | Une installation de production ne doit pas contenir de fausse agence | Appliqué |
 | 33 | Le super admin crée l'agence et le compte du gérant ; pas d'inscription publique d'agence pour l'instant | Pilote accompagné, contrôle de qui entre sur la plateforme | Appliqué |
+| 34 | Le planning n'affiche que les réservations à traiter, confirmées ou terminées | Une demande refusée ou annulée n'occupe pas la voiture | Appliqué |
+| 35 | L'email de connexion ne se change pas depuis « Mon compte » | Il sert d'identifiant ; un changement sans vérification par email permettrait de prendre un compte. À revoir quand l'envoi d'emails existera | Appliqué |
