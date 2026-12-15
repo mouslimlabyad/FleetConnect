@@ -171,6 +171,8 @@ Base existante : `bash database/migrate.sh` (applique `004_...`).
 | Mot de passe : actuel faux, moins de 8 caractères, confirmation différente | Refus, l'ancien mot de passe marche toujours |
 | Mot de passe changé | L'ancien ne marche plus, le nouveau oui ; on reste connecté |
 | Envoyer un champ `email` dans le formulaire | Ignoré, l'email ne change pas |
+| Navigateur en anglais : champs de date | Affichés `jj/mm/aaaa` ; « 25122026 » devient 25/12/2026 ; 31/02/2027 refusé avec message ; retour avant départ refusé |
+| Calendrier (bouton à droite du champ) | La date choisie s'affiche en jj/mm/aaaa |
 
 ## Sprint 10 et suivants
 À compléter au fur et à mesure.
