@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 11 : statistiques de l'agence
+- Page « Statistiques » de l'espace agence : chiffre d'affaires (dont locations à venir), nombre de locations et durée moyenne, taux d'occupation, panier moyen
+- Graphique du chiffre d'affaires sur 12 mois (ou une année au choix), mois en cours en jaune, nombre de locations sous chaque mois
+- Tableau par voiture : locations, jours loués, CA, occupation ; demandes (taux d'acceptation, refus, annulations, en attente) ; clients différents et clients revenus
+- Export Excel (CSV `;`, UTF-8) des réservations de la période, dates jj/mm/aaaa, cellules protégées contre les formules
+- Réservé aux offres Pro et Business : une agence Starter voit une page qui présente l'offre ; le super admin voit toujours les chiffres
+
 ### Sprint 10 : mot de passe oublié et emails
 - « Mot de passe oublié ? » sur la page de connexion : lien par email valable 1 heure, une seule fois ; seul le hachage SHA-256 du jeton est stocké ; même réponse que l'email existe ou non
 - Limites : 5 demandes par adresse IP sur 15 minutes, 3 emails par compte et par heure

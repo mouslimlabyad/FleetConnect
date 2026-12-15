@@ -9,6 +9,7 @@ $liens = [
     'reservations' => ['reservations.php', 'Réservations'],
     'planning'     => ['planning.php', 'Planning'],
     'vehicules'    => ['vehicules.php', 'Flotte'],
+    'statistiques' => ['statistiques.php', 'Statistiques'],
     'abonnement'   => ['abonnement.php', 'Abonnement'],
     'page'         => ['page-agence.php', 'Ma page publique'],
 ];
