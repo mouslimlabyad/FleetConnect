@@ -6,7 +6,11 @@ document.querySelectorAll('form').forEach((form) => {
     const sync = () => {
         if (debut.value) {
             fin.min = debut.value;
-            if (fin.value && fin.value < debut.value) fin.value = debut.value;
+            if (fin.value && fin.value < debut.value) {
+                fin.value = debut.value;
+                fin.dispatchEvent(new Event('fc:sync'));
+            }
+            fin.dispatchEvent(new Event('fc:sync')); // new min: re-check the visible field
         }
     };
     debut.addEventListener('change', sync);
