@@ -79,6 +79,7 @@ require __DIR__ . '/includes/header.php';
                         <input class="form-control" type="password" id="password" name="password" required
                                autocomplete="current-password">
                     </div>
+                    <p class="text-end small mb-3"><a href="<?= BASE_URL ?>/mot-de-passe-oublie.php">Mot de passe oublié ?</a></p>
                     <button class="btn btn-primary w-100" type="submit">Se connecter</button>
                 </form>
                 <p class="text-center text-muted mt-3 mb-0">

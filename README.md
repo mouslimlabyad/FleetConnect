@@ -60,3 +60,4 @@ docs/       règles du projet, décisions, tests
 - [x] Sprint 7 : page publique d'agence, notifications, messages WhatsApp
 - [x] Sprint 8 : prêt pour la mise en ligne (sécurité Apache, mode prod, création d'agences, guide `docs/08-deploiement.md`)
 - [x] Sprint 9 : planning visuel de la flotte, page « Mon compte » (profil, mot de passe)
+- [x] Sprint 10 : mot de passe oublié, notifications par email, offres en français

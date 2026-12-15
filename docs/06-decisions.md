@@ -30,7 +30,7 @@
 | 26 | Agence sans abonnement en cours : lecture seule (toute requête POST du back-office refusée), voitures masquées | Garder l'accès aux données et au contrat, sans laisser vendre sans payer | Appliqué |
 | 27 | Limite de connexion par (email, IP) et par IP, pas par email seul | Un blocage par email seul permettrait de bloquer le compte de quelqu'un d'autre | Appliqué |
 | 28 | Paiement des abonnements hors plateforme, saisi par le super admin avec une note | Pas de contrat bancaire pour le moment (voir 13) | Appliqué, à revoir |
-| 29 | Notifications dans l'application + liens WhatsApp préremplis, pas d'email ni d'API WhatsApp payante pour l'instant | WampServer n'envoie pas d'email sans configuration SMTP ; WhatsApp est le canal réel des clients | Appliqué |
+| 29 | Notifications dans l'application + liens WhatsApp préremplis, pas d'API WhatsApp payante | WhatsApp est le canal réel des clients ; emails ajoutés au Sprint 10 (décision 37) | Remplacé en partie par 37 |
 | 30 | Ouvrir les notifications ne les marque pas comme lues (bouton en POST) | Une requête GET ne modifie jamais de données | Appliqué |
 | 31 | Les réglages propres à chaque serveur vont dans `config/config.local.php` (hors Git) | Le même code tourne en local et en production sans modification | Appliqué |
 | 32 | Pas de données de démo dans `schema.sql` | Une installation de production ne doit pas contenir de fausse agence | Appliqué |
@@ -38,3 +38,6 @@
 | 34 | Le planning n'affiche que les réservations à traiter, confirmées ou terminées | Une demande refusée ou annulée n'occupe pas la voiture | Appliqué |
 | 35 | L'email de connexion ne se change pas depuis « Mon compte » | Il sert d'identifiant ; un changement sans vérification par email permettrait de prendre un compte. À revoir quand l'envoi d'emails existera | Appliqué |
 | 36 | Dates en jj/mm/aaaa partout, par un script qui garde le vrai champ date caché | Un navigateur en anglais affichait mm/jj/aaaa : un super admin a enregistré le 11 janvier au lieu du 1er novembre. Le PHP ne change pas | Appliqué |
+| 37 | Emails en texte simple, envoyés par `mail()` de l'hébergeur ; en local écrits dans des fichiers | Aucune bibliothèque à installer, fonctionne sur un hébergement mutualisé ; un SMTP (PHPMailer) pourra remplacer `mail()` si les emails arrivent en spam | Appliqué |
+| 38 | Les liens des emails viennent de `site_url` et jamais de l'en-tête Host | Sinon un attaquant peut faire partir un lien de réinitialisation vers son propre site | Appliqué |
+| 39 | « Mot de passe oublié » répond pareil que le compte existe ou non | Ne pas révéler qui est inscrit | Appliqué |
