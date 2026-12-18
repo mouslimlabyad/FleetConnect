@@ -38,13 +38,23 @@ Les photos des voitures sont envoyées par le serveur avec l'adresse de `site_ur
 src/
   app/                 écrans (Expo Router : un fichier = un écran)
     _layout.tsx        polices Archivo, barre de navigation, écran de démarrage
-    index.tsx          catalogue : ville, dates, liste (pages de 9, tirer pour rafraîchir)
+    (onglets)/         les 4 onglets : index (catalogue), reservations, notifications, compte
+    connexion.tsx, inscription.tsx, mot-de-passe-oublie.tsx
+    reserver/[id].tsx  confirmation avant d'envoyer la demande
+    reservation/[id].tsx  détail d'une réservation, annulation
     vehicule/[id].tsx  fiche : prix total, disponibilité, appeler / WhatsApp, réserver
     agence/[slug].tsx  page d'une agence et ses voitures
   components/          carte voiture, calendrier de dates, boutons et états (chargement, erreur, vide)
-  lib/                 client de l'API, formats (MAD, dates), couleurs, liens (appel, WhatsApp, site)
+  lib/                 client de l'API, session (jeton sécurisé), formats (MAD, dates), couleurs, liens, navigation
 ```
 
-## Ce qui viendra au Sprint 16
+## Ce que fait l'application (Sprint 16)
 
-Connexion et inscription dans l'application (jeton gardé dans `expo-secure-store`), réservation sans passer par le site, « Mes réservations », notifications, compte. En attendant, « Réserver » ouvre la page de réservation du site.
+- **4 onglets** : Voitures, Réservations, Alertes (pastille du nombre de non lues), Compte.
+- **Connexion / inscription / mot de passe oublié** : le même compte que sur le site. Le jeton de connexion est gardé dans le stockage sécurisé du téléphone (`expo-secure-store` : Keychain sur iPhone, Keystore sur Android), jamais le mot de passe. Si le jeton est refusé (mot de passe changé ailleurs, appareil déconnecté depuis le compte), l'application revient proprement à l'écran de connexion.
+- **Réserver** : écran de confirmation (dates, prix, caution, ce qui se passe ensuite), puis la demande part à l'agence ; le prix est toujours celui du serveur.
+- **Réservations** : à venir / passées, statut en couleur, détail, motif de refus de l'agence, appeler ou WhatsApp, annulation avec confirmation.
+- **Alertes** : réponses des agences ; les nouvelles sont mises en avant, puis marquées comme lues ; toucher une alerte ouvre la réservation.
+- **Compte** : nom et téléphone, mot de passe (les autres appareils sont déconnectés), appareils connectés, déconnexion, suppression du compte (exigée par l'App Store).
+
+Notifications push (quand l'application est fermée) : Sprint 17, avec la publication, car elles demandent un compte Expo (EAS) et les certificats Apple / Google.
