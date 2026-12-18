@@ -54,4 +54,6 @@
 | 50 | Refuser la suppression tant qu'une demande est en attente ou une location confirmée pas terminée | Une agence ne doit pas perdre le contact d'un client qui a ses clés ou qu'elle attend | Appliqué |
 | 51 | Application dans `mobile/` du même dépôt, Expo + Expo Router + TypeScript | Un seul dépôt pour le portfolio ; Expo Go permet de tester sur un vrai téléphone sans Mac ni Android Studio | Appliqué |
 | 52 | Calendrier de dates écrit pour l'application plutôt que le sélecteur natif | Même comportement sur Android, iPhone et web, sélection d'une période en deux touches, limites du serveur (passé, 90 jours) visibles | Appliqué |
-| 53 | Au Sprint 15, « Réserver » ouvre la page du site | Le client peut déjà réserver ; la réservation dans l'application arrive au Sprint 16 avec la connexion | Appliqué, temporaire |
+| 53 | Au Sprint 15, « Réserver » ouvre la page du site | Le client peut déjà réserver ; la réservation dans l'application arrive au Sprint 16 avec la connexion | Remplacé au Sprint 16 |
+| 54 | Jeton gardé dans `expo-secure-store` (Keychain / Keystore), jamais le mot de passe | Une autre application ou une sauvegarde du téléphone ne peut pas le lire ; le serveur peut le révoquer à tout moment | Appliqué |
+| 55 | Notifications push reportées au Sprint 17 | Elles exigent un compte Expo (EAS), un identifiant de projet et les certificats Apple / Google, préparés avec la publication ; d'ici là, alertes dans l'application et par email | Appliqué |

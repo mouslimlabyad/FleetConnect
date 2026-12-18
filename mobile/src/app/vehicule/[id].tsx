@@ -7,7 +7,7 @@ import { PhotoVehicule } from '@/components/CarteVehicule';
 import { Bouton, Chargement, Erreur } from '@/components/ui';
 import { appelApi, ErreurApi, type Vehicule } from '@/lib/api';
 import { argent, BOITES, CARBURANTS, dateCourte } from '@/lib/format';
-import { appeler, ouvrirSite, whatsapp } from '@/lib/liens';
+import { appeler, whatsapp } from '@/lib/liens';
 import { couleurs, polices, rayon } from '@/lib/theme';
 
 /** One car: photo, specs, price for the chosen dates, availability, agency contact. */
@@ -96,7 +96,7 @@ export default function FicheVehicule() {
         </View>
         {p ? (
           <Bouton titre={libre ? 'Réserver' : 'Autres dates'} style={{ flex: 1.3 }}
-            onPress={() => (libre ? ouvrirSite(`reserver.php?id=${v.id}&debut=${p.debut}&fin=${p.fin}`) : setCalendrier(true))} />
+            onPress={() => (libre ? router.push({ pathname: '/reserver/[id]', params: { id: String(v.id), debut: p.debut, fin: p.fin } }) : setCalendrier(true))} />
         ) : (
           <Bouton titre="Choisir mes dates" style={{ flex: 1.3 }} onPress={() => setCalendrier(true)} />
         )}

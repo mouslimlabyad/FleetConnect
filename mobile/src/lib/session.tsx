@@ -1,0 +1,123 @@
+import * as SecureStore from 'expo-secure-store';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
+import { appelApi, ErreurApi, type Reponse } from './api';
+
+export type Utilisateur = { id: number; nom: string; email: string; telephone: string | null; membre_depuis?: string };
+type ReponseJeton = { jeton: string; type: 'Bearer'; expire_le: string; utilisateur: Utilisateur };
+
+const CLE = 'fleetconnect.jeton';
+
+/** The token lives in the phone's secure storage (Keychain / Keystore). On the web build: localStorage. */
+const coffre = {
+  lire: async () => (Platform.OS === 'web' ? globalThis.localStorage?.getItem(CLE) ?? null : SecureStore.getItemAsync(CLE)),
+  ecrire: async (v: string) => (Platform.OS === 'web' ? globalThis.localStorage?.setItem(CLE, v) : SecureStore.setItemAsync(CLE, v)),
+  effacer: async () => (Platform.OS === 'web' ? globalThis.localStorage?.removeItem(CLE) : SecureStore.deleteItemAsync(CLE)),
+};
+
+type Session = {
+  pret: boolean;                          // false while the saved token is being checked at start-up
+  utilisateur: Utilisateur | null;
+  nonLues: number;
+  connexion: (email: string, password: string) => Promise<void>;
+  inscription: (champs: { nom: string; email: string; telephone: string; password: string; password_confirm: string }) => Promise<void>;
+  deconnexion: () => Promise<void>;
+  /** Call the API as the signed-in client. A 401 signs the client out (token expired or revoked). */
+  api: <T, M = Record<string, unknown>>(chemin: string, options?: { methode?: string; corps?: unknown }) => Promise<Reponse<T, M>>;
+  rafraichirMoi: () => Promise<void>;
+  rafraichirNonLues: () => Promise<void>;
+};
+
+const Contexte = createContext<Session | null>(null);
+
+function nomAppareil(): string {
+  return Platform.OS === 'ios' ? 'iPhone' : Platform.OS === 'android' ? 'Android' : 'Navigateur';
+}
+
+export function FournisseurSession({ children }: { children: ReactNode }) {
+  const [pret, setPret] = useState(false);
+  const [utilisateur, setUtilisateur] = useState<Utilisateur | null>(null);
+  const [nonLues, setNonLues] = useState(0);
+  const jeton = useRef<string | null>(null);
+
+  const oublier = useCallback(async () => {
+    jeton.current = null;
+    setUtilisateur(null);
+    setNonLues(0);
+    await coffre.effacer();
+  }, []);
+
+  const api = useCallback(async <T, M = Record<string, unknown>>(chemin: string, options: { methode?: string; corps?: unknown } = {}) => {
+    try {
+      return await appelApi<T, M>(chemin, { ...options, jeton: jeton.current });
+    } catch (e) {
+      if (e instanceof ErreurApi && e.statut === 401 && jeton.current) await oublier();
+      throw e;
+    }
+  }, [oublier]);
+
+  const rafraichirNonLues = useCallback(async () => {
+    if (!jeton.current) return;
+    try {
+      const r = await api<unknown[], { non_lues: number }>('/notifications?limite=1');
+      setNonLues(r.meta?.non_lues ?? 0);
+    } catch { /* offline: keep the last count */ }
+  }, [api]);
+
+  const rafraichirMoi = useCallback(async () => {
+    if (!jeton.current) return;
+    setUtilisateur((await api<Utilisateur>('/moi')).data);
+  }, [api]);
+
+  // Start-up: is there a saved token, and is it still valid?
+  useEffect(() => {
+    (async () => {
+      try {
+        const sauve = await coffre.lire();
+        if (sauve) {
+          jeton.current = sauve;
+          try {
+            await rafraichirMoi();
+            rafraichirNonLues();
+          } catch (e) {
+            // Offline at start-up: stay signed in, the next call will tell
+            if (!(e instanceof ErreurApi) || e.code !== 'reseau') await oublier();
+          }
+        }
+      } finally {
+        setPret(true);
+      }
+    })();
+  }, [oublier, rafraichirMoi, rafraichirNonLues]);
+
+  const ouvrir = useCallback(async (r: ReponseJeton) => {
+    jeton.current = r.jeton;
+    await coffre.ecrire(r.jeton);
+    setUtilisateur(r.utilisateur);
+    rafraichirNonLues();
+  }, [rafraichirNonLues]);
+
+  const connexion = useCallback(async (email: string, password: string) => {
+    ouvrir((await appelApi<ReponseJeton>('/auth/connexion', { methode: 'POST', corps: { email, password, appareil: nomAppareil() } })).data);
+  }, [ouvrir]);
+
+  const inscription = useCallback(async (champs: { nom: string; email: string; telephone: string; password: string; password_confirm: string }) => {
+    ouvrir((await appelApi<ReponseJeton>('/auth/inscription', { methode: 'POST', corps: { ...champs, appareil: nomAppareil() } })).data);
+  }, [ouvrir]);
+
+  const deconnexion = useCallback(async () => {
+    try { await api('/auth/deconnexion', { methode: 'POST' }); } catch { /* signed out locally anyway */ }
+    await oublier();
+  }, [api, oublier]);
+
+  const valeur = useMemo<Session>(() => ({ pret, utilisateur, nonLues, connexion, inscription, deconnexion, api, rafraichirMoi, rafraichirNonLues }),
+    [pret, utilisateur, nonLues, connexion, inscription, deconnexion, api, rafraichirMoi, rafraichirNonLues]);
+
+  return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;
+}
+
+export function useSession(): Session {
+  const s = useContext(Contexte);
+  if (!s) throw new Error('useSession() hors de <FournisseurSession>');
+  return s;
+}

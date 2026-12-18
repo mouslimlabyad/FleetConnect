@@ -68,6 +68,6 @@ docs/       règles du projet, décisions, tests
 - [x] Sprint 13 : API JSON sécurisée (`api/v1`) : connexion par jeton, catalogue, fiche voiture (doc : `docs/09-api.md`)
 - [x] Sprint 14 : API : réservations, notifications, compte, appareils, suppression de compte
 - [x] Sprint 15 : application React Native (Expo) : catalogue, recherche, fiche voiture (dossier `mobile/`)
-- [ ] Sprint 16 : application : connexion, réservation, suivi, notifications push
-- [ ] Sprint 17 : publication Play Store et App Store
+- [x] Sprint 16 : application : connexion, réservation, suivi, alertes, compte (push au Sprint 17)
+- [ ] Sprint 17 : notifications push (EAS), publication Play Store et App Store
 - [ ] Ensuite : paiement des abonnements des agences
