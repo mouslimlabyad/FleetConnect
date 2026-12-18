@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "FleetConnect",
+    "slug": "fleetconnect",
+    "scheme": "fleetconnect",
+    "version": "0.15.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ma.fluxcorelabs.fleetconnect"
+    },
+    "android": {
+      "package": "ma.fluxcorelabs.fleetconnect",
+      "adaptiveIcon": {
+        "backgroundColor": "#1E2227",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-image",
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1E2227",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

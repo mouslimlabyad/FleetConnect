@@ -248,5 +248,21 @@ Avec curl, Postman ou Insomnia (voir `docs/09-api.md`). Après `bash database/mi
 | `DELETE /moi` avec une demande en attente | `409` ; après annulation : `204`, plus de connexion possible, l'email peut resservir |
 | « Mon compte » sur le site (client) | Section « Supprimer mon compte » ; absente pour un gérant |
 
-## Sprint 15 et suivants
+## Application mobile : catalogue (Sprint 15)
+Sur un vrai téléphone avec Expo Go (voir `mobile/README.md`).
+
+| Test | Attendu |
+|---|---|
+| Ouvrir l'application | Écran de démarrage noir avec le F, puis le catalogue « Trouvez une voiture libre à vos dates » |
+| Toucher une ville | La liste et le nombre de voitures changent |
+| Choisir les dates | Calendrier : jours passés grisés, départ puis retour, résumé « 3 jours » ; après validation « N voitures libres » et prix totaux |
+| Faire défiler | Les voitures suivantes se chargent (pages de 9) |
+| Tirer la liste vers le bas | Rafraîchissement |
+| Toucher une voiture | Fiche avec « Libre à ces dates », prix × jours, caution |
+| « Appeler » / « WhatsApp » | Ouvre le téléphone / WhatsApp avec un message prérempli |
+| « Réserver » | Ouvre la page de réservation du site |
+| « Voir toutes les voitures de l'agence » | Page de l'agence |
+| Couper le Wi-Fi puis « Réessayer » | Message « Pas de connexion au serveur », la liste revient avec le réseau |
+
+## Sprint 16 et suivants
 À compléter au fur et à mesure.
