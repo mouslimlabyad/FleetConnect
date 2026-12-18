@@ -264,5 +264,21 @@ Sur un vrai téléphone avec Expo Go (voir `mobile/README.md`).
 | « Voir toutes les voitures de l'agence » | Page de l'agence |
 | Couper le Wi-Fi puis « Réessayer » | Message « Pas de connexion au serveur », la liste revient avec le réseau |
 
-## Sprint 16 et suivants
+## Application mobile : compte et réservations (Sprint 16)
+| Test | Attendu |
+|---|---|
+| Onglet Réservations sans être connecté | « Vos réservations » avec « Se connecter » et « Créer un compte » |
+| Créer un compte avec un téléphone « abc » | Message sous le champ téléphone ; corrigé, retour sur l'onglet Réservations vide |
+| Choisir dates → voiture → Réserver | Écran « Confirmer la demande » : dates, prix × jours, caution, 4 étapes |
+| « Envoyer la demande » | Réservation n° … « En attente », flèche retour et onglets présents ; le gérant reçoit la demande sur le site |
+| Le gérant confirme sur le site | Onglet Réservations : « Confirmée » ; pastille 1 sur Alertes |
+| Ouvrir Alertes | Message de confirmation mis en avant, la pastille disparaît ; toucher → la réservation |
+| « Annuler la réservation » | Fenêtre de confirmation ; « Oui, annuler » → « Annulée », l'agence est prévenue |
+| Compte : changer le téléphone | « Informations enregistrées » |
+| Compte : mauvais mot de passe actuel | Message d'erreur ; bon mot de passe → « Mot de passe changé », les autres appareils sont déconnectés |
+| Se déconnecter puis se reconnecter | L'ancien mot de passe est refusé, le nouveau marche |
+| Changer le mot de passe sur le site | Au prochain écran, l'application redemande de se connecter |
+| Supprimer mon compte (avec mot de passe) | Retour à « Votre compte » déconnecté ; plus de connexion possible avec cet email |
+
+## Sprint 17 et suivants
 À compléter au fur et à mesure.

@@ -1,6 +1,15 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 16 : application mobile, compte et réservations
+- Onglets Voitures, Réservations, Alertes (pastille des non lues) et Compte
+- Connexion, inscription, mot de passe oublié ; jeton d'accès dans le stockage sécurisé du téléphone ; jeton refusé = retour propre à la connexion
+- Réservation dans l'application : écran de confirmation (dates, prix, caution, étapes), demande envoyée, détail avec statut, motif de refus, contact de l'agence, annulation confirmée
+- « Mes réservations » à venir / passées, rechargées à chaque retour sur l'onglet
+- Alertes : réponses des agences, nouvelles mises en avant puis marquées lues, ouverture de la réservation
+- Compte : nom, téléphone, mot de passe, appareils connectés, déconnexion, suppression du compte
+- Après une réservation ou une connexion, la flèche retour et les onglets sont toujours là
+
 ### Sprint 15 : application mobile client (React Native)
 - Dossier `mobile/` : Expo SDK 58, Expo Router, TypeScript, polices Archivo, couleurs du site (asphalte, marquage jaune)
 - Catalogue : villes en puces, calendrier de dates maison (départ puis retour, 90 jours max, jours passés grisés), voitures libres avec prix total, pages de 9 au défilement, tirer pour rafraîchir
