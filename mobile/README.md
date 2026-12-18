@@ -1,0 +1,50 @@
+# FleetConnect mobile (client)
+
+Application React Native (Expo SDK 58, Expo Router, TypeScript) pour les clients : chercher une voiture libre à ses dates, voir le prix total, contacter l'agence. Elle utilise l'API `api/v1` du site (voir `../docs/09-api.md`).
+
+## Lancer l'application sur ton téléphone (Expo Go)
+
+1. Installe **Node.js LTS** sur le PC et **Expo Go** sur le téléphone (Play Store / App Store).
+2. Le téléphone et le PC doivent être sur le **même Wi-Fi**.
+3. WampServer doit accepter les connexions du réseau local (par défaut il n'accepte que le PC lui-même) :
+   - clic gauche sur l'icône Wamp → Apache → `httpd-vhosts.conf` ;
+   - dans le bloc `<VirtualHost *:80>` de `localhost`, remplace `Require local` par `Require all granted` ;
+   - redémarre Wamp, et autorise Apache dans le pare-feu Windows si Windows le demande.
+4. Dans Git Bash :
+   ```bash
+   cd mobile
+   npm install
+   npx expo start
+   ```
+5. Scanne le QR code avec l'appareil photo (iPhone) ou avec Expo Go (Android).
+
+L'application trouve l'API toute seule : elle prend l'adresse IP du PC qui lance `npx expo start` et appelle `http://<IP>/fleetconnect/api/v1`.
+Pour une autre adresse (site en ligne), copie `.env.example` en `.env` et remplis `EXPO_PUBLIC_API_URL`.
+
+Les photos des voitures sont envoyées par le serveur avec l'adresse de `site_url`. En local, l'application remplace `http://localhost` par l'adresse du PC.
+
+## Commandes
+
+| Commande | Rôle |
+|---|---|
+| `npx expo start` | Serveur de développement (QR code pour Expo Go) |
+| `npm run typecheck` | Vérifie les types TypeScript |
+| `npm run web` | Version navigateur (utile pour tester vite) |
+| `npx expo install <paquet>` | Ajoute un paquet compatible avec le SDK |
+
+## Organisation
+
+```
+src/
+  app/                 écrans (Expo Router : un fichier = un écran)
+    _layout.tsx        polices Archivo, barre de navigation, écran de démarrage
+    index.tsx          catalogue : ville, dates, liste (pages de 9, tirer pour rafraîchir)
+    vehicule/[id].tsx  fiche : prix total, disponibilité, appeler / WhatsApp, réserver
+    agence/[slug].tsx  page d'une agence et ses voitures
+  components/          carte voiture, calendrier de dates, boutons et états (chargement, erreur, vide)
+  lib/                 client de l'API, formats (MAD, dates), couleurs, liens (appel, WhatsApp, site)
+```
+
+## Ce qui viendra au Sprint 16
+
+Connexion et inscription dans l'application (jeton gardé dans `expo-secure-store`), réservation sans passer par le site, « Mes réservations », notifications, compte. En attendant, « Réserver » ouvre la page de réservation du site.
