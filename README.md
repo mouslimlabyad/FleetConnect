@@ -66,8 +66,8 @@ docs/       règles du projet, décisions, tests
 
 ### Prochaines étapes : l'application mobile client
 - [x] Sprint 13 : API JSON sécurisée (`api/v1`) : connexion par jeton, catalogue, fiche voiture (doc : `docs/09-api.md`)
-- [ ] Sprint 14 : API : réservations, mes réservations, notifications, compte
-- [ ] Sprint 15 : application React Native (Expo) : catalogue, recherche, fiche voiture
+- [x] Sprint 14 : API : réservations, notifications, compte, appareils, suppression de compte
+- [x] Sprint 15 : application React Native (Expo) : catalogue, recherche, fiche voiture (dossier `mobile/`)
 - [ ] Sprint 16 : application : connexion, réservation, suivi, notifications push
 - [ ] Sprint 17 : publication Play Store et App Store
 - [ ] Ensuite : paiement des abonnements des agences

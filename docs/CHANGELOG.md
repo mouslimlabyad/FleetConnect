@@ -1,6 +1,21 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 15 : application mobile client (React Native)
+- Dossier `mobile/` : Expo SDK 58, Expo Router, TypeScript, polices Archivo, couleurs du site (asphalte, marquage jaune)
+- Catalogue : villes en puces, calendrier de dates maison (départ puis retour, 90 jours max, jours passés grisés), voitures libres avec prix total, pages de 9 au défilement, tirer pour rafraîchir
+- Fiche voiture : caractéristiques, caution, « Libre / Déjà réservée à ces dates », prix détaillé, appeler ou écrire sur WhatsApp à l'agence, changer les dates ; « Réserver » ouvre la réservation du site jusqu'au Sprint 16
+- Page agence avec ses voitures
+- L'application trouve seule l'API du PC qui lance `npx expo start` ; `EXPO_PUBLIC_API_URL` pour le site en ligne
+- Icône, icône adaptative Android et écran de démarrage FleetConnect ; identifiants `ma.fluxcorelabs.fleetconnect`
+- Une nouvelle recherche annule les réponses de la précédente (plus de liste mélangée quand on change vite les filtres)
+
+### Sprint 14 : API JSON (réservations, notifications, compte)
+- Réservations : liste (à venir / passées), création avec prix recalculé et agence prévenue, détail, annulation ; motif de refus de l'agence
+- Notifications : liste avec l'identifiant de la réservation, nombre de non lues, tout marquer comme lu
+- Compte : modifier nom et téléphone, changer le mot de passe (autres appareils déconnectés), voir et déconnecter ses appareils
+- Suppression de compte, dans l'application et dans « Mon compte » du site : données personnelles effacées, réservations gardées anonymes pour les agences, refusée tant qu'une location est en cours ou à venir
+
 ### Sprint 13 : API JSON (catalogue et comptes)
 - `api/v1` : routeur JSON (avec ou sans réécriture d'URL), réponses `data`/`meta` et erreurs `{code, message, champs}`, en-têtes `no-store`, CORS limité aux origines configurées
 - Jetons d'accès par appareil (`Authorization: Bearer fc_…`) : seul le hachage SHA-256 est stocké, expiration après 90 jours sans usage, déconnexion par appareil
