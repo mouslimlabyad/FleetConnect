@@ -93,3 +93,15 @@ export type Agence = {
   nom: string; slug: string; ville: string; adresse: string | null; telephone: string | null; whatsapp: string | null;
   description: string | null; horaires: string | null; logo: string | null; nb_vehicules: number; vehicules: Vehicule[];
 };
+
+export type Reservation = {
+  id: number;
+  statut: 'en_attente' | 'validee' | 'refusee' | 'annulee' | 'terminee';
+  statut_libelle: string;
+  debut: string; fin: string; jours: number; prix_total: number; caution: number;
+  motif_agence: string | null; annulable: boolean; cree_le: string;
+  vehicule: { id: number; marque: string; modele: string; image: string | null };
+  agence: { nom: string; ville: string; telephone: string | null; whatsapp: string | null };
+};
+
+export type Notification = { id: number; message: string; lu: boolean; cree_le: string; reservation_id: number | null };
