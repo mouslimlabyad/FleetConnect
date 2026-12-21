@@ -8,6 +8,7 @@ import { Bouton, Chargement, Erreur } from '@/components/ui';
 import { appelApi, ErreurApi, type Reservation, type Vehicule } from '@/lib/api';
 import { argent, dateCourte } from '@/lib/format';
 import { allerDepuisOnglets } from '@/lib/navigation';
+import { activerPush } from '@/lib/push';
 import { useSession } from '@/lib/session';
 import { couleurs, polices, rayon } from '@/lib/theme';
 
@@ -37,6 +38,7 @@ export default function Reserver() {
     try {
       const r = await api<Reservation>('/reservations', { methode: 'POST', corps: { id_vehicule: v.id, debut: p.debut, fin: p.fin } });
       rafraichirNonLues();
+      activerPush(api, true);           // the moment it makes sense: "be told when the agency answers"
       allerDepuisOnglets(`/reservation/${r.data.id}?nouvelle=1`);
     } catch (e) {
       setRefus(e instanceof ErreurApi ? e.message : 'Une erreur est survenue.');

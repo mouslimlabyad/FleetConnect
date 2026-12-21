@@ -57,4 +57,20 @@ src/
 - **Alertes** : réponses des agences ; les nouvelles sont mises en avant, puis marquées comme lues ; toucher une alerte ouvre la réservation.
 - **Compte** : nom et téléphone, mot de passe (les autres appareils sont déconnectés), appareils connectés, déconnexion, suppression du compte (exigée par l'App Store).
 
-Notifications push (quand l'application est fermée) : Sprint 17, avec la publication, car elles demandent un compte Expo (EAS) et les certificats Apple / Google.
+## Notifications push (Sprint 17)
+
+- L'application demande l'autorisation juste après la **première demande de réservation**, pas au lancement.
+- Quand l'agence répond, le téléphone reçoit une notification ; la toucher ouvre la réservation. Application ouverte : bannière, et la pastille « Alertes » se met à jour.
+- Se déconnecter, changer de mot de passe ou supprimer son compte arrête les notifications sur le téléphone.
+- **Expo Go ne reçoit pas les notifications push** (retiré par Expo depuis le SDK 53) : dans Expo Go tout le reste marche, les alertes arrivent dans l'onglet et par email. Pour tester les notifications : development build (`eas build --profile development`), voir `../docs/10-publication.md`.
+- Il faut avoir lancé `eas init` (identifiant du projet Expo dans `app.json`) et configuré les identifiants Google / Apple.
+
+## Builds (EAS)
+
+| Profil | Pour quoi | Commande |
+|---|---|---|
+| `development` | Tester sur ton téléphone avec les notifications, branché sur ton PC | `eas build --profile development --platform android` |
+| `preview` | APK à envoyer à des testeurs, branché sur le site en ligne | `eas build --profile preview --platform android` |
+| `production` | Envoi aux stores | `eas build --profile production --platform all` puis `eas submit` |
+
+Le guide complet (comptes, Firebase, fiches des stores, questionnaires de confidentialité, revue Apple) : `../docs/10-publication.md`.

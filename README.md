@@ -69,5 +69,6 @@ docs/       règles du projet, décisions, tests
 - [x] Sprint 14 : API : réservations, notifications, compte, appareils, suppression de compte
 - [x] Sprint 15 : application React Native (Expo) : catalogue, recherche, fiche voiture (dossier `mobile/`)
 - [x] Sprint 16 : application : connexion, réservation, suivi, alertes, compte (push au Sprint 17)
-- [ ] Sprint 17 : notifications push (EAS), publication Play Store et App Store
+- [x] Sprint 17 : notifications push, page confidentialité, préparation des stores (guide `docs/10-publication.md`)
+- [ ] Publication : comptes développeur, Firebase, builds EAS, fiches, revue (étapes de `docs/10-publication.md`)
 - [ ] Ensuite : paiement des abonnements des agences

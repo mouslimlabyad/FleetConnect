@@ -13,6 +13,10 @@ define('APP_ENV', $local['env'] ?? 'dev');                    // 'dev' or 'prod'
 define('SITE_URL', rtrim((string)($local['site_url'] ?? (APP_ENV === 'dev' ? 'http://localhost' : '')), '/'));
 define('MAIL_CONFIG', ($local['mail'] ?? []) + ['transport' => APP_ENV === 'dev' ? 'fichier' : 'mail', 'from' => 'no-reply@localhost', 'from_nom' => APP_NAME]);
 // Browser origins allowed to call the API (Expo web); native apps need nothing
+// Privacy page (politique-confidentialite.php): fill before going live
+define('CONFIDENTIALITE', ($local['confidentialite'] ?? []) + ['contact' => '', 'cndp' => '', 'date' => '20/12/2026']);
+// Push notifications of the mobile app (includes/push.php); off by default in development
+define('PUSH_CONFIG', ($local['push'] ?? []) + ['actif' => APP_ENV !== 'dev', 'jeton_acces' => '', 'url' => 'https://exp.host/--/api/v2/push/send']);
 define('API_CORS', $local['api_cors'] ?? (APP_ENV === 'dev' ? ['http://localhost:8081', 'http://localhost:19006'] : []));
 unset($local);
 
@@ -55,3 +59,4 @@ require_once __DIR__ . '/../includes/emails.php';
 require_once __DIR__ . '/../includes/mot_de_passe.php';
 require_once __DIR__ . '/../includes/statistiques.php';
 require_once __DIR__ . '/../includes/api.php';
+require_once __DIR__ . '/../includes/push.php';

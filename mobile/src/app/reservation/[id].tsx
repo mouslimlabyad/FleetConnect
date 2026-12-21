@@ -25,7 +25,7 @@ export default function DetailReservation() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [confirmer, setConfirmer] = useState(false);
   const [annulation, setAnnulation] = useState(false);
-  const [message, setMessage] = useState<string | null>(nouvelle ? "Demande envoyée. L'agence va vous répondre." : null);
+  const [message, setMessage] = useState<string | null>(nouvelle ? "Demande envoyée. L'agence va vous répondre : vous serez prévenu ici, par email et par notification si vous l'avez acceptée." : null);
   const [rafraichi, setRafraichi] = useState(false);
 
   const charger = useCallback(async () => {

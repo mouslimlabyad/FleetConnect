@@ -8,6 +8,8 @@ return [
     'base_url' => '',       // '' when the site is at the root of the domain (https://fleetconnect.ma/)
     'site_url' => 'https://votre-domaine.ma', // scheme + domain, no trailing slash: used for the links in emails
     'api_cors' => [],        // browser origins allowed to call the API (e.g. 'https://app.votre-domaine.ma'); the mobile app needs none
+    'confidentialite' => ['contact' => 'contact@votre-domaine.ma', 'cndp' => ''],   // shown on politique-confidentialite.php
+    'push'     => ['actif' => true, 'jeton_acces' => ''],   // notifications on the phones; jeton_acces only if 'Enhanced security' is on in expo.dev
     'mail'     => [
         'transport' => 'mail',                     // 'mail' (PHP mail() of the host), 'fichier' (storage/emails, for tests) or 'aucun'
         'from'      => 'no-reply@votre-domaine.ma', // an address of YOUR domain, or the host may reject the emails
