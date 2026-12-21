@@ -11,6 +11,7 @@ function notifier(PDO $pdo, int $idUtilisateur, string $message, ?string $lien =
         $pdo->prepare('INSERT INTO notifications (id_utilisateur, message, lien) VALUES (?, ?, ?)')
             ->execute([$idUtilisateur, mb_substr($message, 0, 255), $lien]);
         email_notification($pdo, $idUtilisateur, $message, $lien);   // Sprint 10: same message by email
+        envoyer_push($pdo, $idUtilisateur, $message, $lien);         // Sprint 17: and on the phone
     } catch (Throwable $e) {
         error_log('notifier: ' . $e->getMessage());
     }

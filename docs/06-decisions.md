@@ -56,4 +56,7 @@
 | 52 | Calendrier de dates écrit pour l'application plutôt que le sélecteur natif | Même comportement sur Android, iPhone et web, sélection d'une période en deux touches, limites du serveur (passé, 90 jours) visibles | Appliqué |
 | 53 | Au Sprint 15, « Réserver » ouvre la page du site | Le client peut déjà réserver ; la réservation dans l'application arrive au Sprint 16 avec la connexion | Remplacé au Sprint 16 |
 | 54 | Jeton gardé dans `expo-secure-store` (Keychain / Keystore), jamais le mot de passe | Une autre application ou une sauvegarde du téléphone ne peut pas le lire ; le serveur peut le révoquer à tout moment | Appliqué |
-| 55 | Notifications push reportées au Sprint 17 | Elles exigent un compte Expo (EAS), un identifiant de projet et les certificats Apple / Google, préparés avec la publication ; d'ici là, alertes dans l'application et par email | Appliqué |
+| 55 | Notifications push reportées au Sprint 17 | Elles exigent un compte Expo (EAS), un identifiant de projet et les certificats Apple / Google, préparés avec la publication ; d'ici là, alertes dans l'application et par email | Fait au Sprint 17 |
+| 56 | Notifications push par le service Expo, envoyées par le serveur PHP avec cURL | Gratuit, un seul appel pour Android et iPhone, pas de SDK Firebase dans le PHP | Appliqué |
+| 57 | Autorisation des notifications demandée après la première demande de réservation | C'est le moment où le client comprend pourquoi ; un refus au premier lancement est presque définitif sur iPhone | Appliqué |
+| 58 | Un téléphone de notifications est lié à sa connexion (api_jetons) | Déconnexion, mot de passe changé ou compte supprimé coupent les notifications sans rien à nettoyer | Appliqué |

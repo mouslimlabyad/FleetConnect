@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { appelApi, ErreurApi, type Reponse } from './api';
+import { activerPush, desactiverPush, ecouterNotifications } from './push';
 
 export type Utilisateur = { id: number; nom: string; email: string; telephone: string | null; membre_depuis?: string };
 type ReponseJeton = { jeton: string; type: 'Bearer'; expire_le: string; utilisateur: Utilisateur };
@@ -79,6 +80,7 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
           try {
             await rafraichirMoi();
             rafraichirNonLues();
+            activerPush(api, false);
           } catch (e) {
             // Offline at start-up: stay signed in, the next call will tell
             if (!(e instanceof ErreurApi) || e.code !== 'reseau') await oublier();
@@ -88,14 +90,18 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
         setPret(true);
       }
     })();
-  }, [oublier, rafraichirMoi, rafraichirNonLues]);
+  }, [oublier, rafraichirMoi, rafraichirNonLues, api]);
+
+  // A notification arrives while the app is open: update the badge
+  useEffect(() => ecouterNotifications(() => { rafraichirNonLues(); }), [rafraichirNonLues]);
 
   const ouvrir = useCallback(async (r: ReponseJeton) => {
     jeton.current = r.jeton;
     await coffre.ecrire(r.jeton);
     setUtilisateur(r.utilisateur);
     rafraichirNonLues();
-  }, [rafraichirNonLues]);
+    activerPush(api, false);
+  }, [rafraichirNonLues, api]);
 
   const connexion = useCallback(async (email: string, password: string) => {
     ouvrir((await appelApi<ReponseJeton>('/auth/connexion', { methode: 'POST', corps: { email, password, appareil: nomAppareil() } })).data);
@@ -106,6 +112,7 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
   }, [ouvrir]);
 
   const deconnexion = useCallback(async () => {
+    await desactiverPush(api);
     try { await api('/auth/deconnexion', { methode: 'POST' }); } catch { /* signed out locally anyway */ }
     await oublier();
   }, [api, oublier]);
