@@ -115,6 +115,38 @@ function lire_filtres(array $get, array $villes): array
 }
 
 /**
+ * SQL condition: the car has left the agency (departure report done) and has not come back:
+ * the booking is still confirmed (not marked as returned) and has no return report.
+ * With $enRetard, only when its planned return date is already past.
+ * $alias is the vehicles table alias, $param a placeholder bound to today's date (Y-m-d).
+ */
+function sql_voiture_sortie(string $alias, string $param, bool $enRetard = false): string
+{
+    $retard = $enRetard ? " AND rs.date_fin < $param" : '';
+    return "EXISTS (
+        SELECT 1 FROM reservations rs
+        JOIN etats_des_lieux dep ON dep.id_reservation = rs.id AND dep.type = 'depart'
+        WHERE rs.id_vehicule = $alias.id
+          AND rs.statut_reservation = 'validee'
+          AND NOT EXISTS (SELECT 1 FROM etats_des_lieux ret WHERE ret.id_reservation = rs.id AND ret.type = 'retour')$retard)";
+}
+
+/**
+ * SQL condition: the car is rented right now, either a confirmed booking covers today
+ * or it has left and has not been checked back in yet (late return).
+ * $param is used once, bound to today's date (Y-m-d).
+ */
+function sql_voiture_louee_maintenant(string $alias, string $param): string
+{
+    return "(EXISTS (
+        SELECT 1 FROM reservations rl
+        WHERE rl.id_vehicule = $alias.id
+          AND rl.statut_reservation = 'validee'
+          AND $param BETWEEN rl.date_debut AND rl.date_fin)
+        OR " . sql_voiture_sortie($alias, $param) . ')';
+}
+
+/**
  * Search active vehicles of visible agencies.
  * With a period: only vehicles with no pending/validated reservation overlapping it.
  * Returns ['vehicules' => [...], 'total' => int, 'pages' => int, 'page' => int].
@@ -140,6 +172,13 @@ function rechercher_vehicules(PDO $pdo, array $f): array
               AND r.date_fin   >= :debut)";
         $params[':debut'] = $f['debut'];
         $params[':fin']   = $f['fin'];
+        // A car that left and is late coming back: its return date is unknown
+        $where[] = 'NOT ' . sql_voiture_sortie('v', ':auj_retard', true);
+        $params[':auj_retard'] = date('Y-m-d');
+    } else {
+        // No dates: the catalogue shows what can be taken now, so a car rented today is hidden
+        $where[] = 'NOT ' . sql_voiture_louee_maintenant('v', ':auj');
+        $params[':auj'] = date('Y-m-d');
     }
 
     $from = 'FROM vehicules v JOIN agences a ON a.id = v.id_agence WHERE ' . implode(' AND ', $where);

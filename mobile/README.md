@@ -37,7 +37,7 @@ Les photos des voitures sont envoyées par le serveur avec l'adresse de `site_ur
 ```
 src/
   app/                 écrans (Expo Router : un fichier = un écran)
-    _layout.tsx        polices Archivo, barre de navigation, écran de démarrage
+    _layout.tsx        polices Playfair Display et Manrope, barre de navigation, écran de démarrage
     (onglets)/         les 4 onglets : index (catalogue), reservations, notifications, compte
     connexion.tsx, inscription.tsx, mot-de-passe-oublie.tsx
     reserver/[id].tsx  confirmation avant d'envoyer la demande

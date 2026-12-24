@@ -155,11 +155,11 @@ function Section({ titre, children }: { titre: string; children: ReactNode }) {
 
 const st = StyleSheet.create({
   entete: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 16 },
-  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: couleurs.asphalte, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: couleurs.rougeProfond, alignItems: 'center', justifyContent: 'center' },
   initiale: { fontFamily: polices.noir, fontSize: 24, color: couleurs.marquage },
   nom: { fontFamily: polices.noir, fontSize: 22, color: couleurs.encre },
   email: { fontFamily: polices.normal, fontSize: 15, color: couleurs.gris },
-  section: { backgroundColor: couleurs.blanc, borderRadius: rayon.carte, padding: 16, marginBottom: 14 },
+  section: { backgroundColor: couleurs.surface, borderRadius: rayon.carte, padding: 16, marginBottom: 14 },
   sectionTitre: { fontFamily: polices.titre, fontSize: 18, color: couleurs.encre, marginBottom: 12 },
   appareil: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderTopColor: couleurs.ligne, gap: 10 },
   appareilNom: { fontFamily: polices.semi, fontSize: 15.5, color: couleurs.encre },

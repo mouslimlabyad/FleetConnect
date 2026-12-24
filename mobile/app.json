@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "ma.fluxcorelabs.fleetconnect",
@@ -18,7 +18,7 @@
     "android": {
       "package": "ma.fluxcorelabs.fleetconnect",
       "adaptiveIcon": {
-        "backgroundColor": "#1E2227",
+        "backgroundColor": "#141415",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -46,7 +46,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#1E2227",
+          "backgroundColor": "#141415",
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
@@ -56,7 +56,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#F5C518",
+          "color": "#B3121F",
           "defaultChannel": "reservations"
         }
       ]

@@ -70,5 +70,8 @@ docs/       règles du projet, décisions, tests
 - [x] Sprint 15 : application React Native (Expo) : catalogue, recherche, fiche voiture (dossier `mobile/`)
 - [x] Sprint 16 : application : connexion, réservation, suivi, alertes, compte (push au Sprint 17)
 - [x] Sprint 17 : notifications push, page confidentialité, préparation des stores (guide `docs/10-publication.md`)
+- [x] Sprint 18 : identité charbon, rouge et or partout ; voitures louées masquées du catalogue public
+- [ ] Sprint 19 : équipe de l'agence (gérant, réception), invitations par email, journal d'activité
+- [ ] Sprint 20 : locations au comptoir et blocage de dates dans le planning
 - [ ] Publication : comptes développeur, Firebase, builds EAS, fiches, revue (étapes de `docs/10-publication.md`)
 - [ ] Ensuite : paiement des abonnements des agences

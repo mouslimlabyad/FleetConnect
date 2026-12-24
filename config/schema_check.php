@@ -31,8 +31,8 @@
     }
     header('Content-Type: text/html; charset=UTF-8');
     echo '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Base de données à mettre à jour</title>'
-       . '<style>body{font-family:system-ui,sans-serif;background:#1E2227;color:#E9ECEF;display:grid;place-items:center;min-height:100vh;margin:0}'
-       . 'main{max-width:620px;padding:2rem}code{background:#2B3038;padding:.15rem .4rem;border-radius:6px;color:#F5C518}</style></head><body><main>'
+       . '<style>body{font-family:system-ui,sans-serif;background:#1B1B1D;color:#EDEAE4;display:grid;place-items:center;min-height:100vh;margin:0}'
+       . 'main{max-width:620px;padding:2rem}code{background:#2A2A2D;padding:.15rem .4rem;border-radius:6px;color:#E9D7AE}</style></head><body><main>'
        . '<h1>Base de données à mettre à jour</h1>';
     if (APP_ENV === 'dev') {
         echo '<p>Le code est plus récent que la base. Migrations manquantes :</p><ul>';
