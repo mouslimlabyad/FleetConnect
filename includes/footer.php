@@ -10,7 +10,7 @@
 <footer class="fc-footer py-4">
     <div class="container d-flex flex-wrap justify-content-between gap-2 small">
         <span>&copy; <?= date('Y') ?> <?= e(APP_NAME) ?>, un produit <?= e(APP_VENDOR) ?></span>
-        <a href="<?= BASE_URL ?>/application.php">L'application mobile</a>
+        <span class="d-flex gap-3"><a href="<?= BASE_URL ?>/application.php">L'application mobile</a><a href="<?= BASE_URL ?>/politique-confidentialite.php">Confidentialité</a></span>
         <span>Agences de location vérifiées au Maroc</span>
     </div>
 </footer>

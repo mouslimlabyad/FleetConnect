@@ -76,12 +76,12 @@ export default function MesReservations() {
 }
 
 const st = StyleSheet.create({
-  segments: { flexDirection: 'row', margin: 16, marginBottom: 12, backgroundColor: '#E6E9ED', borderRadius: 12, padding: 4 },
+  segments: { flexDirection: 'row', margin: 16, marginBottom: 12, backgroundColor: couleurs.asphalte, borderRadius: 12, padding: 4, borderWidth: 1, borderColor: couleurs.ligne },
   segment: { flex: 1, minHeight: 42, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  segmentActif: { backgroundColor: couleurs.blanc, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 4, elevation: 1 },
+  segmentActif: { backgroundColor: couleurs.rougeProfond },
   segmentTexte: { fontFamily: polices.semi, fontSize: 15, color: couleurs.gris },
   segmentTexteActif: { color: couleurs.encre, fontFamily: polices.gras },
-  carte: { backgroundColor: couleurs.blanc, borderRadius: rayon.carte, padding: 16, marginBottom: 12 },
+  carte: { backgroundColor: couleurs.surface, borderRadius: rayon.carte, padding: 16, marginBottom: 12 },
   haut: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
   titre: { flex: 1, fontFamily: polices.titre, fontSize: 18, color: couleurs.encre },
   dates: { fontFamily: polices.gras, fontSize: 15.5, color: couleurs.encre, marginTop: 6 },

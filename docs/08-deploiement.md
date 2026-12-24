@@ -76,6 +76,10 @@ Connecte-toi, puis **Toutes les agences → Ajouter une agence** : l'agence est 
 | Ajout d'une voiture avec photo | La photo s'affiche ; un fichier `.php` envoyé dans `uploads/` ne s'exécute pas |
 | `bash database/migrate.sh` (SSH) ou page « Base de données à mettre à jour » absente | Base à jour |
 
+Notifications de l'application : ajoute `'push' => ['actif' => true]` dans `config/config.local.php` ; l'extension PHP **cURL** doit être active (c'est le cas chez presque tous les hébergeurs). Publication de l'application : `10-publication.md`.
+
+Confidentialité : remplis `'confidentialite' => ['contact' => '…', 'cndp' => '…']` et vérifie `politique-confidentialite.php`.
+
 Application : le site doit être en **HTTPS**, sinon le téléphone refuse de l'installer. Ouvre le site sur ton téléphone : le bandeau « Installer » doit apparaître.
 
 Emails : fais « Mot de passe oublié » avec ton propre compte ; l'email doit arriver (regarde les spams) et le lien doit commencer par ton domaine.

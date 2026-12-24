@@ -280,5 +280,36 @@ Sur un vrai téléphone avec Expo Go (voir `mobile/README.md`).
 | Changer le mot de passe sur le site | Au prochain écran, l'application redemande de se connecter |
 | Supprimer mon compte (avec mot de passe) | Retour à « Votre compte » déconnecté ; plus de connexion possible avec cet email |
 
-## Sprint 17 et suivants
+## Notifications push et confidentialité (Sprint 17)
+Notifications : sur un téléphone avec la development build (pas Expo Go), `eas init` fait, `'push' => ['actif' => true]` sur le serveur.
+
+| Test | Attendu |
+|---|---|
+| Première demande de réservation | Le téléphone demande l'autorisation des notifications |
+| Accepter, fermer l'application, l'agence confirme sur le site | Notification « FleetConnect » avec le message de confirmation |
+| Toucher la notification | L'application s'ouvre sur la réservation |
+| Application ouverte quand l'agence répond | Bannière en haut, pastille « Alertes » mise à jour |
+| Se déconnecter, puis l'agence refuse une demande | Aucune notification sur ce téléphone |
+| Refuser l'autorisation | Tout marche ; les alertes restent dans l'onglet et par email |
+| Expo Go | Aucune demande d'autorisation, aucune erreur |
+| `politique-confidentialite.php` | Page lisible, contact affiché, section « supprimer votre compte » |
+| Pied de page et page d'inscription | Lien « Confidentialité » |
+
+## Palette et voitures louées (Sprint 18)
+Mettre à jour le dossier `mobile` avec `npm install` (nouvelles polices) avant `npx expo start`.
+
+| Test | Attendu |
+|---|---|
+| Accueil du site | Fond charbon, titre en serif champagne, résultats sur une bande rouge sous un filet d'or, boutons rouges |
+| Mes réservations, demande refusée | Statut « Refusée » en gris, pas en rouge |
+| Espace agence, tableau de bord | Carte « Demandes à traiter » en rouge profond, chiffres en serif, filet d'or sous le titre |
+| Espace agence, planning | Aujourd'hui en or, réservations confirmées en champagne, demandes en pointillés or |
+| Contrat, « Imprimer » | Feuille blanche, titre en serif, filet d'or sous l'en-tête |
+| Appli, onglet Voitures | En-tête charbon, filet d'or, liste sur fond rouge ; tous les onglets sur fond charbon |
+| Confirmer une réservation qui couvre aujourd'hui, puis ouvrir l'accueil sans dates | La voiture n'est plus listée (site, page de l'agence, appli) |
+| Même voiture, recherche avec des dates après son retour | Elle est listée |
+| Faire l'état des lieux de départ d'une location finie hier, sans retour | La voiture est masquée, avec ou sans dates |
+| Faire l'état des lieux de retour, ou « Marquer comme rendue » | La voiture revient dans le catalogue |
+
+## Sprint 19 et suivants
 À compléter au fur et à mesure.

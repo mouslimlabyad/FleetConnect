@@ -40,3 +40,29 @@ Le sujet, c'est la voiture et la route marocaine. Le hero est une bande d'**asph
 ## 5. Back-office (Sprint 4)
 
 Même famille et mêmes jetons, en sombre : fond Asphalte, cartes Bitume légèrement transparentes (effet verre), accent Marquage pour l'action et cyan `#2EC5D3` réservé aux données. Le site public reste clair.
+
+## 6. Sprint 18 : charbon, rouge et or
+
+La palette « route » (asphalte + jaune) est remplacée sur le site, l'espace agence, l'appli et le contrat imprimable. Maquette de référence : l'artefact « FleetConnect, charbon et rouge ». Les sections 2 à 4 ci-dessus décrivent l'ancienne palette ; les règles de la section 4 restent valables, avec le rouge à la place du jaune pour l'action principale.
+
+| Nom | Valeur | Rôle |
+|---|---|---|
+| Charbon | `#1B1B1D` | Fond des pages |
+| Nuit | `#141415` | Barre de navigation, pied de page, en-têtes et onglets de l'appli |
+| Surface | `#232326` | Cartes, panneaux, champs |
+| Ligne | `#3A3A3E` | Bordures |
+| Rouge | `#B3121F` | Actions seulement : bouton principal, « Confirmer », pastilles de notification ; texte blanc dessus |
+| Rouge profond | `#7E0A13` | Bandes : résultats de recherche, chiffre « Demandes à traiter », barre de prix de l'appli |
+| Or | `#C9A45C` | Le filet entre le charbon et le rouge, focus, aujourd'hui, demandes en attente ; texte foncé dessus |
+| Champagne | `#F3E6C8` | Grands titres en serif |
+| Texte / texte doux | `#EDEAE4` / `#A9A39A` | Texte courant (appli : `#B5AFA6`, lisible aussi sur la bande rouge) |
+| Erreur | `#F2877F` | Vraies erreurs seulement (document expiré, caution retenue, message d'erreur) |
+
+**Typographie** : Playfair Display (titres, noms des voitures, chiffres clés) et Manrope (texte, boutons, prix dans les cartes). Le site et l'espace agence les chargent depuis Google Fonts ; l'appli les embarque (`@expo-google-fonts/playfair-display`, `@expo-google-fonts/manrope`).
+
+**Règles ajoutées**
+- Le rouge ne veut jamais dire « erreur » ni « refusé » : refusé et annulé sont gris, en attente est ambre, confirmé est vert.
+- Un seul rouge d'action par zone ; le bouton « Refuser » est un contour gris.
+- Le filet d'or (3 à 4 px) sépare toujours le charbon d'une bande rouge ; pas d'autre décoration.
+- Bootstrap tourne en thème sombre (`data-bs-theme="dark"`), avec des alertes réglées pour garder un contraste AA.
+- Le contrat imprimable reste blanc (papier) : seuls la police, le filet d'or et le bouton changent.

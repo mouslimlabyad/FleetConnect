@@ -15,7 +15,7 @@ export function PhotoVehicule({ v, hauteur }: { v: Vehicule; hauteur: number }) 
   return (
     <View style={[st.sansPhoto, { height: hauteur }]}>
       <Text style={st.sansPhotoMarque}>{v.marque}</Text>
-      <View style={st.route}>{Array.from({ length: 14 }, (_, i) => <View key={i} style={st.tiret} />)}</View>
+      <View style={st.filet} />
     </View>
   );
 }
@@ -50,18 +50,17 @@ export function CarteVehicule({ v }: { v: Vehicule }) {
 }
 
 const st = StyleSheet.create({
-  carte: { backgroundColor: couleurs.blanc, borderRadius: rayon.carte, overflow: 'hidden', marginHorizontal: 16, marginBottom: 14,
+  carte: { backgroundColor: couleurs.surface, borderRadius: rayon.carte, overflow: 'hidden', marginHorizontal: 16, marginBottom: 14,
     shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   corps: { padding: 14, gap: 12 },
   ligneTitre: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   titre: { fontFamily: polices.titre, fontSize: 19, color: couleurs.encre },
   agence: { fontFamily: polices.normal, fontSize: 14, color: couleurs.gris, marginTop: 2 },
   prix: { alignItems: 'flex-end' },
-  prixGrand: { fontFamily: polices.titre, fontSize: 19, color: couleurs.encre },
+  prixGrand: { fontFamily: polices.gras, fontSize: 19, color: couleurs.blanc },
   prixPetit: { fontFamily: polices.normal, fontSize: 12.5, color: couleurs.gris, marginTop: 2 },
   puces: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   sansPhoto: { width: '100%', backgroundColor: couleurs.bitume, justifyContent: 'center', alignItems: 'center' },
   sansPhotoMarque: { fontFamily: polices.noir, fontSize: 30, color: 'rgba(255,255,255,0.14)', letterSpacing: 1 },
-  route: { position: 'absolute', bottom: 18, left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6, overflow: 'hidden' },
-  tiret: { width: 22, height: 4, borderRadius: 1, backgroundColor: couleurs.marquage, opacity: 0.85 },
+  filet: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 3, backgroundColor: couleurs.marquage },
 });

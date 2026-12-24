@@ -27,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 require __DIR__ . '/includes/header.php';
+$lienConfidentialite = BASE_URL . '/politique-confidentialite.php';
 ?>
 <div class="container pt-5">
     <div class="auth-card">
@@ -70,6 +71,7 @@ require __DIR__ . '/includes/header.php';
                         <input class="form-control" type="password" id="password_confirm" name="password_confirm"
                                required autocomplete="new-password">
                     </div>
+                    <p class="small text-muted">En créant un compte, vous acceptez que vos coordonnées soient transmises aux agences à qui vous envoyez une demande. <a href="<?= $lienConfidentialite ?>">Confidentialité</a></p>
                     <button class="btn btn-primary w-100" type="submit">Créer mon compte</button>
                 </form>
                 <p class="text-center text-muted mt-3 mb-0">

@@ -1,6 +1,24 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 18 : palette charbon, rouge et or ; voitures louées masquées
+- Nouvelle identité sur le site, l'espace agence, l'appli, la page hors connexion et le contrat imprimable : fond charbon, bandes rouge profond, filet d'or, titres en Playfair Display, texte en Manrope (docs/07-design.md, section 6)
+- Accueil : les résultats sont posés sur une bande rouge sous le filet d'or ; sans dates, « Disponibles aujourd'hui »
+- Le rouge ne sert plus qu'aux actions : statuts « Refusée » et « Annulée » en gris, bouton « Refuser » en contour gris
+- Catalogue public (site, page agence, API, appli) : sans dates, une voiture louée aujourd'hui ou partie et pas encore rentrée n'est plus affichée ; avec des dates, une voiture en retard de retour est masquée
+- Appli : polices Playfair Display et Manrope embarquées (Archivo retirée), thème sombre, barre de couleur des notifications en rouge
+- Tests : `t18a` (12 vérifications)
+
+### Sprint 17 : notifications push et préparation des stores
+- Notifications push par le service Expo : chaque notification (confirmation, refus, annulation…) part aussi sur les téléphones du client ; la toucher ouvre la réservation
+- API : `POST /moi/push` et `DELETE /moi/push` ; un téléphone est lié à sa connexion : déconnexion, mot de passe changé ou compte supprimé = plus de notifications ; application désinstallée (DeviceNotRegistered) = téléphone oublié
+- Envoi limité à 5 secondes et sans effet sur l'action si Expo ne répond pas ; désactivé par défaut en local (`'push' => ['actif' => true]` en ligne)
+- Application : autorisation demandée après la première demande de réservation ; canal Android « Réservations » ; rien n'est tenté dans Expo Go ni sur le web
+- Page « Confidentialité » (`politique-confidentialite.php`) : données gardées, raisons, partage, durées, droits, suppression du compte ; lien dans le pied de page et à l'inscription
+- Préparation des stores : `eas.json` (development, preview, production), version 1.0.0, icône de notification, permissions réduites au strict nécessaire, `expo-dev-client`
+- Guide `docs/10-publication.md` : Firebase et Apple, builds, fiches des stores prêtes, questionnaires de confidentialité, compte de démonstration pour Apple
+- Migration `007` : table `push_jetons`
+
 ### Sprint 16 : application mobile, compte et réservations
 - Onglets Voitures, Réservations, Alertes (pastille des non lues) et Compte
 - Connexion, inscription, mot de passe oublié ; jeton d'accès dans le stockage sécurisé du téléphone ; jeton refusé = retour propre à la connexion
