@@ -295,5 +295,21 @@ Notifications : sur un téléphone avec la development build (pas Expo Go), `eas
 | `politique-confidentialite.php` | Page lisible, contact affiché, section « supprimer votre compte » |
 | Pied de page et page d'inscription | Lien « Confidentialité » |
 
-## Sprint 18 et suivants
+## Palette et voitures louées (Sprint 18)
+Mettre à jour le dossier `mobile` avec `npm install` (nouvelles polices) avant `npx expo start`.
+
+| Test | Attendu |
+|---|---|
+| Accueil du site | Fond charbon, titre en serif champagne, résultats sur une bande rouge sous un filet d'or, boutons rouges |
+| Mes réservations, demande refusée | Statut « Refusée » en gris, pas en rouge |
+| Espace agence, tableau de bord | Carte « Demandes à traiter » en rouge profond, chiffres en serif, filet d'or sous le titre |
+| Espace agence, planning | Aujourd'hui en or, réservations confirmées en champagne, demandes en pointillés or |
+| Contrat, « Imprimer » | Feuille blanche, titre en serif, filet d'or sous l'en-tête |
+| Appli, onglet Voitures | En-tête charbon, filet d'or, liste sur fond rouge ; tous les onglets sur fond charbon |
+| Confirmer une réservation qui couvre aujourd'hui, puis ouvrir l'accueil sans dates | La voiture n'est plus listée (site, page de l'agence, appli) |
+| Même voiture, recherche avec des dates après son retour | Elle est listée |
+| Faire l'état des lieux de départ d'une location finie hier, sans retour | La voiture est masquée, avec ou sans dates |
+| Faire l'état des lieux de retour, ou « Marquer comme rendue » | La voiture revient dans le catalogue |
+
+## Sprint 19 et suivants
 À compléter au fur et à mesure.

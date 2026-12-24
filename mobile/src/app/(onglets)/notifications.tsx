@@ -70,7 +70,7 @@ export default function Alertes() {
 }
 
 const st = StyleSheet.create({
-  carte: { flexDirection: 'row', gap: 12, backgroundColor: couleurs.blanc, borderRadius: rayon.carte, padding: 14, marginBottom: 10, alignItems: 'flex-start' },
+  carte: { flexDirection: 'row', gap: 12, backgroundColor: couleurs.surface, borderRadius: rayon.carte, padding: 14, marginBottom: 10, alignItems: 'flex-start' },
   nonLue: { borderLeftWidth: 4, borderLeftColor: couleurs.marquage },
   point: { width: 10, height: 10, borderRadius: 5, backgroundColor: couleurs.marquage, marginTop: 6 },
   message: { fontFamily: polices.normal, fontSize: 15.5, lineHeight: 22, color: couleurs.encre },

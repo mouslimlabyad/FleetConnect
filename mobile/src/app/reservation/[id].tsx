@@ -97,7 +97,7 @@ export default function DetailReservation() {
 }
 
 const st = StyleSheet.create({
-  carte: { backgroundColor: couleurs.blanc, borderRadius: rayon.carte, padding: 16 },
+  carte: { backgroundColor: couleurs.surface, borderRadius: rayon.carte, padding: 16 },
   titre: { fontFamily: polices.noir, fontSize: 26, color: couleurs.encre, marginTop: 10 },
   periode: { fontFamily: polices.gras, fontSize: 16.5, color: couleurs.encre, marginTop: 4 },
   explication: { fontFamily: polices.normal, fontSize: 15.5, lineHeight: 22, color: couleurs.gris, marginTop: 10, marginBottom: 12 },

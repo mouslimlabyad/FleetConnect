@@ -1,4 +1,5 @@
-import { Archivo_400Regular, Archivo_500Medium, Archivo_600SemiBold, Archivo_700Bold, Archivo_800ExtraBold, Archivo_900Black, useFonts } from '@expo-google-fonts/archivo';
+import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, useFonts } from '@expo-google-fonts/manrope';
+import { PlayfairDisplay_600SemiBold, PlayfairDisplay_700Bold } from '@expo-google-fonts/playfair-display';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -8,7 +9,7 @@ import { couleurs, polices } from '@/lib/theme';
 SplashScreen.preventAutoHideAsync();
 
 export default function Racine() {
-  const [policesPretes, erreurPolices] = useFonts({ Archivo_400Regular, Archivo_500Medium, Archivo_600SemiBold, Archivo_700Bold, Archivo_800ExtraBold, Archivo_900Black });
+  const [policesPretes, erreurPolices] = useFonts({ Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, PlayfairDisplay_600SemiBold, PlayfairDisplay_700Bold });
 
   if (!policesPretes && !erreurPolices) return null;
 
@@ -33,8 +34,9 @@ function Navigation({ policesPretes }: { policesPretes: boolean }) {
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: couleurs.asphalte },
-          headerTintColor: couleurs.blanc,
-          headerTitleStyle: { fontFamily: polices.gras, fontSize: 17 },
+          headerTintColor: couleurs.champagne,
+          headerTitleStyle: { fontFamily: polices.titre, fontSize: 19 },
+          headerShadowVisible: false,
           headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: couleurs.brume },
         }}

@@ -1,11 +1,11 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps, type ViewStyle } from 'react-native';
 import { couleurs, polices, rayon } from '@/lib/theme';
 
-type BoutonProps = Omit<PressableProps, 'style'> & { titre: string; variante?: 'jaune' | 'sombre' | 'contour'; style?: ViewStyle; chargement?: boolean };
+type BoutonProps = Omit<PressableProps, 'style'> & { titre: string; variante?: 'principal' | 'sombre' | 'contour'; style?: ViewStyle; chargement?: boolean };
 
-export function Bouton({ titre, variante = 'jaune', style, chargement, disabled, ...rest }: BoutonProps) {
-  const s = variante === 'jaune' ? st.jaune : variante === 'sombre' ? st.sombre : st.contour;
-  const t = variante === 'jaune' ? st.tJaune : variante === 'sombre' ? st.tSombre : st.tContour;
+export function Bouton({ titre, variante = 'principal', style, chargement, disabled, ...rest }: BoutonProps) {
+  const s = variante === 'principal' ? st.principal : variante === 'sombre' ? st.sombre : st.contour;
+  const t = variante === 'principal' ? st.tPrincipal : variante === 'sombre' ? st.tSombre : st.tContour;
   return (
     <Pressable
       accessibilityRole="button"
@@ -13,17 +13,17 @@ export function Bouton({ titre, variante = 'jaune', style, chargement, disabled,
       style={({ pressed }) => [st.bouton, s, (pressed || disabled) && { opacity: disabled ? 0.45 : 0.85 }, style]}
       {...rest}
     >
-      {chargement ? <ActivityIndicator color={variante === 'jaune' ? couleurs.asphalte : couleurs.blanc} /> : <Text style={[st.tBouton, t]}>{titre}</Text>}
+      {chargement ? <ActivityIndicator color={variante === 'contour' ? couleurs.orClair : couleurs.blanc} /> : <Text style={[st.tBouton, t]}>{titre}</Text>}
     </Pressable>
   );
 }
 
-/** The road marking of the brand: two yellow dashes. */
+/** The mark of the brand: two red dashes. */
 export function Marquage({ largeur = 22 }: { largeur?: number }) {
   return (
     <View style={{ flexDirection: 'row', gap: largeur * 0.18 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={{ width: largeur * 0.4, height: largeur * 0.27, backgroundColor: couleurs.marquage, borderRadius: 2 }} />
-      <View style={{ width: largeur * 0.4, height: largeur * 0.27, backgroundColor: couleurs.marquage, borderRadius: 2 }} />
+      <View style={{ width: largeur * 0.4, height: largeur * 0.27, backgroundColor: couleurs.rouge, borderRadius: 1 }} />
+      <View style={{ width: largeur * 0.4, height: largeur * 0.27, backgroundColor: couleurs.rouge, borderRadius: 1 }} />
     </View>
   );
 }
@@ -31,7 +31,7 @@ export function Marquage({ largeur = 22 }: { largeur?: number }) {
 export function Chargement({ texte = 'Chargement…' }: { texte?: string }) {
   return (
     <View style={st.etat}>
-      <ActivityIndicator size="large" color={couleurs.asphalte} />
+      <ActivityIndicator size="large" color={couleurs.marquage} />
       <Text style={st.etatTexte}>{texte}</Text>
     </View>
   );
@@ -67,16 +67,16 @@ export function Puce({ texte }: { texte: string }) {
 
 const st = StyleSheet.create({
   bouton: { minHeight: 52, borderRadius: rayon.champ, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
-  jaune: { backgroundColor: couleurs.marquage },
-  sombre: { backgroundColor: couleurs.asphalte },
-  contour: { borderWidth: 1.5, borderColor: couleurs.asphalte, backgroundColor: 'transparent' },
+  principal: { backgroundColor: couleurs.rouge },
+  sombre: { backgroundColor: couleurs.asphalte, borderWidth: 1, borderColor: couleurs.ligne },
+  contour: { borderWidth: 1.5, borderColor: '#8C7448', backgroundColor: 'transparent' },
   tBouton: { fontFamily: polices.gras, fontSize: 17 },
-  tJaune: { color: couleurs.asphalte },
+  tPrincipal: { color: couleurs.blanc },
   tSombre: { color: couleurs.blanc },
-  tContour: { color: couleurs.asphalte },
+  tContour: { color: couleurs.orClair },
   etat: { padding: 32, alignItems: 'center', justifyContent: 'center', minHeight: 240 },
-  etatTitre: { fontFamily: polices.titre, fontSize: 22, color: couleurs.encre, marginBottom: 6, textAlign: 'center' },
+  etatTitre: { fontFamily: polices.titre, fontSize: 24, color: couleurs.champagne, marginBottom: 6, textAlign: 'center' },
   etatTexte: { fontFamily: polices.normal, fontSize: 16, color: couleurs.gris, textAlign: 'center', lineHeight: 23, marginTop: 8, maxWidth: 340 },
-  puce: { backgroundColor: couleurs.brume, borderRadius: rayon.puce, paddingHorizontal: 10, paddingVertical: 4 },
+  puce: { backgroundColor: couleurs.bitume, borderRadius: rayon.puce, paddingHorizontal: 10, paddingVertical: 4 },
   puceTexte: { fontFamily: polices.moyen, fontSize: 13, color: couleurs.gris },
 });

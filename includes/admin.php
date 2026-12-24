@@ -154,7 +154,7 @@ function reservations_agence(PDO $pdo, int $idAgence, ?string $statut = null, in
 
 /**
  * Change the status of a reservation of THIS agency.
- * Allowed: en_attente -> validee | refusee ; validee -> terminee (trip started) | annulee.
+ * Allowed: en_attente -> validee | refusee ; validee -> terminee (car returned) | annulee.
  * The agency, the current status and the dates are checked in the UPDATE itself.
  */
 function changer_statut_reservation(PDO $pdo, int $idAgence, int $idResa, string $action, ?string $note = null): bool

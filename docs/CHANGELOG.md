@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 18 : palette charbon, rouge et or ; voitures louées masquées
+- Nouvelle identité sur le site, l'espace agence, l'appli, la page hors connexion et le contrat imprimable : fond charbon, bandes rouge profond, filet d'or, titres en Playfair Display, texte en Manrope (docs/07-design.md, section 6)
+- Accueil : les résultats sont posés sur une bande rouge sous le filet d'or ; sans dates, « Disponibles aujourd'hui »
+- Le rouge ne sert plus qu'aux actions : statuts « Refusée » et « Annulée » en gris, bouton « Refuser » en contour gris
+- Catalogue public (site, page agence, API, appli) : sans dates, une voiture louée aujourd'hui ou partie et pas encore rentrée n'est plus affichée ; avec des dates, une voiture en retard de retour est masquée
+- Appli : polices Playfair Display et Manrope embarquées (Archivo retirée), thème sombre, barre de couleur des notifications en rouge
+- Tests : `t18a` (12 vérifications)
+
 ### Sprint 17 : notifications push et préparation des stores
 - Notifications push par le service Expo : chaque notification (confirmation, refus, annulation…) part aussi sur les téléphones du client ; la toucher ouvre la réservation
 - API : `POST /moi/push` et `DELETE /moi/push` ; un téléphone est lié à sa connexion : déconnexion, mot de passe changé ou compte supprimé = plus de notifications ; application désinstallée (DeviceNotRegistered) = téléphone oublié

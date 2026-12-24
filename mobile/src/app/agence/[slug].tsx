@@ -47,7 +47,7 @@ export default function PageAgence() {
           {!!a.description && <Text style={st.description}>{a.description}</Text>}
           <View style={st.contacts}>
             {!!a.telephone && <Bouton titre="Appeler" variante="sombre" style={{ flex: 1 }} onPress={() => appeler(a.telephone!)} />}
-            {!!a.whatsapp && <Bouton titre="WhatsApp" variante="jaune" style={{ flex: 1 }} onPress={() => whatsapp(a.whatsapp!, `Bonjour ${a.nom}, je vous contacte depuis FleetConnect.`)} />}
+            {!!a.whatsapp && <Bouton titre="WhatsApp" variante="principal" style={{ flex: 1 }} onPress={() => whatsapp(a.whatsapp!, `Bonjour ${a.nom}, je vous contacte depuis FleetConnect.`)} />}
           </View>
           <Text style={st.compte}>{a.nb_vehicules} voiture{a.nb_vehicules > 1 ? 's' : ''}</Text>
         </View>

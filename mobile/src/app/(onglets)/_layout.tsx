@@ -15,11 +15,13 @@ export default function Onglets() {
     <Tabs
       screenOptions={{
         headerStyle: { backgroundColor: couleurs.asphalte },
-        headerTintColor: couleurs.blanc,
-        headerTitleStyle: { fontFamily: polices.gras, fontSize: 17 },
-        tabBarStyle: { backgroundColor: couleurs.asphalte, borderTopColor: 'rgba(255,255,255,0.08)' },
+        headerTintColor: couleurs.champagne,
+        headerTitleStyle: { fontFamily: polices.titre, fontSize: 21 },
+        headerShadowVisible: false,
+        sceneStyle: { backgroundColor: couleurs.brume },
+        tabBarStyle: { backgroundColor: couleurs.asphalte, borderTopColor: '#2E2E31' },
         tabBarActiveTintColor: couleurs.marquage,
-        tabBarInactiveTintColor: 'rgba(255,255,255,0.6)',
+        tabBarInactiveTintColor: '#8F8980',
         tabBarLabelStyle: { fontFamily: polices.semi, fontSize: 11.5 },
       }}
     >
@@ -28,7 +30,7 @@ export default function Onglets() {
       <Tabs.Screen name="notifications" options={{
         title: 'Alertes', tabBarIcon: icone('notifications', 'notifications-outline'),
         tabBarBadge: utilisateur && nonLues > 0 ? (nonLues > 9 ? '9+' : nonLues) : undefined,
-        tabBarBadgeStyle: { backgroundColor: couleurs.marquage, color: couleurs.asphalte, fontFamily: polices.gras },
+        tabBarBadgeStyle: { backgroundColor: couleurs.rouge, color: couleurs.blanc, fontFamily: polices.gras },
       }} />
       <Tabs.Screen name="compte" options={{ title: 'Compte', tabBarIcon: icone('person-circle', 'person-circle-outline') }} />
     </Tabs>

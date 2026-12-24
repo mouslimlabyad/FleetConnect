@@ -17,7 +17,7 @@
 | 13 | Le client paie et dépose la caution à l'agence, au retrait de la voiture (pas de paiement en ligne dans la v1) | Pratique actuelle des agences ; le paiement en ligne (CMI) demande un contrat bancaire | Appliqué, à revoir |
 | 14 | Une réservation commence « en attente » et l'agence la confirme | L'agence garde la main sur sa flotte (Sprint 4) | Appliqué |
 | 15 | 3 demandes en attente maximum par client | Éviter qu'un client bloque plusieurs voitures | Appliqué |
-| 16 | Design public « la route » : asphalte, marquage jaune, police Archivo | Se distinguer des sites de location bleus et blancs, inspiré de la barre centrale d'Higgsfield | Appliqué |
+| 16 | Design public « la route » : asphalte, marquage jaune, police Archivo | Se distinguer des sites de location bleus et blancs, inspiré de la barre centrale d'Higgsfield | Remplacé au Sprint 18 (décision 59) |
 | 17 | Retirer une voiture = l'archiver, jamais la supprimer | Garder l'historique des réservations et du chiffre d'affaires | Appliqué |
 | 18 | Le nombre de voitures est limité par l'offre (plans.max_vehicules) | Base du modèle par abonnement | Appliqué, prix à valider |
 | 19 | Back-office sombre « verre », jaune = action, cyan = données | Plan de design initial du projet | Appliqué |
@@ -60,3 +60,6 @@
 | 56 | Notifications push par le service Expo, envoyées par le serveur PHP avec cURL | Gratuit, un seul appel pour Android et iPhone, pas de SDK Firebase dans le PHP | Appliqué |
 | 57 | Autorisation des notifications demandée après la première demande de réservation | C'est le moment où le client comprend pourquoi ; un refus au premier lancement est presque définitif sur iPhone | Appliqué |
 | 58 | Un téléphone de notifications est lié à sa connexion (api_jetons) | Déconnexion, mot de passe changé ou compte supprimé coupent les notifications sans rien à nettoyer | Appliqué |
+| 59 | Palette charbon, rouge et or à la place de l'asphalte et du jaune | Plus haut de gamme et distinctif, validé sur une maquette ; le rouge est réservé aux actions pour ne jamais être lu comme une erreur | Appliqué |
+| 60 | Sans dates, le catalogue montre les voitures disponibles aujourd'hui | Un client qui ne donne pas de dates veut une voiture maintenant ; une voiture déjà sur la route ne doit pas apparaître | Appliqué |
+| 61 | Une voiture partie (état des lieux de départ) et pas rentrée est considérée comme sortie jusqu'au retour, même en retard | Sa date de retour réelle est inconnue ; « Marquer comme rendue » ou l'état des lieux de retour la remettent en ligne | Appliqué |
