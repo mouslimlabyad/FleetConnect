@@ -44,6 +44,7 @@ require __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+<div class="fc-band">
 <div class="container">
     <?php if ($f['erreur']): ?>
         <div class="alert alert-warning"><?= e($f['erreur']) ?> Les résultats ne tiennent pas compte des dates.</div>
@@ -61,7 +62,7 @@ require __DIR__ . '/includes/header.php';
                         <?= $nbJours ?> jour<?= $nbJours > 1 ? 's' : '' ?>
                     </span>
                 <?php else: ?>
-                    <span class="results-period">Choisissez vos dates pour voir le prix total.</span>
+                    <span class="results-period">Disponibles aujourd'hui. Choisissez vos dates pour voir le prix total.</span>
                 <?php endif; ?>
             </div>
 
@@ -141,6 +142,7 @@ require __DIR__ . '/includes/header.php';
             </details>
         </aside>
     </div>
+</div>
 </div>
 <script>
     // Filters open by default on large screens, folded under the results on phones.

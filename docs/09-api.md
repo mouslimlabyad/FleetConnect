@@ -137,6 +137,15 @@ Limites : 5 échecs de connexion par email et adresse IP sur 15 minutes (20 par 
 
 **Suppression de compte** (obligatoire pour l'App Store, droit prévu par la loi 09-08) : refusée (`409 suppression_impossible`) tant qu'une demande est en attente ou qu'une location confirmée n'est pas terminée. Sinon nom, email, téléphone et mot de passe sont remplacés, notifications et jetons effacés, un email de confirmation part ; les agences gardent la trace anonyme des anciennes locations. La même action existe sur le site, dans « Mon compte ».
 
+## Routes du Sprint 17 : notifications push (jeton obligatoire)
+
+| Méthode | Adresse | Corps | Réponse |
+|---|---|---|---|
+| POST | `/moi/push` | `jeton` (`ExponentPushToken[…]`), `plateforme` (`ios`, `android`) | `204` ; le téléphone reçoit désormais les notifications de ce compte |
+| DELETE | `/moi/push` | `jeton` | `204` ; plus de notifications sur ce téléphone |
+
+Chaque notification de l'application (`notifications`) part aussi en push, avec `data.reservation_id` pour ouvrir la réservation. Le téléphone est lié à sa connexion : après déconnexion, changement de mot de passe ou suppression du compte, il ne reçoit plus rien.
+
 ## Navigateur (Expo web)
 
 Une application native n'envoie pas d'en-tête `Origin` : rien à configurer. Pour tester dans un navigateur, les origines permises sont dans `config/config.local.php` → `api_cors` (en dev par défaut : `http://localhost:8081` et `http://localhost:19006`).

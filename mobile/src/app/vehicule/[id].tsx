@@ -8,7 +8,7 @@ import { Bouton, Chargement, Erreur } from '@/components/ui';
 import { appelApi, ErreurApi, type Vehicule } from '@/lib/api';
 import { argent, BOITES, CARBURANTS, dateCourte } from '@/lib/format';
 import { appeler, whatsapp } from '@/lib/liens';
-import { couleurs, polices, rayon } from '@/lib/theme';
+import { couleurs, polices, rayon, tons } from '@/lib/theme';
 
 /** One car: photo, specs, price for the chosen dates, availability, agency contact. */
 export default function FicheVehicule() {
@@ -56,8 +56,8 @@ export default function FicheVehicule() {
         <View style={[st.bloc, st.carte]}>
           {p ? (
             <>
-              <View style={[st.dispo, { backgroundColor: libre ? '#E3F3EE' : '#FBE9E4' }]}>
-                <Text style={[st.dispoTexte, { color: libre ? couleurs.libre : couleurs.occupe }]}>
+              <View style={[st.dispo, { backgroundColor: libre ? tons.succes.fond : tons.neutre.fond }]}>
+                <Text style={[st.dispoTexte, { color: libre ? tons.succes.encre : tons.neutre.encre }]}>
                   {libre ? 'Libre à ces dates' : 'Déjà réservée à ces dates'}
                 </Text>
               </View>
@@ -112,11 +112,11 @@ export default function FicheVehicule() {
 
 const st = StyleSheet.create({
   bloc: { paddingHorizontal: 18, paddingTop: 18 },
-  carte: { backgroundColor: couleurs.blanc, marginHorizontal: 16, marginTop: 14, borderRadius: rayon.carte, padding: 16, paddingTop: 16 },
+  carte: { backgroundColor: couleurs.surface, marginHorizontal: 16, marginTop: 14, borderRadius: rayon.carte, padding: 16, paddingTop: 16 },
   titre: { fontFamily: polices.noir, fontSize: 28, color: couleurs.encre },
   sous: { fontFamily: polices.normal, fontSize: 15, color: couleurs.gris, marginTop: 4 },
   specs: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8, marginTop: 14 },
-  spec: { backgroundColor: couleurs.blanc, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, width: '48.5%' },
+  spec: { backgroundColor: couleurs.surface, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, width: '48.5%' },
   specLabel: { fontFamily: polices.moyen, fontSize: 12.5, color: couleurs.gris },
   specValeur: { fontFamily: polices.gras, fontSize: 16, color: couleurs.encre, marginTop: 2 },
   dispo: { alignSelf: 'flex-start', borderRadius: rayon.puce, paddingHorizontal: 12, paddingVertical: 5, marginBottom: 10 },
@@ -130,7 +130,7 @@ const st = StyleSheet.create({
   blocTitre: { fontFamily: polices.semi, fontSize: 13, color: couleurs.gris },
   agenceNom: { fontFamily: polices.titre, fontSize: 20, color: couleurs.encre, marginTop: 2 },
   contacts: { flexDirection: 'row', gap: 10, marginTop: 14 },
-  barre: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: couleurs.blanc,
+  barre: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: couleurs.surface,
     paddingHorizontal: 18, paddingTop: 12, borderTopWidth: 1, borderTopColor: couleurs.ligne },
   barrePrix: { fontFamily: polices.titre, fontSize: 20, color: couleurs.encre },
   barreSous: { fontFamily: polices.normal, fontSize: 13, color: couleurs.gris },

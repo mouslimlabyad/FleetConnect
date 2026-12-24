@@ -25,7 +25,7 @@ export default function DetailReservation() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [confirmer, setConfirmer] = useState(false);
   const [annulation, setAnnulation] = useState(false);
-  const [message, setMessage] = useState<string | null>(nouvelle ? "Demande envoyée. L'agence va vous répondre." : null);
+  const [message, setMessage] = useState<string | null>(nouvelle ? "Demande envoyée. L'agence va vous répondre : vous serez prévenu ici, par email et par notification si vous l'avez acceptée." : null);
   const [rafraichi, setRafraichi] = useState(false);
 
   const charger = useCallback(async () => {
@@ -97,7 +97,7 @@ export default function DetailReservation() {
 }
 
 const st = StyleSheet.create({
-  carte: { backgroundColor: couleurs.blanc, borderRadius: rayon.carte, padding: 16 },
+  carte: { backgroundColor: couleurs.surface, borderRadius: rayon.carte, padding: 16 },
   titre: { fontFamily: polices.noir, fontSize: 26, color: couleurs.encre, marginTop: 10 },
   periode: { fontFamily: polices.gras, fontSize: 16.5, color: couleurs.encre, marginTop: 4 },
   explication: { fontFamily: polices.normal, fontSize: 15.5, lineHeight: 22, color: couleurs.gris, marginTop: 10, marginBottom: 12 },

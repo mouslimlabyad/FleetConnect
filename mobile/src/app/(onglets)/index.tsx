@@ -109,13 +109,13 @@ export default function Catalogue() {
           )}
         </View>
       </View>
-      <View style={st.route}>{Array.from({ length: 12 }, (_, i) => <View key={i} style={st.tiret} />)}</View>
+      <View style={st.filet} />
 
       {etat === 'pret' && meta && (
         <View style={st.compte}>
           <Text style={st.compteTitre}>{meta.total} voiture{meta.total > 1 ? 's' : ''}{avecDates ? ' libres' : ''}</Text>
           <Text style={st.compteSous}>
-            {avecDates ? `${nbJours(filtres.debut!, filtres.fin!)} jours, prix total affiché.` : 'Choisissez vos dates pour voir le prix total.'}
+            {avecDates ? `${nbJours(filtres.debut!, filtres.fin!)} jours, prix total affiché.` : 'Disponibles aujourd’hui. Choisissez vos dates pour voir le prix total.'}
           </Text>
         </View>
       )}
@@ -123,7 +123,7 @@ export default function Catalogue() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: couleurs.brume }}>
+    <View style={{ flex: 1, backgroundColor: couleurs.rougeProfond }}>
       <FlatList
         data={etat === 'pret' ? vehicules : []}
         keyExtractor={(v) => String(v.id)}
@@ -149,25 +149,24 @@ export default function Catalogue() {
 }
 
 const st = StyleSheet.create({
-  bandeau: { backgroundColor: couleurs.asphalte, paddingHorizontal: 18, paddingBottom: 20 },
+  bandeau: { backgroundColor: couleurs.brume, paddingHorizontal: 18, paddingBottom: 20 },
   marque: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  marqueTexte: { fontFamily: polices.noir, fontSize: 20, color: couleurs.blanc, letterSpacing: 0.2 },
-  accroche: { fontFamily: polices.noir, fontSize: 32, lineHeight: 35, color: couleurs.blanc, marginTop: 18, marginBottom: 18 },
-  recherche: { backgroundColor: couleurs.blanc, borderRadius: 20, padding: 14, gap: 8 },
+  marqueTexte: { fontFamily: polices.noir, fontSize: 22, color: couleurs.champagne },
+  accroche: { fontFamily: polices.titre, fontSize: 32, lineHeight: 38, color: couleurs.champagne, marginTop: 18, marginBottom: 18 },
+  recherche: { backgroundColor: couleurs.surface, borderRadius: 20, padding: 14, gap: 8 },
   label: { fontFamily: polices.semi, fontSize: 13, color: couleurs.gris },
   villes: { gap: 8, paddingVertical: 2 },
   ville: { minHeight: 40, paddingHorizontal: 16, borderRadius: rayon.puce, borderWidth: 1.5, borderColor: couleurs.ligne, justifyContent: 'center' },
-  villeActive: { backgroundColor: couleurs.asphalte, borderColor: couleurs.asphalte },
+  villeActive: { backgroundColor: couleurs.rougeProfond, borderColor: couleurs.rouge },
   villeTexte: { fontFamily: polices.semi, fontSize: 15, color: couleurs.encre },
-  villeTexteActif: { color: couleurs.marquage },
+  villeTexteActif: { color: couleurs.champagne },
   dates: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: couleurs.ligne, paddingTop: 12, marginTop: 6, minHeight: 56 },
   separateur: { width: 4, height: 34, marginHorizontal: 12, borderRadius: 2, backgroundColor: couleurs.marquage },
   dateValeur: { fontFamily: polices.gras, fontSize: 18, color: couleurs.encre, marginTop: 2 },
-  datePlaceholder: { color: '#9AA3AD', fontFamily: polices.moyen },
+  datePlaceholder: { color: '#7E786F', fontFamily: polices.moyen },
   effacer: { fontFamily: polices.semi, fontSize: 14, color: couleurs.gris, textDecorationLine: 'underline', alignSelf: 'flex-start', marginTop: 2 },
-  route: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: couleurs.asphalte, paddingHorizontal: 6, paddingBottom: 14, overflow: 'hidden' },
-  tiret: { width: 26, height: 5, borderRadius: 1, backgroundColor: couleurs.marquage },
+  filet: { height: 3, backgroundColor: couleurs.marquage },
   compte: { paddingHorizontal: 18, paddingTop: 20, paddingBottom: 12 },
-  compteTitre: { fontFamily: polices.noir, fontSize: 26, color: couleurs.encre },
-  compteSous: { fontFamily: polices.normal, fontSize: 15, color: couleurs.gris, marginTop: 4 },
+  compteTitre: { fontFamily: polices.titre, fontSize: 26, color: '#F7E9CF' },
+  compteSous: { fontFamily: polices.normal, fontSize: 15, color: couleurs.surRouge, marginTop: 4 },
 });

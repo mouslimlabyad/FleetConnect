@@ -8,6 +8,7 @@ import { Bouton, Chargement, Erreur } from '@/components/ui';
 import { appelApi, ErreurApi, type Reservation, type Vehicule } from '@/lib/api';
 import { argent, dateCourte } from '@/lib/format';
 import { allerDepuisOnglets } from '@/lib/navigation';
+import { activerPush } from '@/lib/push';
 import { useSession } from '@/lib/session';
 import { couleurs, polices, rayon } from '@/lib/theme';
 
@@ -37,6 +38,7 @@ export default function Reserver() {
     try {
       const r = await api<Reservation>('/reservations', { methode: 'POST', corps: { id_vehicule: v.id, debut: p.debut, fin: p.fin } });
       rafraichirNonLues();
+      activerPush(api, true);           // the moment it makes sense: "be told when the agency answers"
       allerDepuisOnglets(`/reservation/${r.data.id}?nouvelle=1`);
     } catch (e) {
       setRefus(e instanceof ErreurApi ? e.message : 'Une erreur est survenue.');
@@ -93,7 +95,7 @@ function Ligne({ label, valeur, fort }: { label: string; valeur: string; fort?: 
 }
 
 const st = StyleSheet.create({
-  carte: { backgroundColor: couleurs.blanc, borderRadius: rayon.carte, overflow: 'hidden' },
+  carte: { backgroundColor: couleurs.surface, borderRadius: rayon.carte, overflow: 'hidden' },
   titre: { fontFamily: polices.titre, fontSize: 22, color: couleurs.encre },
   sous: { fontFamily: polices.normal, fontSize: 15, color: couleurs.gris, marginTop: 2 },
   separateur: { height: 1, backgroundColor: couleurs.ligne, marginVertical: 12 },
@@ -102,8 +104,8 @@ const st = StyleSheet.create({
   ligneValeur: { fontFamily: polices.gras, fontSize: 16, color: couleurs.encre },
   blocTitre: { fontFamily: polices.titre, fontSize: 18, color: couleurs.encre, marginBottom: 8 },
   etape: { flexDirection: 'row', gap: 12, paddingVertical: 6, alignItems: 'flex-start' },
-  etapeNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: couleurs.marquage, textAlign: 'center', lineHeight: 26, fontFamily: polices.titre, color: couleurs.asphalte, overflow: 'hidden' },
+  etapeNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: couleurs.rouge, textAlign: 'center', lineHeight: 26, fontFamily: polices.gras, color: couleurs.blanc, overflow: 'hidden' },
   etapeTexte: { flex: 1, fontFamily: polices.normal, fontSize: 15, lineHeight: 21, color: couleurs.encre },
-  barre: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: couleurs.blanc, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: couleurs.ligne },
+  barre: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: couleurs.surface, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: couleurs.ligne },
   mention: { fontFamily: polices.normal, fontSize: 13, color: couleurs.gris, textAlign: 'center', marginTop: 8 },
 });
