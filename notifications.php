@@ -19,7 +19,7 @@ $lienSur = fn(?string $l) => ($l && !str_contains($l, '://') && !str_starts_with
 
 if ($estAdmin) {
     $adminPage = 'notifications';
-    require_admin_agence($pdo);
+    if (has_role(ROLE_AGENCE)) require_admin_agence($pdo, null);
     require __DIR__ . '/includes/admin_header.php';
     echo '<div class="admin-head"><div><h1>Notifications</h1></div>';
 } else {

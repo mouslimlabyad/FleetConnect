@@ -10,7 +10,7 @@ PHP_BIN="${PHP_BIN:-$(ls /c/wamp64/bin/php/php*/php.exe 2>/dev/null | sort -V | 
 
 read -rp "Nom complet : " NOM
 read -rp "Email : " EMAIL
-read -rp "Rôle (1 = super_admin, 2 = admin d'agence) [1] : " R
+read -rp "Rôle (1 = super_admin, 2 = gérant d'agence) [1] : " R
 AGENCE=""
 ROLE="super_admin"
 if [ "${R:-1}" = "2" ]; then

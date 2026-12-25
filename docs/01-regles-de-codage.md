@@ -4,7 +4,9 @@
 | Dossier | Contenu |
 |---|---|
 | `/` (racine) | Pages publiques : `index.php`, `login.php`, `register.php`... |
-| `admin/` | Pages du back-office (rôles `agence_admin` et `super_admin`) |
+| `admin/` | Espace agence (gérant et réception ; super admin en lecture seule) |
+| `plateforme/` | Espace du super admin |
+| `tests/` | Tests automatiques : `bash tests/run.sh` |
 | `config/` | `config.php` (global), `db.php` (accès BDD, **jamais commité**) |
 | `includes/` | Code partagé : `auth.php`, `functions.php`, `header.php`, `footer.php` |
 | `assets/css`, `assets/js` | Styles et scripts |
@@ -16,7 +18,8 @@
 ```php
 <?php
 require_once __DIR__ . '/config/config.php';   // 1. toujours en premier
-require_role(ROLE_AGENCE, ROLE_SUPER);          // 2. contrôle d'accès (si page protégée)
+$idAgence = require_admin_agence($pdo, 'flotte.voir');   // 2. contrôle d'accès : espace agence, avec le droit nécessaire
+//   plateforme/ : require_plateforme();   client : require_role(ROLE_CLIENT);
 // 3. traitement POST (csrf_verify() d'abord), puis lecture des données
 $pageTitle = '...';
 require __DIR__ . '/includes/header.php';       // 4. affichage
@@ -39,10 +42,10 @@ Le traitement (PHP) vient **avant** tout affichage. On ne mélange pas les requ�
 ## Règle multi-agences (la plus importante)
 Chaque requête du back-office filtre sur l'agence **de la session** :
 ```php
-$idAgence = current_user()['id_agence'];   // jamais $_GET / $_POST
+$idAgence = require_admin_agence($pdo, 'flotte.voir');   // jamais $_GET / $_POST
 $pdo->prepare('SELECT ... FROM vehicules WHERE id_agence = ? AND id = ?')
 ```
-Un `super_admin` est le seul à pouvoir voir plusieurs agences. Modifier ou supprimer une ligne demande **toujours** de vérifier qu'elle appartient à l'agence de l'utilisateur.
+Un `super_admin` est le seul à pouvoir voir plusieurs agences, en lecture seule. Un nouveau droit s'ajoute dans `DROITS` (`includes/equipe.php`), une nouvelle action du journal dans `JOURNAL_ACTIONS`. Modifier ou supprimer une ligne demande **toujours** de vérifier qu'elle appartient à l'agence de l'utilisateur.
 
 ## Règles métier
 - Montants en `DECIMAL`, affichés avec `money()` (MAD).

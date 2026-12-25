@@ -106,7 +106,11 @@ function require_role(string ...$roles): void
 /** Where to send a user right after login. */
 function home_for_role(string $role): string
 {
-    return $role === ROLE_CLIENT ? 'index.php' : 'admin/index.php';
+    return match ($role) {
+        ROLE_CLIENT => 'index.php',
+        ROLE_SUPER  => 'plateforme/index.php',
+        default     => 'admin/index.php',
+    };
 }
 
 /* ---------- Login attempt limiting (Sprint 6) ---------- */

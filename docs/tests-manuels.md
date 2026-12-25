@@ -21,7 +21,7 @@
 | Connexion client réussie | Nom et bouton Déconnexion dans la barre |
 | Client ouvre `/admin/index.php` | Accès refusé (403) |
 | Visiteur ouvre `/admin/index.php` | Redirection vers la connexion |
-| `super_admin` ouvre `/admin/index.php` | Page affichée |
+| `super_admin` ouvre `/admin/index.php` | Renvoyé vers la plateforme tant qu'il ne consulte pas une agence |
 | Ouvrir `/logout.php` directement | Pas de déconnexion |
 | Bouton Déconnexion | Déconnecté, message d'information |
 | Nom contenant `<script>` | Affiché comme du texte, non exécuté |
@@ -155,7 +155,7 @@ Base existante : `bash database/migrate.sh` (applique `004_...`).
 | `config/config.local.php` avec `'env' => 'prod'` | Plus aucun message d'erreur PHP visible |
 | `install.sh --prod` ou import de `dist/fleetconnect_prod.sql` | Base vide (3 offres), toutes les migrations notées |
 | Super admin sans agence ouvre l'espace agence | Redirigé vers « Ajouter une agence » |
-| Ajouter une agence | Agence en essai + compte gérant qui peut se connecter ; même nom → adresse `-2` ; email de gérant déjà utilisé → refus |
+| Ajouter une agence | Agence en essai + invitation du gérant par email ; même nom → adresse `-2` ; email de gérant déjà utilisé → refus |
 | Admin d'agence ouvre « Ajouter une agence » | 403 |
 
 ## Planning et compte (Sprint 9)
@@ -311,5 +311,24 @@ Mettre à jour le dossier `mobile` avec `npm install` (nouvelles polices) avant 
 | Faire l'état des lieux de départ d'une location finie hier, sans retour | La voiture est masquée, avec ou sans dates |
 | Faire l'état des lieux de retour, ou « Marquer comme rendue » | La voiture revient dans le catalogue |
 
-## Sprint 19 et suivants
+## Équipe, rôles et journal (Sprint 19)
+Avant : `bash database/migrate.sh` (« Applying 008_sprint19_equipe_roles_journal »). En local, les emails se lisent sur `dev-emails.php`.
+Les mêmes règles sont vérifiées automatiquement par `bash tests/run.sh` (base séparée `fleetconnect_test`).
+
+| Test | Attendu |
+|---|---|
+| Ancien compte d'agence | Il se connecte comme avant et voit « Équipe » et « Journal » |
+| Équipe : inviter une réception | « Invitation envoyée », lien dans `dev-emails.php` |
+| Ouvrir le lien, choisir un mot de passe, se connecter | Espace agence sans Statistiques, Abonnement, Équipe, Journal ni page publique |
+| Réception ouvre `/admin/equipe.php` à la main | « Accès réservé au gérant » (403) |
+| Réception : tableau de bord et flotte | Pas de chiffre d'affaires ; pas de boutons Modifier ou Retirer |
+| Offre Starter avec 2 comptes | Le formulaire d'invitation est remplacé par un message |
+| Désactiver la réception, puis cliquer dans sa fenêtre | Retour à la connexion ; reconnexion refusée |
+| Désactiver le seul gérant | Refusé, avec un message |
+| Changer un prix, puis ouvrir Journal | Ancien et nouveau prix, avec le nom du gérant |
+| Super admin : se connecter | Espace « Plateforme », liste des agences |
+| « Voir comme cette agence », puis essayer une action | Bandeau « lecture seule », rien n'est modifié ; début et fin dans le journal de l'agence |
+| Ajouter une agence | Le gérant reçoit une invitation, plus de mot de passe provisoire |
+
+## Sprint 20 et suivants
 À compléter au fur et à mesure.

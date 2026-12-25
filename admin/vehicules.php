@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/config.php';
-$idAgence = require_admin_agence($pdo);
+$idAgence = require_admin_agence($pdo, $_SERVER['REQUEST_METHOD'] === 'POST' ? 'flotte.modifier' : 'flotte.voir');
+$modifier = peut($pdo, 'flotte.modifier');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
@@ -12,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'maintenance' || $action === 'activer') {
         $nouveau = $action === 'maintenance' ? 'maintenance' : 'actif';
         $pdo->prepare('UPDATE vehicules SET statut = ? WHERE id = ? AND id_agence = ?')->execute([$nouveau, $id, $idAgence]);
+        journaliser($pdo, 'flotte.' . $action, $idAgence, 'vehicule', $id, $v['marque'] . ' ' . $v['modele'] . ', ' . $v['immatriculation']);
         flash('success', $nouveau === 'maintenance'
             ? 'Voiture en maintenance : elle n\'apparaît plus sur le site.'
             : 'Voiture remise en location.');
@@ -23,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             // Archived, not deleted: past reservations keep their history
             $pdo->prepare("UPDATE vehicules SET statut = 'archive' WHERE id = ? AND id_agence = ?")->execute([$id, $idAgence]);
+            journaliser($pdo, 'flotte.retirer', $idAgence, 'vehicule', $id, $v['marque'] . ' ' . $v['modele'] . ', ' . $v['immatriculation']);
             flash('success', 'Voiture retirée du parc. Son historique de réservations est conservé.');
         }
     }
@@ -41,7 +44,7 @@ require __DIR__ . '/../includes/admin_header.php';
         <h1>Flotte</h1>
         <p><?= count($vehicules) ?> voiture<?= count($vehicules) > 1 ? 's' : '' ?><?php if ($limite['max'] !== null): ?>, offre <?= e($limite['plan']) ?> jusqu'à <?= $limite['max'] ?><?php endif; ?></p>
     </div>
-    <a class="btn btn-primary" href="<?= BASE_URL ?>/admin/vehicule.php">Ajouter une voiture</a>
+    <?php if ($modifier): ?><a class="btn btn-primary" href="<?= BASE_URL ?>/admin/vehicule.php">Ajouter une voiture</a><?php endif; ?>
 </div>
 
 <div class="glass glass-pad">
@@ -50,7 +53,7 @@ require __DIR__ . '/../includes/admin_header.php';
     <?php else: ?>
         <div class="table-responsive">
             <table class="table table-hover">
-                <thead><tr><th></th><th>Voiture</th><th>Immatriculation</th><th class="text-end">Prix / jour</th><th class="text-end">Caution</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+                <thead><tr><th></th><th>Voiture</th><th>Immatriculation</th><th class="text-end">Prix / jour</th><th class="text-end">Caution</th><th>Statut</th><?php if ($modifier): ?><th class="text-end">Actions</th><?php endif; ?></tr></thead>
                 <tbody>
                 <?php foreach ($vehicules as $v): ?>
                     <tr>
@@ -69,6 +72,7 @@ require __DIR__ . '/../includes/admin_header.php';
                             <span class="status status-<?= e($v['statut']) ?>"><?= $v['statut'] === 'actif' ? 'En location' : 'Maintenance' ?></span>
                             <?php if ((int)$v['resa_a_venir'] > 0): ?><span class="cell-sub"><?= (int)$v['resa_a_venir'] ?> réservation<?= (int)$v['resa_a_venir'] > 1 ? 's' : '' ?> à venir</span><?php endif; ?>
                         </td>
+                        <?php if ($modifier): ?>
                         <td class="text-end">
                             <div class="d-inline-flex flex-wrap gap-2 justify-content-end">
                                 <a class="btn btn-sm btn-outline-light" href="<?= BASE_URL ?>/admin/vehicule.php?id=<?= (int)$v['id'] ?>">Modifier</a>
@@ -86,6 +90,7 @@ require __DIR__ . '/../includes/admin_header.php';
                                 </form>
                             </div>
                         </td>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
