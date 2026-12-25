@@ -9,6 +9,9 @@ cd "$(dirname "$0")/.."
 PORT="${DB_PORT:-3309}"; USER_DB="${DB_USER:-root}"; PASS_DB="${DB_PASS:-}"; WEB="${TEST_PORT:-8099}"
 BIN="${MYSQL_BIN:-$(command -v mysql || ls /c/wamp64/bin/mysql/*/bin/mysql.exe /c/wamp64/bin/mariadb/*/bin/mysql.exe 2>/dev/null | tail -1 || true)}"
 PHP="${PHP_BIN:-$(command -v php || ls /c/wamp64/bin/php/php*/php.exe 2>/dev/null | sort -V | tail -1 || true)}"
+if [ -z "${MYSQL_BIN:-}" ] && [ -d /mnt/c/wamp64 ]; then
+  echo "ERROR: this is WSL (the \"bash\" of PowerShell). Run the tests from Git Bash."; exit 1
+fi
 [ -n "$BIN" ] || { echo "ERROR: MySQL client not found. Run: MYSQL_BIN=/path/to/mysql.exe bash tests/run.sh"; exit 1; }
 [ -n "$PHP" ] || { echo "ERROR: php not found. Run: PHP_BIN=/path/to/php.exe bash tests/run.sh"; exit 1; }
 DB=fleetconnect_test
