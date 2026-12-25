@@ -4,7 +4,7 @@
  * (Ctrl+P, "Enregistrer au format PDF"): no PDF library needed on the server.
  */
 require_once __DIR__ . '/../config/config.php';
-$idAgence = require_admin_agence($pdo);
+$idAgence = require_admin_agence($pdo, 'contrats.gerer');
 
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $r  = $id ? reservation_agence($pdo, $idAgence, $id) : null;

@@ -7,6 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 csrf_verify();
 
+vue_agence_quitter($pdo);             // closes "view as this agency" in the journal, if open
 logout_user();
 session_start();                       // fresh session for the flash message
 flash('info', 'Vous avez été déconnecté.');

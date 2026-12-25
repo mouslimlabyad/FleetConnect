@@ -6,10 +6,10 @@ Options -Indexes
 # Private folders: never served over the web (code, configuration, database scripts, documentation)
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^(config|database|docs|includes|storage|mobile|\.git)(/|$) - [F,L]
+    RewriteRule ^(config|database|docs|includes|storage|mobile|tests|\.git)(/|$) - [F,L]
 </IfModule>
 <IfModule !mod_rewrite.c>
-    RedirectMatch 403 ^.*/(config|database|docs|includes|storage|mobile|\.git)(/|$)
+    RedirectMatch 403 ^.*/(config|database|docs|includes|storage|mobile|tests|\.git)(/|$)
 </IfModule>
 
 # Private files anywhere: SQL, shell scripts, Markdown, Git files, editor backups

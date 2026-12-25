@@ -14,6 +14,7 @@ Un sprint est terminé quand **tout** ce qui suit est vrai.
 - [ ] Test multi-agences : l'agence A ne voit rien de l'agence B
 
 ## Tests
+- [ ] `bash tests/run.sh` passe, avec les tests du nouveau sprint
 - [ ] Les scénarios de `tests-manuels.md` sont rejoués, et ceux du nouveau sprint ajoutés
 - [ ] Test sur téléphone (ou fenêtre étroite du navigateur)
 

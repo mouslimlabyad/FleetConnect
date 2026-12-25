@@ -32,6 +32,10 @@ if ($sqlOnly) {
     $agenceSql = ($role === 'agence_admin' && $idAgence !== null) ? (string)$idAgence : 'NULL';
     echo "INSERT INTO utilisateurs (id_agence, nom, email, mot_de_passe, role) VALUES ($agenceSql, " . $q($nom) . ', ' . $q($email) . ', '
        . $q(password_hash($password, PASSWORD_DEFAULT)) . ', ' . $q($role) . ");\n";
+    if ($role === 'agence_admin') {
+        if ($idAgence === null) $fail('Un admin d\'agence nécessite un id d\'agence.');
+        echo "INSERT INTO agence_membres (id_agence, id_utilisateur, role, accepte_at) VALUES ($agenceSql, LAST_INSERT_ID(), 'gerant', NOW());\n";
+    }
     exit(0);
 }
 
@@ -48,6 +52,12 @@ $s = $pdo->prepare('SELECT id FROM utilisateurs WHERE email = ?');
 $s->execute([$email]);
 if ($s->fetch()) $fail('Cet email existe déjà.');
 
+$pdo->beginTransaction();
 $s = $pdo->prepare('INSERT INTO utilisateurs (id_agence, nom, email, mot_de_passe, role) VALUES (?, ?, ?, ?, ?)');
 $s->execute([$idAgence, $nom, $email, password_hash($password, PASSWORD_DEFAULT), $role]);
-echo "OK: compte $role créé pour $email (id " . $pdo->lastInsertId() . ").\n";
+$id = (int)$pdo->lastInsertId();
+if ($role === 'agence_admin') {      // Sprint 19: an agency account is a member of the team, here a manager
+    $pdo->prepare("INSERT INTO agence_membres (id_agence, id_utilisateur, role, accepte_at) VALUES (?, ?, 'gerant', NOW())")->execute([$idAgence, $id]);
+}
+$pdo->commit();
+echo "OK: compte $role créé pour $email (id $id).\n";

@@ -1,8 +1,7 @@
 <?php
-/** super_admin: all agencies, their plan and subscription. Changes are logged in abonnement_historique. */
+/** Platform home (super admin): all agencies, their plan and subscription. Changes are logged in abonnement_historique and the journal. */
 require_once __DIR__ . '/../config/config.php';
-require_role(ROLE_SUPER);
-$idAgenceCourante = require_admin_agence($pdo);   // also gives the back-office header an agency to show
+require_plateforme();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
@@ -13,22 +12,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         flash('danger', $erreur);
     }
-    redirect('admin/abonnements.php' . ($id ? '#agence-' . $id : ''));
+    redirect('plateforme/index.php' . ($id ? '#agence-' . $id : ''));
 }
 
 $agences = agences_abonnements($pdo);
 $plans   = plans_actifs($pdo);
 
-$pageTitle = 'Abonnements';
-$adminPage = 'abonnements';
+$pageTitle = 'Agences';
+$adminPage = 'agences';
 require __DIR__ . '/../includes/admin_header.php';
 ?>
 <div class="admin-head">
     <div>
-        <h1>Abonnements</h1>
+        <h1>Agences</h1>
         <p><?= count($agences) ?> agence<?= count($agences) > 1 ? 's' : '' ?></p>
     </div>
-    <a class="btn btn-primary" href="<?= BASE_URL ?>/admin/agence-nouvelle.php">Ajouter une agence</a>
+    <a class="btn btn-primary" href="<?= BASE_URL ?>/plateforme/agence-nouvelle.php">Ajouter une agence</a>
 </div>
 
 <?php foreach ($agences as $a): $et = $a['etat']; ?>
@@ -36,9 +35,18 @@ require __DIR__ . '/../includes/admin_header.php';
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
         <div>
             <h2 class="glass-title mb-0"><?= e($a['nom']) ?></h2>
-            <span class="cell-sub"><?= e($a['ville']) ?>, <?= (int)$a['utilises'] ?><?php if ($a['max_vehicules'] !== null): ?> sur <?= (int)$a['max_vehicules'] ?><?php endif; ?> voitures</span>
+            <span class="cell-sub"><?= e($a['ville']) ?>, <?= (int)$a['utilises'] ?><?php if ($a['max_vehicules'] !== null): ?> sur <?= (int)$a['max_vehicules'] ?><?php endif; ?> voitures, <?= (int)$a['membres'] ?><?php if ($a['max_membres'] !== null): ?> sur <?= (int)$a['max_membres'] ?><?php endif; ?> comptes</span>
         </div>
-        <span class="status status-abo-<?= e($et['statut']) ?>"><?= e($et['libelle']) ?><?php if ($et['jours'] !== null): ?>, <?= (int)$et['jours'] ?> j<?php endif; ?></span>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="status status-abo-<?= e($et['statut']) ?>"><?= e($et['libelle']) ?><?php if ($et['jours'] !== null): ?>, <?= (int)$et['jours'] ?> j<?php endif; ?></span>
+            <a class="btn btn-sm btn-outline-light" href="<?= BASE_URL ?>/plateforme/equipe.php?id=<?= (int)$a['id'] ?>">Équipe</a>
+            <form method="post" action="<?= BASE_URL ?>/plateforme/voir-agence.php">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="entrer">
+                <input type="hidden" name="agence" value="<?= (int)$a['id'] ?>">
+                <button class="btn btn-sm btn-outline-light" type="submit">Voir comme cette agence</button>
+            </form>
+        </div>
     </div>
     <form method="post" class="row g-2 align-items-end">
         <?= csrf_field() ?>

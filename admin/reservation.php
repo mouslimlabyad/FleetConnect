@@ -1,7 +1,7 @@
 <?php
 /** One reservation: driver, deposit, check-in / check-out reports with photos, link to the contract. */
 require_once __DIR__ . '/../config/config.php';
-$idAgence = require_admin_agence($pdo);
+$idAgence = require_admin_agence($pdo, 'contrats.gerer');
 $racine   = dirname(__DIR__);
 
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
