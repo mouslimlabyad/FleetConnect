@@ -44,7 +44,7 @@ require __DIR__ . '/includes/header.php';
     <h2>Combien de temps</h2>
     <ul>
         <li>Compte : tant que vous le gardez. Connexion de l'application : 90 jours sans utilisation, puis elle expire.</li>
-        <li>Réservations et contrats : gardés par l'agence pour sa comptabilité, même après la suppression de votre compte, mais sans votre nom ni vos coordonnées.</li>
+        <li>Réservations et contrats : gardés par l'agence pour sa comptabilité, même après la suppression de votre compte, mais sans votre nom, vos coordonnées, ni le nom, la pièce d'identité et le permis du conducteur.</li>
         <li>Liens « mot de passe oublié » : valables 1 heure, effacés après 7 jours. Invitations dans une équipe d'agence : 72 heures.</li>
         <li>Équipe des agences : un journal garde qui a fait quoi (nom du membre, action, date), sans donnée sur les clients.</li>
     </ul>
@@ -57,7 +57,7 @@ require __DIR__ . '/includes/header.php';
         <li>ou sur le site : <a href="<?= BASE_URL ?>/profil.php#supprimer">Mon compte</a> → « Supprimer mon compte » ;</li>
         <li>ou en écrivant à <?= $contact ? e($contact) : 'l\'adresse de contact ci-dessus' ?> depuis l'email de votre compte.</li>
     </ol>
-    <p>Votre nom, votre email, votre téléphone, vos alertes et vos appareils connectés sont alors effacés. La suppression est refusée tant qu'une demande est en attente ou qu'une location est en cours ou à venir : annulez-la d'abord.</p>
+    <p>Votre nom, votre email, votre téléphone, vos alertes, vos appareils connectés, et le nom, la pièce d'identité et le permis du conducteur inscrits sur vos contrats sont alors effacés. La suppression est refusée tant qu'une demande est en attente, qu'une location est en cours ou à venir, ou qu'une voiture n'est pas rendue.</p>
     <p>Pour toute question ou réclamation : <?= $contact ? e($contact) : 'l\'adresse de contact ci-dessus' ?>. Vous pouvez aussi saisir la CNDP (<a href="https://www.cndp.ma" rel="noopener">cndp.ma</a>).</p>
 </article>
 <?php require __DIR__ . '/includes/footer.php'; ?>

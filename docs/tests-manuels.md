@@ -330,5 +330,14 @@ Les mêmes règles sont vérifiées automatiquement par `bash tests/run.sh` (bas
 | « Voir comme cette agence », puis essayer une action | Bandeau « lecture seule », rien n'est modifié ; début et fin dans le journal de l'agence |
 | Ajouter une agence | Le gérant reçoit une invitation, plus de mot de passe provisoire |
 
+## Retards, suppression de compte, sessions (26/12/2026)
+Les règles du site et de l'API sont vérifiées par `bash tests/run.sh`. À faire à la main :
+
+| Test | Attendu |
+|---|---|
+| Planning avec une voiture partie dont la date de retour est passée | Barre rayée « En retard » après la date prévue |
+| Appli, sur un vrai téléphone : choisir une voiture sans être connecté, « Réserver », se connecter | L'écran de confirmation s'ouvre directement, sans revoir la connexion |
+| Appli connectée : couper internet, fermer et rouvrir l'appli, remettre internet | Le compte revient seul en quelques secondes |
+
 ## Sprint 20 et suivants
 À compléter au fur et à mesure.

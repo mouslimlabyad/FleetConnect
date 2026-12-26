@@ -180,6 +180,7 @@ h2, h3, .h2, .h3, .h4 { font-weight: 700; letter-spacing: -0.01em; }
        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
 .bar-en_attente { background: rgba(201,164,92,.18); color: #EBCB85; border: 1px dashed var(--fc-marking); }
 .bar-validee { background: var(--fc-data); color: var(--fc-night); }
+.bar-retard { background: repeating-linear-gradient(135deg, rgba(233,215,174,.30) 0 6px, rgba(233,215,174,.12) 6px 12px); color: #E9D7AE; border: 1px solid #E9D7AE; }
 .bar-terminee { background: rgba(255,255,255,.10); color: var(--fc-muted); }
 a.bar:hover { filter: brightness(1.12); }
 .planning-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 1.25rem; padding: 0; margin: 1rem 0 0; color: var(--fc-muted); font-size: .85rem; }

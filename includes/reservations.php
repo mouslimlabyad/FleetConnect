@@ -46,14 +46,15 @@ function creer_reservation(PDO $pdo, int $idClient, int $idVehicule, string $deb
             throw new ReservationException("Cette voiture n'est plus proposée.");
         }
 
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM reservations WHERE id_utilisateur = ? AND statut_reservation = 'en_attente'");
-        $stmt->execute([$idClient]);
+        // A request the agency never answered stops counting once its dates are over
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM reservations WHERE id_utilisateur = ? AND statut_reservation = 'en_attente' AND date_fin >= ?");
+        $stmt->execute([$idClient, date('Y-m-d')]);
         if ((int)$stmt->fetchColumn() >= RESA_MAX_EN_ATTENTE) {
             throw new ReservationException('Vous avez déjà ' . RESA_MAX_EN_ATTENTE . ' demandes en attente. Attendez la réponse des agences ou annulez une demande.');
         }
 
         if (!vehicule_disponible($pdo, (int)$v['id'], $debut, $fin)) {
-            throw new ReservationException('Cette voiture vient d\'être réservée sur ces dates. Choisissez une autre période ou une autre voiture.');
+            throw new ReservationException('Cette voiture n\'est plus libre sur ces dates. Choisissez une autre période ou une autre voiture.');
         }
 
         $nbJours = nb_jours($debut, $fin);
@@ -84,7 +85,8 @@ function creer_reservation(PDO $pdo, int $idClient, int $idVehicule, string $deb
 function reservations_client(PDO $pdo, int $idClient): array
 {
     $stmt = $pdo->prepare(
-        "SELECT r.*, v.marque, v.modele, v.image_url, v.caution, a.nom AS agence_nom, a.ville, a.whatsapp, a.telephone
+        "SELECT r.*, v.marque, v.modele, v.image_url, v.caution, a.nom AS agence_nom, a.ville, a.whatsapp, a.telephone,
+                EXISTS (SELECT 1 FROM etats_des_lieux dep WHERE dep.id_reservation = r.id AND dep.type = 'depart') AS voiture_partie
          FROM reservations r
          JOIN vehicules v ON v.id = r.id_vehicule
          JOIN agences a   ON a.id = r.id_agence
@@ -95,11 +97,14 @@ function reservations_client(PDO $pdo, int $idClient): array
     return $stmt->fetchAll();
 }
 
-/** A client may cancel a pending or confirmed booking that has not started yet. */
+/**
+ * A client may cancel a request at any time (even one the agency never answered), and a confirmed booking
+ * before its first day, unless the car was already handed over.
+ */
 function reservation_annulable(array $r): bool
 {
-    return in_array($r['statut_reservation'], ['en_attente', 'validee'], true)
-        && $r['date_debut'] > date('Y-m-d');
+    return $r['statut_reservation'] === 'en_attente'
+        || ($r['statut_reservation'] === 'validee' && $r['date_debut'] > date('Y-m-d') && !$r['voiture_partie']);
 }
 
 /**
@@ -111,8 +116,9 @@ function annuler_reservation(PDO $pdo, int $idClient, int $idReservation): bool
     $stmt = $pdo->prepare(
         "UPDATE reservations SET statut_reservation = 'annulee'
          WHERE id = ? AND id_utilisateur = ?
-           AND statut_reservation IN ('en_attente','validee')
-           AND date_debut > ?"
+           AND (statut_reservation = 'en_attente'
+                OR (statut_reservation = 'validee' AND date_debut > ?
+                    AND NOT EXISTS (SELECT 1 FROM etats_des_lieux dep WHERE dep.id_reservation = reservations.id AND dep.type = 'depart')))"
     );
     $stmt->execute([$idReservation, $idClient, date('Y-m-d')]);   // PHP date: same timezone as the rest of the app
     $ok = $stmt->rowCount() === 1;

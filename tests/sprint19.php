@@ -4,6 +4,8 @@ if (PHP_SAPI !== 'cli') exit;
 [, $base, $site] = $argv;
 require __DIR__ . '/outils.php';
 require $site . '/config/db.php';          // the test database, never the real one
+date_default_timezone_set('Africa/Casablanca');
+$pdo->exec("SET time_zone = '" . date('P') . "'");   // same clock as the site
 
 const MDP = 'motdepasse-test';
 $un = function (string $sql, array $p = []) use ($pdo): mixed { $s = $pdo->prepare($sql); $s->execute($p); return $s->fetchColumn(); };
@@ -183,6 +185,8 @@ verifier('la réception reçoit un lien', count($lr) === 1);
 verifier('un lien de réinitialisation n\'ouvre pas une invitation', $v->get('invitation.php?jeton=' . substr($lr[0] ?? '', -64))->contient('plus valable'));
 $v->post($lr[0], ['jeton' => substr($lr[0], -64), 'nouveau' => MDP, 'confirmation' => MDP]);
 verifier('mot de passe changé', $v->vers === 'login.php');
+verifier('la session déjà ouverte est fermée', $r->get('admin/index.php')->vers === 'login.php', $r->vers);
+$r->connexion('reception@test.ma', MDP);
 
 titre('Notifications');
 $faire('DELETE FROM notifications');

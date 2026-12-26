@@ -87,7 +87,7 @@ require __DIR__ . '/includes/header.php';
 
                     <?php if ($disponible === false): ?>
                         <?php if (!$erreurConfirmation): ?>
-                            <div class="alert alert-danger">Cette voiture est déjà réservée sur ces dates. Choisissez une autre période.</div>
+                            <div class="alert alert-danger">Cette voiture n'est pas libre à ces dates. Choisissez une autre période.</div>
                         <?php endif; ?>
                         <a class="btn btn-ghost" href="<?= e(catalogue_url(['debut' => $debut, 'fin' => $fin, 'tri' => 'prix_asc', 'page' => 1])) ?>">Voir les voitures libres à ces dates</a>
                     <?php elseif ($disponible === true): ?>
