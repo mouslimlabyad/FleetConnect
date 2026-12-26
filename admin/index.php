@@ -4,10 +4,7 @@ $idAgence = require_admin_agence($pdo, null);
 
 $stats     = stats_agence($pdo, $idAgence);
 $demandes  = reservations_agence($pdo, $idAgence, 'en_attente', 5);
-$prochains = array_slice(array_filter(
-    reservations_agence($pdo, $idAgence, 'validee', 50),
-    fn($r) => $r['date_fin'] >= date('Y-m-d')
-), 0, 6);
+$prochains = prochains_mouvements($pdo, $idAgence);
 $limite = limite_flotte($pdo, $idAgence);
 $documents = documents_a_renouveler($pdo, $idAgence);
 $mois   = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][(int)date('n') - 1];
@@ -92,8 +89,8 @@ require __DIR__ . '/../includes/admin_header.php';
                         <tr>
                             <td><?= e($r['marque'] . ' ' . $r['modele']) ?><span class="cell-sub"><?= e($r['client_nom']) ?></span></td>
                             <td class="text-end num">
-                                <?= $enCours ? 'Retour le ' . e(date('d/m', strtotime($r['date_fin']))) : 'Départ le ' . e(date('d/m', strtotime($r['date_debut']))) ?>
-                                <span class="cell-sub"><?= $enCours ? 'En location' : 'Confirmée' ?></span>
+                                <?= $enCours ? ($r['en_retard'] ? 'Retour prévu le ' : 'Retour le ') . e(date('d/m', strtotime($r['date_fin']))) : 'Départ le ' . e(date('d/m', strtotime($r['date_debut']))) ?>
+                                <span class="cell-sub"><?= $r['en_retard'] ? 'En retard' : ($enCours ? 'En location' : 'Confirmée') ?></span>
                             </td>
                         </tr>
                     <?php endforeach; ?>

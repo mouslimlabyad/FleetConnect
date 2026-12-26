@@ -20,7 +20,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'retirer') {
         $q = $pdo->prepare("SELECT COUNT(*) FROM reservations WHERE id_vehicule = ? AND statut_reservation IN ('en_attente','validee') AND date_fin >= ?");
         $q->execute([$id, date('Y-m-d')]);
-        if ((int)$q->fetchColumn() > 0) {
+        $sortie = $pdo->prepare('SELECT COUNT(*) FROM vehicules v WHERE v.id = :id AND ' . sql_voiture_sortie('v', ':auj'));
+        $sortie->execute([':id' => $id]);
+        if ((int)$sortie->fetchColumn() > 0) {
+            flash('warning', 'Cette voiture n\'est pas encore rentrée. Enregistrez son retour avant de la retirer du parc.');
+        } elseif ((int)$q->fetchColumn() > 0) {
             flash('warning', 'Cette voiture a des réservations à venir. Traitez-les avant de la retirer du parc.');
         } else {
             // Archived, not deleted: past reservations keep their history

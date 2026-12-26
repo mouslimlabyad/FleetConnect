@@ -100,9 +100,9 @@ function stats_agence(PDO $pdo, int $idAgence): array
     $q->execute([$idAgence]);
     $enAttente = (int)$q->fetchColumn();
 
-    $q = $pdo->prepare("SELECT COUNT(*) FROM reservations WHERE id_agence = ? AND statut_reservation = 'validee'
-                        AND date_debut <= ? AND date_fin >= ?");
-    $q->execute([$idAgence, $today, $today]);
+    // Late returns included: the car is still out
+    $q = $pdo->prepare("SELECT COUNT(*) FROM vehicules v WHERE v.id_agence = :agence AND " . sql_voiture_louee_maintenant('v', ':auj'));
+    $q->execute([':agence' => $idAgence, ':auj' => $today]);
     $enCours = (int)$q->fetchColumn();
 
     // Revenue and rented days of this month (part of each booking inside the month)
@@ -151,6 +151,10 @@ function prix_champ(string|float|null $v): string
     return fmod((float)$v, 1.0) == 0.0 ? (string)(int)$v : number_format((float)$v, 2, '.', '');
 }
 
+/**
+ * Bookings of the agency, requests to answer first. A single status to work on (requests, confirmed) starts with
+ * the oldest dates; the other lists start with the newest, so the limit only hides old history.
+ */
 function reservations_agence(PDO $pdo, int $idAgence, ?string $statut = null, int $limite = 200): array
 {
     $sql = "SELECT r.*, v.marque, v.modele, v.immatriculation, u.nom AS client_nom, u.email AS client_email, u.telephone AS client_tel
@@ -163,7 +167,8 @@ function reservations_agence(PDO $pdo, int $idAgence, ?string $statut = null, in
         $sql .= ' AND r.statut_reservation = :statut';
         $params[':statut'] = $statut;
     }
-    $sql .= " ORDER BY (r.statut_reservation = 'en_attente') DESC, r.date_debut ASC, r.id DESC LIMIT :limite";
+    $sens = in_array($statut, ['en_attente', 'validee'], true) ? 'ASC' : 'DESC';
+    $sql .= " ORDER BY (r.statut_reservation = 'en_attente') DESC, r.date_debut $sens, r.id DESC LIMIT :limite";
     $stmt = $pdo->prepare($sql);
     foreach ($params as $k => $v) {
         $stmt->bindValue($k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR);
@@ -173,19 +178,38 @@ function reservations_agence(PDO $pdo, int $idAgence, ?string $statut = null, in
     return $stmt->fetchAll();
 }
 
+/** Dashboard: late returns first, then trips under way or coming. 'en_retard' = 1 when the car should be back already. */
+function prochains_mouvements(PDO $pdo, int $idAgence, int $limite = 6): array
+{
+    $retard = sql_reservation_en_retard('r', ':auj1');
+    $stmt = $pdo->prepare("SELECT * FROM (
+            SELECT r.id, r.date_debut, r.date_fin, v.marque, v.modele, u.nom AS client_nom, $retard AS en_retard
+            FROM reservations r JOIN vehicules v ON v.id = r.id_vehicule JOIN utilisateurs u ON u.id = r.id_utilisateur
+            WHERE r.id_agence = :agence AND r.statut_reservation = 'validee') x
+        WHERE x.en_retard = 1 OR x.date_fin >= :auj2
+        ORDER BY x.en_retard DESC, x.date_debut, x.id LIMIT :n");
+    $stmt->bindValue(':agence', $idAgence, PDO::PARAM_INT);
+    $stmt->bindValue(':auj1', date('Y-m-d'));
+    $stmt->bindValue(':auj2', date('Y-m-d'));
+    $stmt->bindValue(':n', $limite, PDO::PARAM_INT);
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
 /**
  * Change the status of a reservation of THIS agency.
  * Allowed: en_attente -> validee | refusee ; validee -> terminee (car returned) | annulee.
+ * A request whose dates are over cannot be confirmed; a booking whose car has left cannot be cancelled.
  * The agency, the current status and the dates are checked in the UPDATE itself.
  */
 function changer_statut_reservation(PDO $pdo, int $idAgence, int $idResa, string $action, ?string $note = null): bool
 {
     $note = $note !== null ? mb_substr(trim($note), 0, 255) : null;
     $regles = [
-        'accepter'  => ["'en_attente'", 'validee', ''],
+        'accepter'  => ["'en_attente'", 'validee', ' AND date_fin >= :today'],
         'refuser'   => ["'en_attente'", 'refusee', ''],
         'terminer'  => ["'validee'",    'terminee', ' AND date_debut <= :today'],
-        'annuler'   => ["'validee'",    'annulee', ''],
+        'annuler'   => ["'validee'",    'annulee', " AND NOT EXISTS (SELECT 1 FROM etats_des_lieux dep WHERE dep.id_reservation = reservations.id AND dep.type = 'depart')"],
     ];
     if (!isset($regles[$action])) {
         return false;
@@ -195,7 +219,7 @@ function changer_statut_reservation(PDO $pdo, int $idAgence, int $idResa, string
             WHERE id = :id AND id_agence = :agence AND statut_reservation IN ($depuis)$condition";
     $stmt = $pdo->prepare($sql);
     $params = [':vers' => $vers, ':note' => $note !== '' ? $note : null, ':id' => $idResa, ':agence' => $idAgence];
-    if ($condition !== '') {
+    if (str_contains($condition, ':today')) {
         $params[':today'] = date('Y-m-d');
     }
     $stmt->execute($params);

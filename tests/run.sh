@@ -55,7 +55,10 @@ echo "3. Scenarios"
 SERVEUR=$!
 sleep 1
 CODE=0
-"$PHP" tests/sprint19.php "http://127.0.0.1:$WEB" "$TMP" || CODE=$?
+for t in sprint19 regles; do
+  echo; echo "== $t"
+  "$PHP" "tests/$t.php" "http://127.0.0.1:$WEB" "$TMP" || CODE=1
+done
 if grep -E "PHP (Warning|Notice|Deprecated|Fatal|Parse)" "$TMP/serveur.log"; then
   echo "FAIL: PHP messages in the server log (above)"; CODE=1
 fi

@@ -31,11 +31,12 @@ function planning_agence(PDO $pdo, int $idAgence, DateTimeImmutable $debut, int 
     $v->execute([$idAgence]);
     $vehicules = $v->fetchAll();
 
+    // Finished bookings come last: a car returned early can be rented again on the days left
     $r = $pdo->prepare("SELECT r.id, r.id_vehicule, r.date_debut, r.date_fin, r.statut_reservation, u.nom AS client_nom
                         FROM reservations r JOIN utilisateurs u ON u.id = r.id_utilisateur
                         WHERE r.id_agence = :agence AND r.statut_reservation IN ('en_attente','validee','terminee')
                           AND r.date_debut <= :fin AND r.date_fin >= :debut
-                        ORDER BY r.date_debut");
+                        ORDER BY r.statut_reservation = 'terminee', r.date_debut");
     $r->execute([':agence' => $idAgence, ':fin' => $fin->format('Y-m-d'), ':debut' => $debut->format('Y-m-d')]);
 
     $cases = [];
@@ -51,6 +52,18 @@ function planning_agence(PDO $pdo, int $idAgence, DateTimeImmutable $debut, int 
             }
         }
     }
+    // Late returns: the car stays taken after its planned return (its real return date is unknown), other bookings stay visible
+    $retards = $pdo->prepare("SELECT r.id, r.id_vehicule, r.date_debut, r.date_fin, 'retard' AS statut_reservation, u.nom AS client_nom
+                              FROM reservations r JOIN utilisateurs u ON u.id = r.id_utilisateur
+                              WHERE r.id_agence = :agence AND " . sql_reservation_en_retard('r', ':auj') . " ORDER BY r.date_fin DESC");
+    $retards->execute([':agence' => $idAgence, ':auj' => date('Y-m-d')]);
+    foreach ($retards->fetchAll() as $b) {
+        foreach ($cases[(int)$b['id_vehicule']] ?? [] as $jour => $deja) {
+            if ($jour > $b['date_fin'] && ($deja === null || $deja['statut_reservation'] === 'terminee')) {
+                $cases[(int)$b['id_vehicule']][$jour] = $b;
+            }
+        }
+    }
     return ['vehicules' => $vehicules, 'jours' => $jours, 'cases' => $cases];
 }
 
@@ -61,9 +74,10 @@ function planning_segments(array $ligne): array
 {
     $segments = [];
     foreach ($ligne as $jour => $b) {
-        $cle = $b['id'] ?? null;
+        $cle = $b !== null ? $b['id'] . $b['statut_reservation'] : null;
         $dernier = count($segments) - 1;
-        if ($dernier >= 0 && ($segments[$dernier][0]['id'] ?? null) === $cle && $cle !== null) {
+        if ($dernier >= 0 && $cle !== null && $segments[$dernier][0] !== null
+            && $segments[$dernier][0]['id'] . $segments[$dernier][0]['statut_reservation'] === $cle) {
             $segments[$dernier][1]++;
         } else {
             $segments[] = [$b, 1];
