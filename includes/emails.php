@@ -3,12 +3,14 @@
  * FleetConnect - Sprint 10: emails (plain text, UTF-8).
  * Transport (config/config.local.php, key 'mail'):
  *   'fichier' : written to storage/emails/ (default in dev; read them at dev-emails.php from this computer)
+ *   'smtp'    : a real mailbox, through PHPMailer (recommended in prod: fewer emails in spam)
  *   'mail'    : PHP mail() of the host (default in prod)
  *   'aucun'   : nothing is sent
  * An email never blocks the action that triggered it: failures are only logged.
  */
 
 const EMAILS_DOSSIER = __DIR__ . '/../storage/emails';
+const SMTP_DELAI = 8;    // seconds to wait for the SMTP server: the visitor is waiting for the page
 
 /** Absolute link for an email, built from SITE_URL (never from the Host header). Null when SITE_URL is not set. */
 function lien_email(string $chemin): ?string
@@ -43,6 +45,8 @@ function envoyer_email(string $a, string $sujet, string $texte): bool
                 $nom = date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.txt';
                 $contenu = "A: $a\nDe: {$cfg['from_nom']} <$from>\nDate: " . date('d/m/Y H:i') . "\nSujet: $sujet\n\n$texte";
                 return file_put_contents(EMAILS_DOSSIER . '/' . $nom, $contenu) !== false;
+            case 'smtp':
+                return envoyer_smtp($a, $sujet, $texte, $from, (string)$cfg['from_nom']);
             case 'mail':
                 $entetes = [
                     'From' => "$fromNom <$from>",
@@ -59,6 +63,60 @@ function envoyer_email(string $a, string $sujet, string $texte): bool
         error_log('envoyer_email: ' . $e->getMessage());
     }
     return false;
+}
+
+/**
+ * Send one email through the SMTP server of config.local.php (mail => smtp).
+ * The connection is kept for the next emails of the same page. When the server cannot be reached, the other
+ * emails of the page are not tried: each one would make the visitor wait again.
+ */
+function envoyer_smtp(string $a, string $sujet, string $texte, string $from, string $fromNom): bool
+{
+    static $mail = null, $enPanne = false;
+    if ($enPanne) {
+        return false;
+    }
+    $smtp = (array)(MAIL_CONFIG['smtp'] ?? []) + ['serveur' => '', 'port' => 587, 'chiffrement' => 'tls', 'utilisateur' => '', 'mot_de_passe' => ''];
+    $local = in_array($smtp['serveur'], ['localhost', '127.0.0.1'], true);
+    if ($smtp['serveur'] === '' || !in_array($smtp['chiffrement'], $local ? ['tls', 'ssl', 'aucun'] : ['tls', 'ssl'], true)) {
+        // Without encryption the password would travel in clear: only accepted when the mail server is this machine
+        error_log("FleetConnect: SMTP settings are missing or invalid in config/config.local.php (serveur, chiffrement 'tls' or 'ssl').");
+        return false;
+    }
+    if ($mail === null) {
+        require_once __DIR__ . '/lib/phpmailer/Exception.php';
+        require_once __DIR__ . '/lib/phpmailer/SMTP.php';
+        require_once __DIR__ . '/lib/phpmailer/PHPMailer.php';
+        $mail = new PHPMailer\PHPMailer\PHPMailer(true);
+        $mail->isSMTP();
+        $mail->Host          = $smtp['serveur'];
+        $mail->Port          = (int)$smtp['port'];
+        $mail->SMTPSecure    = $smtp['chiffrement'] === 'aucun' ? '' : $smtp['chiffrement'];
+        $mail->SMTPAutoTLS   = $smtp['chiffrement'] !== 'aucun';
+        $mail->SMTPAuth      = $smtp['utilisateur'] !== '';
+        $mail->Username      = $smtp['utilisateur'];
+        $mail->Password      = $smtp['mot_de_passe'];
+        $mail->SMTPKeepAlive = true;
+        $mail->Timeout       = SMTP_DELAI;
+        $mail->getSMTPInstance()->Timelimit = SMTP_DELAI;
+        $mail->Hostname      = substr(strrchr($from, '@'), 1);   // never the Host header sent by the browser
+        $mail->CharSet       = 'UTF-8';
+        $mail->Encoding      = 'quoted-printable';
+        $mail->XMailer       = APP_NAME;
+        $mail->setFrom($from, $fromNom);
+    }
+    try {
+        $mail->clearAddresses();
+        $mail->addAddress($a);
+        $mail->Subject = $sujet;
+        $mail->Body    = str_replace("\n", "\r\n", $texte);   // real line breaks: a lone \n would be sent as =0A
+        return $mail->send();
+    } catch (PHPMailer\PHPMailer\Exception $e) {
+        error_log('FleetConnect: SMTP email not sent: ' . $e->getMessage());
+        $enPanne = !$mail->getSMTPInstance()->connected();   // a refused address leaves the connection open
+        $mail->smtpClose();
+        return false;
+    }
 }
 
 /** Same text as the in-app notification, sent to the user's email with the link. */

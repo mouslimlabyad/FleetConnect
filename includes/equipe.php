@@ -9,7 +9,9 @@ const ROLES_AGENCE = ['gerant' => 'Gérant', 'reception' => 'Réception'];
 /** Every right of the back-office and the roles that have it. A page or an action names one of these. */
 const DROITS = [
     'reservations.gerer'  => ['gerant', 'reception'],
+    'reservations.prix'   => ['gerant'],
     'planning.voir'       => ['gerant', 'reception'],
+    'planning.bloquer'    => ['gerant', 'reception'],
     'contrats.gerer'      => ['gerant', 'reception'],
     'flotte.voir'         => ['gerant', 'reception'],
     'flotte.modifier'     => ['gerant'],

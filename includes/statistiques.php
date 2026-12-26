@@ -2,10 +2,13 @@
 /**
  * FleetConnect - Sprint 11: agency statistics.
  * Counted bookings = confirmed or finished ('validee', 'terminee'), dated by their start day.
+ * Counter bookings count in revenue and rented days; the requests and the acceptance rate are online only.
  * Rented days are clipped to the period, so a booking across two months counts in both.
  */
 
 const STATS_STATUTS = "('validee','terminee')";
+/** SQL: who the client is. An account, or the phone number for a counter booking. */
+const STATS_CLIENT = "COALESCE(CONCAT('u', r.id_utilisateur), CONCAT('t', r.client_tel))";
 const PLANS_STATISTIQUES = ['Pro', 'Business'];   // offers that include statistics (see plan descriptions)
 const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
@@ -45,7 +48,7 @@ function statistiques_agence(PDO $pdo, int $idAgence, DateTimeImmutable $debut, 
     // Totals (bookings that start in the period)
     $t = $pdo->prepare("SELECT COUNT(*) AS locations, COALESCE(SUM(r.prix_total), 0) AS ca, COALESCE(SUM(r.nb_jours), 0) AS jours_factures,
                                COALESCE(SUM(CASE WHEN r.statut_reservation = 'validee' AND r.date_debut > CURDATE() THEN r.prix_total END), 0) AS ca_a_venir,
-                               COUNT(DISTINCT r.id_utilisateur) AS clients
+                               COUNT(DISTINCT " . STATS_CLIENT . ") AS clients
                         FROM reservations r
                         WHERE r.id_agence = :agence AND r.statut_reservation IN " . STATS_STATUTS . " AND r.date_debut BETWEEN :debut AND :fin");
     $t->execute($p);
@@ -53,13 +56,13 @@ function statistiques_agence(PDO $pdo, int $idAgence, DateTimeImmutable $debut, 
 
     $d = $pdo->prepare("SELECT SUM(statut_reservation IN ('validee','terminee')) AS acceptees, SUM(statut_reservation = 'refusee') AS refusees,
                                SUM(statut_reservation = 'annulee') AS annulees, SUM(statut_reservation = 'en_attente') AS en_attente
-                        FROM reservations WHERE id_agence = :agence AND date_debut BETWEEN :debut AND :fin");
+                        FROM reservations WHERE id_agence = :agence AND origine = 'en_ligne' AND date_debut BETWEEN :debut AND :fin");
     $d->execute($p);
     $dem = array_map('intval', $d->fetch());
 
-    $f = $pdo->prepare("SELECT COUNT(*) FROM (SELECT id_utilisateur FROM reservations r
+    $f = $pdo->prepare("SELECT COUNT(*) FROM (SELECT " . STATS_CLIENT . " AS client FROM reservations r
                         WHERE r.id_agence = :agence AND r.statut_reservation IN " . STATS_STATUTS . " AND r.date_debut BETWEEN :debut AND :fin
-                        GROUP BY id_utilisateur HAVING COUNT(*) >= 2) x");
+                        GROUP BY client HAVING COUNT(*) >= 2) x");
     $f->execute($p);
     $fideles = (int)$f->fetchColumn();
 
@@ -143,9 +146,9 @@ function csv_cellule(string $v): string
 /** Download the bookings of the period (all statuses) as CSV for Excel: ';' and UTF-8 with BOM. */
 function stats_export_csv(PDO $pdo, int $idAgence, DateTimeImmutable $debut, DateTimeImmutable $fin, string $nomAgence): void
 {
-    $stmt = $pdo->prepare("SELECT r.id, u.nom AS client, u.telephone, CONCAT(v.marque, ' ', v.modele) AS voiture, v.immatriculation,
+    $stmt = $pdo->prepare("SELECT r.id, r.origine, COALESCE(u.nom, r.client_nom) AS client, COALESCE(u.telephone, r.client_tel) AS telephone, CONCAT(v.marque, ' ', v.modele) AS voiture, v.immatriculation,
                                   r.date_debut, r.date_fin, r.nb_jours, r.prix_total, r.statut_reservation
-                           FROM reservations r JOIN utilisateurs u ON u.id = r.id_utilisateur JOIN vehicules v ON v.id = r.id_vehicule
+                           FROM reservations r LEFT JOIN utilisateurs u ON u.id = r.id_utilisateur JOIN vehicules v ON v.id = r.id_vehicule
                            WHERE r.id_agence = :agence AND r.date_debut BETWEEN :debut AND :fin ORDER BY r.date_debut, r.id");
     $stmt->execute([':agence' => $idAgence, ':debut' => $debut->format('Y-m-d'), ':fin' => $fin->format('Y-m-d')]);
     $fichier = 'reservations-' . slugifier($nomAgence) . '-' . $debut->format('Ymd') . '-' . $fin->format('Ymd') . '.csv';
@@ -154,11 +157,12 @@ function stats_export_csv(PDO $pdo, int $idAgence, DateTimeImmutable $debut, Dat
     header('Cache-Control: no-store');
     $out = fopen('php://output', 'w');
     fwrite($out, "\u{FEFF}");
-    $lignes = [['N°', 'Client', 'Téléphone', 'Voiture', 'Immatriculation', 'Début', 'Fin', 'Jours', 'Montant (MAD)', 'Statut']];
+    $lignes = [['N°', 'Client', 'Téléphone', 'Voiture', 'Immatriculation', 'Début', 'Fin', 'Jours', 'Montant (MAD)', 'Statut', 'Origine']];
     foreach ($stmt as $r) {
         $lignes[] = [(string)$r['id'], $r['client'], (string)$r['telephone'], $r['voiture'], $r['immatriculation'],
                      date('d/m/Y', strtotime($r['date_debut'])), date('d/m/Y', strtotime($r['date_fin'])), (string)$r['nb_jours'],
-                     number_format((float)$r['prix_total'], 2, ',', ''), STATUTS_AGENCE[$r['statut_reservation']] ?? $r['statut_reservation']];
+                     number_format((float)$r['prix_total'], 2, ',', ''), STATUTS_AGENCE[$r['statut_reservation']] ?? $r['statut_reservation'],
+                     $r['origine'] === 'comptoir' ? 'Comptoir' : 'En ligne'];
     }
     foreach ($lignes as $l) {
         fwrite($out, implode(';', array_map('csv_cellule', $l)) . "\r\n");

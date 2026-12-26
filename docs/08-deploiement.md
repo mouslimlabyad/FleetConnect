@@ -6,8 +6,8 @@ Objectif : publier FleetConnect sur un hébergement avec un nom de domaine et HT
 
 | Élément | Minimum |
 |---|---|
-| PHP | 8.1 ou plus, extensions `pdo_mysql`, `mbstring`, `fileinfo` |
-| Base de données | MySQL 8 ou MariaDB 10.4+ |
+| PHP | 8.4 ou plus, extensions `pdo_mysql`, `mbstring`, `fileinfo`, `openssl` (emails) |
+| Base de données | MySQL 8.4 (la version testée ; MySQL 8.0 n'est plus maintenu) |
 | Serveur web | Apache avec `.htaccess` autorisé (`AllowOverride All`), `mod_rewrite` et `mod_headers` |
 | HTTPS | Certificat SSL (souvent gratuit avec Let's Encrypt dans le panneau de l'hébergeur) |
 | Envoi de fichiers | `upload_max_filesize` et `post_max_size` d'au moins 20 Mo (8 photos d'état des lieux) |
@@ -42,12 +42,24 @@ Avec SSH, à la place : `bash database/install.sh --prod` (même résultat).
        'env'      => 'prod',
        'base_url' => '',
        'site_url' => 'https://ton-domaine.ma',
-       'mail'     => ['transport' => 'mail', 'from' => 'no-reply@ton-domaine.ma', 'from_nom' => 'FleetConnect'],
+       'mail'     => [
+           'transport' => 'smtp',
+           'from'      => 'no-reply@ton-domaine.ma',
+           'from_nom'  => 'FleetConnect',
+           'smtp'      => [
+               'serveur'      => 'mail.ton-domaine.ma',
+               'port'         => 587,
+               'chiffrement'  => 'tls',
+               'utilisateur'  => 'no-reply@ton-domaine.ma',
+               'mot_de_passe' => '…',
+           ],
+       ],
    ];
    ```
    `'prod'` cache les erreurs PHP aux visiteurs ; `''` = site à la racine du domaine.
    `site_url` est **obligatoire** : c'est lui qui construit les liens des emails (mot de passe oublié, notifications). Sans lui, aucun lien n'est envoyé.
    `from` doit être une adresse **de ton domaine** ; crée-la chez l'hébergeur et active SPF/DKIM dans son panneau, sinon les emails finissent en spam.
+   `smtp` : le serveur, le port et le mot de passe de cette boîte sont dans la page « Comptes email » de l'hébergeur. Port 587 avec `'tls'`, ou port 465 avec `'ssl'`. Le mot de passe reste dans ce fichier, qui ne va jamais sur GitHub. Si l'hébergeur bloque SMTP, remets `'transport' => 'mail'`.
 3. Dans `.htaccess` à la racine :
    - remplace `/fleetconnect/404.php` par `/404.php` sur les deux lignes `ErrorDocument` ;
    - décommente le bloc « force HTTPS » une fois le certificat installé.
@@ -82,7 +94,7 @@ Confidentialité : remplis `'confidentialite' => ['contact' => '…', 'cndp' => 
 
 Application : le site doit être en **HTTPS**, sinon le téléphone refuse de l'installer. Ouvre le site sur ton téléphone : le bandeau « Installer » doit apparaître.
 
-Emails : fais « Mot de passe oublié » avec ton propre compte ; l'email doit arriver (regarde les spams) et le lien doit commencer par ton domaine.
+Emails : fais « Mot de passe oublié » avec ton propre compte ; l'email doit arriver (regarde les spams) et le lien doit commencer par ton domaine. S'il n'arrive pas, cherche « SMTP email not sent » dans le journal d'erreurs PHP de l'hébergeur.
 
 ## 7. Mises à jour suivantes
 

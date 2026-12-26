@@ -157,10 +157,11 @@ function prix_champ(string|float|null $v): string
  */
 function reservations_agence(PDO $pdo, int $idAgence, ?string $statut = null, int $limite = 200): array
 {
-    $sql = "SELECT r.*, v.marque, v.modele, v.immatriculation, u.nom AS client_nom, u.email AS client_email, u.telephone AS client_tel
+    $sql = "SELECT r.*, v.marque, v.modele, v.immatriculation, COALESCE(u.nom, r.client_nom) AS client_nom, u.email AS client_email, COALESCE(u.telephone, r.client_tel) AS client_tel,
+                   EXISTS (SELECT 1 FROM etats_des_lieux dep WHERE dep.id_reservation = r.id AND dep.type = 'depart') AS voiture_partie
             FROM reservations r
             JOIN vehicules v ON v.id = r.id_vehicule
-            JOIN utilisateurs u ON u.id = r.id_utilisateur
+            LEFT JOIN utilisateurs u ON u.id = r.id_utilisateur
             WHERE r.id_agence = :agence";
     $params = [':agence' => $idAgence];
     if ($statut !== null) {
@@ -183,8 +184,8 @@ function prochains_mouvements(PDO $pdo, int $idAgence, int $limite = 6): array
 {
     $retard = sql_reservation_en_retard('r', ':auj1');
     $stmt = $pdo->prepare("SELECT * FROM (
-            SELECT r.id, r.date_debut, r.date_fin, v.marque, v.modele, u.nom AS client_nom, $retard AS en_retard
-            FROM reservations r JOIN vehicules v ON v.id = r.id_vehicule JOIN utilisateurs u ON u.id = r.id_utilisateur
+            SELECT r.id, r.date_debut, r.date_fin, v.marque, v.modele, COALESCE(u.nom, r.client_nom) AS client_nom, $retard AS en_retard
+            FROM reservations r JOIN vehicules v ON v.id = r.id_vehicule LEFT JOIN utilisateurs u ON u.id = r.id_utilisateur
             WHERE r.id_agence = :agence AND r.statut_reservation = 'validee') x
         WHERE x.en_retard = 1 OR x.date_fin >= :auj2
         ORDER BY x.en_retard DESC, x.date_debut, x.id LIMIT :n");
@@ -227,7 +228,8 @@ function changer_statut_reservation(PDO $pdo, int $idAgence, int $idResa, string
     if ($ok) {
         journaliser($pdo, 'reservation.' . $action, $idAgence, 'reservation', $idResa);
     }
-    if ($ok && in_array($action, ['accepter', 'refuser', 'annuler'], true) && $r = reservation_pour_notif($pdo, $idResa)) {
+    // A counter booking has no account to notify
+    if ($ok && in_array($action, ['accepter', 'refuser', 'annuler'], true) && ($r = reservation_pour_notif($pdo, $idResa)) && $r['id_utilisateur'] !== null) {
         $textes = [
             'accepter' => 'Réservation confirmée par ' . $r['agence_nom'] . ' : ' . resume_reservation($r) . '.',
             'refuser'  => 'Demande refusée par ' . $r['agence_nom'] . ' : ' . resume_reservation($r) . ($r['note_agence'] ? ' (' . $r['note_agence'] . ')' : '') . '.',

@@ -15,8 +15,8 @@ function planning_debut(?string $valeur): DateTimeImmutable
 }
 
 /**
- * Cars of the agency (not archived) and their bookings that overlap the window.
- * Returns ['vehicules' => [...], 'jours' => [DateTimeImmutable...], 'cases' => [idVehicule => [Y-m-d => booking|null]]].
+ * Cars of the agency (not archived), their bookings and blocked dates that overlap the window.
+ * Returns ['vehicules' => [...], 'jours' => [DateTimeImmutable...], 'cases' => [idVehicule => [Y-m-d => booking|block|null]]].
  */
 function planning_agence(PDO $pdo, int $idAgence, DateTimeImmutable $debut, int $nbJours = PLANNING_JOURS): array
 {
@@ -32,8 +32,8 @@ function planning_agence(PDO $pdo, int $idAgence, DateTimeImmutable $debut, int 
     $vehicules = $v->fetchAll();
 
     // Finished bookings come last: a car returned early can be rented again on the days left
-    $r = $pdo->prepare("SELECT r.id, r.id_vehicule, r.date_debut, r.date_fin, r.statut_reservation, u.nom AS client_nom
-                        FROM reservations r JOIN utilisateurs u ON u.id = r.id_utilisateur
+    $r = $pdo->prepare("SELECT r.id, r.id_vehicule, r.date_debut, r.date_fin, r.statut_reservation, COALESCE(u.nom, r.client_nom) AS client_nom
+                        FROM reservations r LEFT JOIN utilisateurs u ON u.id = r.id_utilisateur
                         WHERE r.id_agence = :agence AND r.statut_reservation IN ('en_attente','validee','terminee')
                           AND r.date_debut <= :fin AND r.date_fin >= :debut
                         ORDER BY r.statut_reservation = 'terminee', r.date_debut");
@@ -52,9 +52,20 @@ function planning_agence(PDO $pdo, int $idAgence, DateTimeImmutable $debut, int 
             }
         }
     }
+    // Blocked dates, shown over a finished booking (car returned early) but never over another one
+    $bloc = $pdo->prepare("SELECT id, id_vehicule, date_debut, date_fin, motif, 'blocage' AS statut_reservation FROM vehicule_blocages
+                           WHERE id_agence = ? AND date_debut <= ? AND date_fin >= ?");
+    $bloc->execute([$idAgence, $fin->format('Y-m-d'), $debut->format('Y-m-d')]);
+    foreach ($bloc->fetchAll() as $b) {
+        foreach ($cases[(int)$b['id_vehicule']] ?? [] as $jour => $deja) {
+            if ($jour >= $b['date_debut'] && $jour <= $b['date_fin'] && ($deja === null || $deja['statut_reservation'] === 'terminee')) {
+                $cases[(int)$b['id_vehicule']][$jour] = $b;
+            }
+        }
+    }
     // Late returns: the car stays taken after its planned return (its real return date is unknown), other bookings stay visible
-    $retards = $pdo->prepare("SELECT r.id, r.id_vehicule, r.date_debut, r.date_fin, 'retard' AS statut_reservation, u.nom AS client_nom
-                              FROM reservations r JOIN utilisateurs u ON u.id = r.id_utilisateur
+    $retards = $pdo->prepare("SELECT r.id, r.id_vehicule, r.date_debut, r.date_fin, 'retard' AS statut_reservation, COALESCE(u.nom, r.client_nom) AS client_nom
+                              FROM reservations r LEFT JOIN utilisateurs u ON u.id = r.id_utilisateur
                               WHERE r.id_agence = :agence AND " . sql_reservation_en_retard('r', ':auj') . " ORDER BY r.date_fin DESC");
     $retards->execute([':agence' => $idAgence, ':auj' => date('Y-m-d')]);
     foreach ($retards->fetchAll() as $b) {

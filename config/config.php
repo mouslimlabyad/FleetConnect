@@ -54,6 +54,7 @@ require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/catalogue.php';
 require_once __DIR__ . '/../includes/reservations.php';
+require_once __DIR__ . '/../includes/comptoir.php';
 require_once __DIR__ . '/../includes/abonnements.php';
 require_once __DIR__ . '/../includes/admin.php';
 require_once __DIR__ . '/../includes/contrats.php';

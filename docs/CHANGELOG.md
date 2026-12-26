@@ -1,6 +1,25 @@
 # Changelog
 
 ## [Non publié]
+### Sprint technique : versions, emails SMTP, design sans site externe
+- PHP 8.4 minimum et MySQL 8.4 ; les tests GitHub se lancent sur PHP 8.4 et 8.5
+- Emails par SMTP (PHPMailer 7.5.0), réglés dans `config/config.local.php` ; sur le PC, ils restent écrits dans `storage/emails`
+- Serveur d'emails en panne : la page répond quand même, l'erreur est notée dans le journal PHP
+- « Mot de passe oublié » : même durée de réponse que le compte existe ou non
+- Bootstrap 5.3.9 et polices Manrope et Playfair Display dans `assets/vendor/` : plus rien ne vient de jsdelivr ou de Google
+- Pas de migration de base de données
+- Tests : `tests/emails.php`, avec un faux serveur SMTP
+
+### Sprint 20 : locations au comptoir et dates bloquées
+- « Nouvelle location » (Réservations, Planning, ou clic sur une case libre) : client sans compte, nom et téléphone, location confirmée tout de suite, puis contrat, caution et états des lieux comme d'habitude
+- Prix calculé automatiquement ; seul le gérant peut accorder un autre prix, à la saisie ou plus tard sur le dossier
+- « Bloquer des dates » : une voiture, du premier au dernier jour, avec un motif visible seulement par l'agence ; un clic dans le planning pour retirer le blocage
+- Les dates bloquées comptent partout : catalogue, fiche voiture, réservation, API, appli, comptoir
+- Une location au comptoir peut être annulée le jour même, tant que la voiture n'est pas partie
+- Statistiques : les locations au comptoir comptent dans le chiffre d'affaires et les jours loués ; les demandes et le taux d'acceptation concernent seulement le site et l'appli ; colonne « Origine » dans l'export
+- Migration `009` : `reservations.origine`, `client_nom`, `client_tel`, `id_utilisateur` facultatif ; table `vehicule_blocages`
+- Tests : `tests/sprint20.php`
+
 ### Corrections du 26/12/2026 : retards, suppression de compte, sessions
 - Voiture en retard de retour : plus réservable (site, API, appli), visible « En retard » dans le planning et le tableau de bord, impossible à retirer du parc
 - Suppression de compte : refusée tant qu'une voiture n'est pas rendue ; le nom du conducteur, son CIN et son permis sont effacés des contrats

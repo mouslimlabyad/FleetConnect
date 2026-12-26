@@ -339,5 +339,28 @@ Les règles du site et de l'API sont vérifiées par `bash tests/run.sh`. À fai
 | Appli, sur un vrai téléphone : choisir une voiture sans être connecté, « Réserver », se connecter | L'écran de confirmation s'ouvre directement, sans revoir la connexion |
 | Appli connectée : couper internet, fermer et rouvrir l'appli, remettre internet | Le compte revient seul en quelques secondes |
 
-## Sprint 20 et suivants
+## Comptoir et dates bloquées (Sprint 20)
+Avant : `bash database/migrate.sh` (« Applying 009_sprint20_comptoir_blocages »). Les règles sont vérifiées par `bash tests/run.sh`.
+
+| Test | Attendu |
+|---|---|
+| Planning : cliquer sur une case libre | « Nouvelle location » avec la voiture et la date déjà remplies |
+| Changer le retour | Le prix calculé change tout de suite |
+| Enregistrer avec un nom et un téléphone | Dossier ouvert, statut « Confirmée », étiquette « Comptoir » |
+| Compléter le conducteur, ouvrir le contrat | Nom et téléphone du client sur le contrat |
+| Compte réception | Pas de champ pour changer le prix |
+| Bloquer 3 jours pour entretien | Barre grise rayée ; la voiture disparaît du site et de l'appli à ces dates |
+| Cliquer sur la barre, « Retirer le blocage » | La voiture revient sur le site |
+| Statistiques, export Excel | Colonne « Origine » |
+
+## Sprint technique
+Les emails SMTP sont vérifiés par `bash tests/run.sh` avec un faux serveur. À faire à la main :
+
+| Test | Attendu |
+|---|---|
+| Outils de développement → Réseau, ouvrir le catalogue et l'espace agence | Aucun appel à `jsdelivr.net`, `googleapis.com` ou `gstatic.com` |
+| Site ouvert sur le PC sans internet | Le design et les polices s'affichent normalement |
+| En ligne : « Mot de passe oublié » vers une adresse Gmail | L'email arrive, pas dans les spams |
+
+## Sprint 21 et suivants
 À compléter au fur et à mesure.

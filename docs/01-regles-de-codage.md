@@ -30,7 +30,7 @@ require __DIR__ . '/includes/header.php';       // 4. affichage
 Le traitement (PHP) vient **avant** tout affichage. On ne mélange pas les requêtes SQL au milieu du HTML.
 
 ## PHP
-- PHP 8.1 minimum. Fonctions avec types de paramètres et de retour.
+- PHP 8.4 minimum (tests sur 8.4 et 8.5). Fonctions avec types de paramètres et de retour.
 - **SQL : uniquement `prepare()` + `execute()`** avec des paramètres. Jamais de variable dans le texte SQL.
 - Les colonnes de tri (`ORDER BY`) viennent d'une **liste blanche** (tableau de valeurs autorisées), jamais directement de l'URL.
 - **Toute valeur affichée passe par `e()`** (anti-XSS), sans exception.
@@ -51,7 +51,7 @@ Un `super_admin` est le seul à pouvoir voir plusieurs agences, en lecture seule
 - Montants en `DECIMAL`, affichés avec `money()` (MAD).
 - Dates au format `Y-m-d`. **`date_fin` est inclusive** (10 → 12 = 3 jours, `nb_jours()`).
 - Fuseau horaire : `Africa/Casablanca`.
-- La disponibilité d'un véhicule est **calculée** (`vehicule_disponible()`), jamais stockée.
+- La disponibilité d'un véhicule est **calculée** (`vehicule_disponible()` : réservations, dates bloquées, retards), jamais stockée.
 - Le prix total d'une réservation est **figé** à la création (`prix_total`, `nb_jours`).
 - La réservation (vérification + insertion) se fait dans **une transaction** pour éviter les doubles réservations.
 
@@ -62,6 +62,7 @@ Un `super_admin` est le seul à pouvoir voir plusieurs agences, en lecture seule
 - Classes CSS personnalisées : `kebab-case`, préfixées par le contexte (`vehicle-card`, `admin-stat`).
 
 ## HTML / CSS / JS
+- **Aucun fichier chargé depuis un autre site** (CDN, Google Fonts) : les bibliothèques sont copiées, sans les modifier, dans `assets/vendor/` (design) ou `includes/lib/` (PHP).
 - **Mobile-first**, Bootstrap 5. Tout doit fonctionner sur un téléphone.
 - **Aucun style en ligne** (`style="..."`). Tout le CSS est dans `assets/css/`.
 - **Couleurs, polices et espacements en variables CSS** (`:root { --fc-primary: ... }`) pour pouvoir refaire le design sans toucher aux pages.

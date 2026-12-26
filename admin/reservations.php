@@ -48,6 +48,7 @@ $bouton = function (array $r, string $action, string $label, string $classe, ?st
         <h1>Réservations</h1>
         <p>Acceptez ou refusez les demandes, puis suivez les locations.</p>
     </div>
+    <a class="btn btn-primary" href="<?= BASE_URL ?>/admin/location-nouvelle.php">Nouvelle location</a>
 </div>
 
 <nav class="tabs" aria-label="Filtrer par statut">
@@ -68,7 +69,7 @@ $bouton = function (array $r, string $action, string $label, string $classe, ?st
                 <?php foreach ($liste as $r): ?>
                     <tr id="resa-<?= (int)$r['id'] ?>">
                         <td class="num"><a href="<?= BASE_URL ?>/admin/reservation.php?id=<?= (int)$r['id'] ?>"><?= (int)$r['id'] ?></a></td>
-                        <td><?= e($r['client_nom']) ?><span class="cell-sub"><?= e($r['client_tel'] ?: $r['client_email']) ?></span></td>
+                        <td><?= e($r['client_nom']) ?><?php if ($r['origine'] === 'comptoir'): ?> <span class="tag-comptoir">Comptoir</span><?php endif; ?><span class="cell-sub"><?= e($r['client_tel'] ?: $r['client_email']) ?></span></td>
                         <td><?= e($r['marque'] . ' ' . $r['modele']) ?><span class="cell-sub"><?= e($r['immatriculation']) ?></span></td>
                         <td class="num"><?= e(date('d/m/Y', strtotime($r['date_debut']))) ?><span class="cell-sub">au <?= e(date('d/m/Y', strtotime($r['date_fin']))) ?>, <?= (int)$r['nb_jours'] ?> j</span></td>
                         <td class="text-end"><?= e(money((float)$r['prix_total'])) ?></td>
@@ -84,7 +85,9 @@ $bouton = function (array $r, string $action, string $label, string $classe, ?st
                             <?php elseif ($r['statut_reservation'] === 'validee'): ?>
                                 <?php if ($r['date_debut'] <= $today): ?>
                                     <?php $bouton($r, 'terminer', 'Marquer comme rendue', 'btn-outline-light', $statut); ?>
-                                <?php else: ?>
+                                <?php endif; ?>
+                                <?php // A counter booking typed by mistake for today can still be cancelled, until the car leaves ?>
+                                <?php if ($r['date_debut'] > $today || ($r['origine'] === 'comptoir' && !$r['voiture_partie'])): ?>
                                     <?php $bouton($r, 'annuler', 'Annuler', 'btn-refuse', $statut); ?>
                                 <?php endif; ?>
                             <?php endif; ?>

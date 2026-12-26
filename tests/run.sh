@@ -51,11 +51,12 @@ for f in $(ls database/migrations/*.sql | sort); do
 done
 
 echo "3. Scenarios"
-"$PHP" -S "127.0.0.1:$WEB" -t "$TMP" >"$TMP/serveur.log" 2>&1 &
+# No code cache: tests/emails.php changes the settings while the server runs
+"$PHP" -d opcache.enable=0 -S "127.0.0.1:$WEB" -t "$TMP" >"$TMP/serveur.log" 2>&1 &
 SERVEUR=$!
 sleep 1
 CODE=0
-for t in sprint19 regles; do
+for t in sprint19 regles sprint20 emails; do
   echo; echo "== $t"
   "$PHP" "tests/$t.php" "http://127.0.0.1:$WEB" "$TMP" || CODE=1
 done

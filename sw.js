@@ -1,21 +1,23 @@
 /*
  * FleetConnect service worker (Sprint 12).
  * - Pages: always from the network (they hold personal data and must stay fresh); offline -> offline.html.
- * - Design files (assets/, Bootstrap, fonts): served from the cache, refreshed in the background.
+ * - Design files (assets/, with Bootstrap and the fonts): served from the cache, refreshed in the background.
  * - Car photos: cached (at most 80) so the catalogue shows its pictures on a slow connection.
  * - Nothing else is stored: no POST, no admin page, no API answer.
  * Change VERSION when a precached file changes, so old caches are deleted.
  */
-const VERSION = 'fc-v1';
+const VERSION = 'fc-v2';
 const STATIQUE = `${VERSION}-statique`;
 const IMAGES = `${VERSION}-images`;
 const MAX_IMAGES = 80;
 const BASE = new URL('./', self.location).pathname;           // '/fleetconnect/' locally, '/' in production
 const PRECACHE = [
   'offline.html', 'assets/css/style.css', 'assets/js/date-fr.js', 'assets/js/pwa.js',
+  'assets/vendor/bootstrap/bootstrap.min.css', 'assets/vendor/bootstrap/bootstrap.bundle.min.js',
+  'assets/vendor/polices/polices.css', 'assets/vendor/polices/manrope-latin-wght-normal.woff2',
+  'assets/vendor/polices/playfair-display-latin-wght-normal.woff2',
   'assets/icons/icon-192.png', 'assets/icons/apple-touch-icon.png', 'assets/icons/favicon-32.png',
 ].map((f) => BASE + f);
-const CDN = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(STATIQUE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -31,7 +33,7 @@ self.addEventListener('activate', (event) => {
 
 async function rafraichir(cache, requete) {
   const rep = await fetch(requete);
-  if (rep && (rep.ok || rep.type === 'opaque')) await cache.put(requete, rep.clone());
+  if (rep && rep.ok) await cache.put(requete, rep.clone());
   return rep;
 }
 
@@ -62,7 +64,5 @@ self.addEventListener('fetch', (event) => {
   if (url.origin === self.location.origin) {
     if (url.pathname.startsWith(BASE + 'assets/')) event.respondWith(cacheDabord(STATIQUE, req));
     else if (url.pathname.startsWith(BASE + 'uploads/vehicules/')) event.respondWith(cacheDabord(IMAGES, req, MAX_IMAGES));
-    return;
   }
-  if (CDN.includes(url.hostname)) event.respondWith(cacheDabord(STATIQUE, req));
 });
