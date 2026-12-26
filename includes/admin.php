@@ -8,55 +8,76 @@ const PHOTO_MAX_OCTETS = 2 * 1024 * 1024;
 const PHOTO_TYPES      = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
 const PHOTO_DOSSIER    = 'uploads/vehicules';
 
-/** Agencies visible in the back-office for the current user. */
-function agences_admin(PDO $pdo): array
-{
-    $u = current_user();
-    if ($u['role'] === ROLE_SUPER) {
-        return $pdo->query('SELECT id, nom, ville FROM agences ORDER BY nom')->fetchAll();
-    }
-    $stmt = $pdo->prepare('SELECT id, nom, ville FROM agences WHERE id = ?');
-    $stmt->execute([(int)$u['id_agence']]);
-    return $stmt->fetchAll();
-}
-
 /**
  * The agency the back-office is working on.
- * agence_admin: always their own agency (from the session).
- * super_admin : the agency chosen in the selector (checked against the database), or the first one.
+ * Agency staff: always their own agency (membership read from the database).
+ * super_admin : the agency being viewed ("voir comme cette agence"), or null.
  */
 function agence_courante(PDO $pdo): ?array
 {
-    $agences = agences_admin($pdo);
-    if (!$agences) {
+    $id = has_role(ROLE_SUPER) ? vue_agence() : (current_user()['id_agence'] ?? null);
+    if ($id === null) {
         return null;
     }
-    if (has_role(ROLE_SUPER)) {
-        $choix = (int)($_SESSION['admin_agence'] ?? 0);
-        foreach ($agences as $a) {
-            if ((int)$a['id'] === $choix) {
-                return $a;
-            }
-        }
-    }
-    return $agences[0];
+    $stmt = $pdo->prepare('SELECT id, nom, ville FROM agences WHERE id = ?');
+    $stmt->execute([$id]);
+    return $stmt->fetch() ?: null;
 }
 
-/** Page guard for the back-office: role + an agency to work on. Returns the agency id. */
-function require_admin_agence(PDO $pdo): int
+/**
+ * Page guard for the back-office: staff account, right, agency, subscription. Returns the agency id.
+ * $droit has no default on purpose: every page must name the right it needs (null = any member of the agency).
+ * The super admin only gets here while viewing an agency, and can never write.
+ * $memeExpire = true lets this POST through without a subscription in force (deactivating a member is a safety action).
+ */
+function require_admin_agence(PDO $pdo, ?string $droit, bool $memeExpire = false): int
 {
     require_role(ROLE_AGENCE, ROLE_SUPER);
     $a = agence_courante($pdo);
     if ($a === null && has_role(ROLE_SUPER)) {
-        flash('info', 'Aucune agence pour le moment : créez la première.');
-        redirect('admin/agence-nouvelle.php');
+        unset($_SESSION['vue_agence']);
+        flash('info', 'Choisissez une agence, puis « Voir comme cette agence ».');
+        redirect('plateforme/index.php');
     }
     if ($a === null) {
         http_response_code(403);
         exit('Aucune agence rattachée à ce compte.');
     }
-    exiger_abonnement_pour_ecrire($pdo, (int)$a['id']);
+    if ($droit !== null && !peut($pdo, $droit)) {
+        refuser_acces($pdo);
+    }
+    if (has_role(ROLE_SUPER) && $_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'HEAD') {
+        flash('warning', 'Vous consultez cette agence en lecture seule : rien n\'a été modifié.');
+        redirect('admin/index.php');
+    }
+    if (!$memeExpire) {
+        exiger_abonnement_pour_ecrire($pdo, (int)$a['id']);
+    }
     return (int)$a['id'];
+}
+
+/** 403 page inside the back-office, for a member whose role does not have the right. */
+function refuser_acces(PDO $pdo): never
+{
+    http_response_code(403);
+    $pageTitle = 'Accès réservé au gérant';
+    $adminPage = '';
+    require __DIR__ . '/admin_header.php';
+    echo '<div class="admin-head"><div><h1>Accès réservé au gérant</h1></div></div>'
+       . '<div class="glass glass-pad"><p>Votre rôle ne permet pas d\'ouvrir cette page ou de faire cette action. Demandez au gérant de votre agence.</p>'
+       . '<a class="btn btn-primary" href="' . e(BASE_URL) . '/admin/index.php">Retour au tableau de bord</a></div>';
+    require __DIR__ . '/admin_footer.php';
+    exit;
+}
+
+/** Page guard for the platform area: super admin only, and not while viewing an agency. */
+function require_plateforme(): void
+{
+    require_role(ROLE_SUPER);
+    if (vue_agence() !== null) {
+        flash('info', 'Quittez d\'abord la consultation de cette agence.');
+        redirect('admin/index.php');
+    }
 }
 
 /* ---------------- Statistics ---------------- */
@@ -179,6 +200,9 @@ function changer_statut_reservation(PDO $pdo, int $idAgence, int $idResa, string
     }
     $stmt->execute($params);
     $ok = $stmt->rowCount() === 1;
+    if ($ok) {
+        journaliser($pdo, 'reservation.' . $action, $idAgence, 'reservation', $idResa);
+    }
     if ($ok && in_array($action, ['accepter', 'refuser', 'annuler'], true) && $r = reservation_pour_notif($pdo, $idResa)) {
         $textes = [
             'accepter' => 'Réservation confirmée par ' . $r['agence_nom'] . ' : ' . resume_reservation($r) . '.',

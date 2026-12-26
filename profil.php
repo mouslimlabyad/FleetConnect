@@ -36,7 +36,7 @@ $u = $stmt->fetch();
 $pageTitle = 'Mon compte';
 if ($estAdmin) {
     $adminPage = 'profil';
-    require_admin_agence($pdo);
+    if (has_role(ROLE_AGENCE)) require_admin_agence($pdo, null);
     require __DIR__ . '/includes/admin_header.php';
     $carte = 'glass glass-pad mb-4';
     $bouton = 'btn btn-primary';

@@ -48,7 +48,6 @@ h2, h3, .h2, .h3, .h4 { font-weight: 700; letter-spacing: -0.01em; }
 .admin-brand { color: var(--fc-champagne); text-decoration: none; font-family: var(--fc-display); font-weight: 700; font-size: 1.35rem; }
 .fc-brand-mark { display: inline-block; width: 22px; height: 6px; margin-right: 8px; vertical-align: middle;
                  background: repeating-linear-gradient(90deg, var(--fc-rouge) 0 9px, transparent 9px 13px); }
-.admin-agency .form-label { font-size: .8rem; color: var(--fc-muted); margin-bottom: .25rem; }
 .admin-agency-name { font-weight: 700; margin: 0; }
 .admin-agency-name span { display: block; font-weight: 400; color: var(--fc-muted); font-size: .9rem; }
 .admin-nav { display: flex; flex-direction: column; gap: .2rem; }
@@ -134,7 +133,6 @@ h2, h3, .h2, .h3, .h4 { font-weight: 700; letter-spacing: -0.01em; }
     .admin-nav { flex-direction: row; flex-wrap: wrap; }
     .admin-nav a:last-child { margin-top: 0; }
     .admin-user { margin-top: 0; margin-left: auto; display: flex; align-items: center; }
-    .admin-agency { min-width: 220px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
@@ -228,3 +226,8 @@ a.bar:hover { filter: brightness(1.12); }
 .stats-dl dt { font-weight: 500; color: var(--fc-muted); }
 .stats-dl dd { margin: 0; font-weight: 700; }
 .stats-verrou { max-width: 640px; }
+
+/* Sprint 19: banner shown while the super admin looks at an agency (read-only) */
+.vue-agence { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding: .8rem 1.1rem; margin-bottom: 1.25rem;
+              position: sticky; top: .5rem; z-index: 5; border: 1px solid var(--fc-marking); border-radius: 12px; background: #2E281C; color: var(--fc-champagne); }
+.vue-agence p { margin: 0; }

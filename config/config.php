@@ -60,3 +60,10 @@ require_once __DIR__ . '/../includes/mot_de_passe.php';
 require_once __DIR__ . '/../includes/statistiques.php';
 require_once __DIR__ . '/../includes/api.php';
 require_once __DIR__ . '/../includes/push.php';
+require_once __DIR__ . '/../includes/equipe.php';
+require_once __DIR__ . '/../includes/journal.php';
+
+// Agency staff: the account must still be active and its role is read again on every page (Sprint 19)
+if (!defined('FC_API')) {
+    verifier_session_staff($pdo);
+}

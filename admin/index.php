@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/config.php';
-$idAgence = require_admin_agence($pdo);
+$idAgence = require_admin_agence($pdo, null);
 
 $stats     = stats_agence($pdo, $idAgence);
 $demandes  = reservations_agence($pdo, $idAgence, 'en_attente', 5);
@@ -21,7 +21,7 @@ require __DIR__ . '/../includes/admin_header.php';
         <h1>Tableau de bord</h1>
         <p>Aujourd'hui, <?= e(date('d/m/Y')) ?></p>
     </div>
-    <a class="btn btn-primary" href="<?= BASE_URL ?>/admin/vehicule.php">Ajouter une voiture</a>
+    <?php if (peut($pdo, 'flotte.modifier')): ?><a class="btn btn-primary" href="<?= BASE_URL ?>/admin/vehicule.php">Ajouter une voiture</a><?php endif; ?>
 </div>
 
 <div class="row g-3 mb-4">
@@ -37,6 +37,7 @@ require __DIR__ . '/../includes/admin_header.php';
             <div class="kpi-value"><?= $stats['en_cours'] ?> <small>/ <?= $stats['actifs'] ?></small></div>
         </div>
     </div>
+    <?php if (peut($pdo, 'statistiques.voir')): ?>
     <div class="col-6 col-xl-3">
         <div class="glass kpi">
             <div class="kpi-label">Chiffre d'affaires de <?= e($mois) ?></div>
@@ -50,6 +51,7 @@ require __DIR__ . '/../includes/admin_header.php';
             <div class="meter" role="img" aria-label="<?= $stats['occupation'] ?> % des jours loués"><span style="width: <?= min(100, $stats['occupation']) ?>%"></span></div>
         </div>
     </div>
+    <?php endif; ?>
 </div>
 
 <div class="row g-4">
@@ -120,7 +122,7 @@ require __DIR__ . '/../includes/admin_header.php';
                         <?= $doc['date'] ? e(date('d/m/Y', strtotime($doc['date']))) : 'Non payée' ?>
                         <span class="cell-sub"><?= $doc['expire'] ? 'Expiré' : 'Dans ' . (int)ceil((strtotime($doc['date']) - strtotime('today')) / 86400) . ' j' ?></span>
                     </td>
-                    <td class="text-end"><a class="btn btn-sm btn-outline-light" href="<?= BASE_URL ?>/admin/vehicule.php?id=<?= (int)$v['id'] ?>">Mettre à jour</a></td>
+                    <td class="text-end"><?php if (peut($pdo, 'flotte.modifier')): ?><a class="btn btn-sm btn-outline-light" href="<?= BASE_URL ?>/admin/vehicule.php?id=<?= (int)$v['id'] ?>">Mettre à jour</a><?php endif; ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

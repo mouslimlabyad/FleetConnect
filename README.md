@@ -11,7 +11,7 @@ WampServer avec PHP 8.1+ et les extensions `pdo_mysql` et `mbstring` activées.
 ## Installation locale (Git Bash)
 1. Cloner le dépôt dans `C:\wamp64\www\fleetconnect`
 2. `bash database/install.sh` : crée la base, applique les migrations, charge les données de démo et génère `config/db.php` (`--prod` : sans démo)
-3. `bash database/create_admin.sh` : crée un compte super_admin (ou admin d'agence)
+3. `bash database/create_admin.sh` : crée un compte super_admin (ou gérant d'agence)
 4. Ouvrir `http://localhost/fleetconnect/`
 
 Données de démo du catalogue (12 véhicules, 2 agences) : `"$MYSQL" -h 127.0.0.1 -P 3309 -u root fleetconnect < database/seeds/demo_catalogue.sql`
@@ -27,11 +27,13 @@ Les règles du projet (codage, Git, sécurité, base de données, tests) sont da
 ```
 config/     configuration et connexion BDD
 includes/   header, footer, fonctions communes
-admin/      back-office (dark mode)
+admin/      espace agence : gérant et réception (dark mode)
+plateforme/ espace du super admin
 assets/     css, js, images
 uploads/    photos des véhicules (non versionné)
 database/   schéma SQL et migrations
 docs/       règles du projet, décisions, tests
+tests/      tests automatiques (base séparée) : bash tests/run.sh
 ```
 
 ## Règles de développement
@@ -42,11 +44,11 @@ docs/       règles du projet, décisions, tests
 - Commits : `feat:`, `fix:`, `docs:`, `refactor:`
 
 ## Authentification (Sprint 1)
-- Rôles : `client`, `agence_admin`, `super_admin`
+- Rôles : `client`, `agence_admin` (gérant ou réception, table `agence_membres`), `super_admin`
 - Mots de passe : `password_hash` (bcrypt), 8 à 72 caractères
 - Session : `session_regenerate_id` à la connexion, cookies HttpOnly + SameSite
 - Déconnexion : POST + jeton CSRF uniquement
-- Protéger une page : `require_login()` ou `require_role(ROLE_AGENCE, ROLE_SUPER)`
+- Protéger une page : `require_login()`, `require_admin_agence($pdo, 'droit')` (espace agence) ou `require_plateforme()`
 
 ## Sprints
 - [x] Sprint 0 : base de données, squelette, installation
@@ -71,7 +73,7 @@ docs/       règles du projet, décisions, tests
 - [x] Sprint 16 : application : connexion, réservation, suivi, alertes, compte (push au Sprint 17)
 - [x] Sprint 17 : notifications push, page confidentialité, préparation des stores (guide `docs/10-publication.md`)
 - [x] Sprint 18 : identité charbon, rouge et or partout ; voitures louées masquées du catalogue public
-- [ ] Sprint 19 : équipe de l'agence (gérant, réception), invitations par email, journal d'activité
+- [x] Sprint 19 : équipe de l'agence (gérant, réception), invitations par email, journal, espace plateforme, tests automatiques
 - [ ] Sprint 20 : locations au comptoir et blocage de dates dans le planning
 - [ ] Publication : comptes développeur, Firebase, builds EAS, fiches, revue (étapes de `docs/10-publication.md`)
 - [ ] Ensuite : paiement des abonnements des agences

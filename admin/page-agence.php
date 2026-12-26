@@ -1,7 +1,7 @@
 <?php
 /** The agency edits its public page (texts, contact, logo) and gets the link to share. */
 require_once __DIR__ . '/../config/config.php';
-$idAgence = require_admin_agence($pdo);
+$idAgence = require_admin_agence($pdo, 'page.modifier');
 $racine   = dirname(__DIR__);
 
 $stmt = $pdo->prepare('SELECT * FROM agences WHERE id = ?');
@@ -44,6 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($ancien && $ancien !== $nouveau) {
             supprimer_photo($ancien, $racine);
         }
+        journaliser($pdo, 'page.modifier', $idAgence, 'agence', $idAgence);
         flash('success', 'Page publique mise à jour.');
         redirect('admin/page-agence.php');
     }
