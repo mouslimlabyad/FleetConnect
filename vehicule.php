@@ -100,7 +100,7 @@ require __DIR__ . '/includes/header.php';
                         Total : <strong><?= money((float)$v['prix_jour'] * $nbJours) ?></strong>
                     </div>
                 <?php elseif ($disponible === false): ?>
-                    <div class="alert alert-danger py-2 mb-3"><span class="badge-busy">Occupée</span> Déjà réservé sur ces dates. Essayez une autre période.</div>
+                    <div class="alert alert-danger py-2 mb-3"><span class="badge-busy">Occupée</span> Pas libre à ces dates. Essayez une autre période.</div>
                 <?php endif; ?>
 
                 <?php if ($disponible !== false): ?>

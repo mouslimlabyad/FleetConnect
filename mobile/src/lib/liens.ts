@@ -7,7 +7,7 @@ export const SITE_URL = API_URL.replace(/\/api\/v1$/, '');
 
 /** 06… / 07… (Morocco) -> 2126…, as the website does for WhatsApp. */
 function numeroInternational(n: string): string {
-  const chiffres = n.replace(/[^\d]/g, '');
+  const chiffres = n.replace(/[^\d]/g, '').replace(/^00/, '');   // 00212… -> 212…
   return chiffres.startsWith('0') ? '212' + chiffres.slice(1) : chiffres;
 }
 

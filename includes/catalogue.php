@@ -131,6 +131,14 @@ function sql_voiture_sortie(string $alias, string $param, bool $enRetard = false
           AND NOT EXISTS (SELECT 1 FROM etats_des_lieux ret WHERE ret.id_reservation = rs.id AND ret.type = 'retour')$retard)";
 }
 
+/** SQL condition: this confirmed booking's car left, its return date is past and it is not back. $param = today, used once. */
+function sql_reservation_en_retard(string $alias, string $param): string
+{
+    return "($alias.statut_reservation = 'validee' AND $alias.date_fin < $param
+        AND EXISTS (SELECT 1 FROM etats_des_lieux dep WHERE dep.id_reservation = $alias.id AND dep.type = 'depart')
+        AND NOT EXISTS (SELECT 1 FROM etats_des_lieux ret WHERE ret.id_reservation = $alias.id AND ret.type = 'retour'))";
+}
+
 /**
  * SQL condition: the car is rented right now, either a confirmed booking covers today
  * or it has left and has not been checked back in yet (late return).
@@ -246,7 +254,7 @@ function vehicule_url(string $page, int $id, ?string $debut, ?string $fin): stri
 /** WhatsApp link (digits only), or null. */
 function whatsapp_url(?string $numero, string $message): ?string
 {
-    $digits = preg_replace('/\D+/', '', (string)$numero);
+    $digits = preg_replace('/^00/', '', preg_replace('/\D+/', '', (string)$numero));   // 00212... -> 212...
     if (preg_match('/^0[5-7]\d{8}$/', $digits)) {
         $digits = '212' . substr($digits, 1);          // Moroccan local number 06... -> 2126...
     }

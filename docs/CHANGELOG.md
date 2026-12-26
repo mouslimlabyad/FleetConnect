@@ -1,6 +1,18 @@
 # Changelog
 
 ## [Non publié]
+### Corrections du 26/12/2026 : retards, suppression de compte, sessions
+- Voiture en retard de retour : plus réservable (site, API, appli), visible « En retard » dans le planning et le tableau de bord, impossible à retirer du parc
+- Suppression de compte : refusée tant qu'une voiture n'est pas rendue ; le nom du conducteur, son CIN et son permis sont effacés des contrats
+- Demande jamais traitée dont les dates sont passées : elle ne compte plus dans la limite de 3, le client peut l'annuler, l'agence ne peut plus la confirmer
+- Voiture déjà remise au client : la réservation ne peut plus être annulée ; un retour avant la date prévue termine bien la location
+- Planning : une voiture rendue plus tôt puis relouée montre la nouvelle location
+- Réservations : au-delà de 200, les plus récentes restent visibles (avant, c'étaient les plus anciennes)
+- Site : changer ou réinitialiser le mot de passe, ou supprimer le compte, déconnecte les autres navigateurs
+- PHP et MySQL utilisent la même heure ; une adresse mal formée (`?debut[]=x`) ne provoque plus d'erreur ; message clair quand les photos sont trop lourdes ; numéros WhatsApp en 00212 acceptés
+- Appli : la connexion et l'inscription attendent la fin de l'ouverture de session ; une panne du serveur ou du réseau au démarrage ne déconnecte plus
+- Tests : `tests/regles.php`, lancé par `bash tests/run.sh`
+
 ### Sprint 19 : équipe de l'agence et rôles
 - Chaque employé a son compte, **gérant** ou **réception** ; les comptes agence existants deviennent gérants
 - Réception : demandes, planning, contrats, états des lieux, caution, flotte en lecture. Gérant seulement : voitures et prix, chiffre d'affaires et statistiques, page publique, abonnement, équipe, journal

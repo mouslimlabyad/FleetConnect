@@ -43,7 +43,12 @@ if (!defined('FC_API') && session_status() === PHP_SESSION_NONE) {
 
 date_default_timezone_set('Africa/Casablanca');
 
+// No form or link of the site sends lists (name[]=...): drop them, so a forged address cannot crash a page
+$_GET  = array_filter($_GET, 'is_string');
+$_POST = array_filter($_POST, 'is_string');
+
 require_once __DIR__ . '/db.php';
+$pdo->exec("SET time_zone = '" . date('P') . "'");   // MySQL and PHP agree on "now" and "today", whatever the server's clock
 require_once __DIR__ . '/schema_check.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/auth.php';
@@ -65,5 +70,6 @@ require_once __DIR__ . '/../includes/journal.php';
 
 // Agency staff: the account must still be active and its role is read again on every page (Sprint 19)
 if (!defined('FC_API')) {
+    verifier_session($pdo);
     verifier_session_staff($pdo);
 }

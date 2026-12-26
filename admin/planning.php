@@ -59,7 +59,7 @@ require __DIR__ . '/../includes/admin_header.php';
                         <?php else: ?>
                             <td colspan="<?= $n ?>" class="has-bar">
                                 <a class="bar bar-<?= e($b['statut_reservation']) ?>" href="<?= BASE_URL ?>/admin/reservation.php?id=<?= (int)$b['id'] ?>"
-                                   title="<?= e($b['client_nom'] . ', du ' . date('d/m', strtotime($b['date_debut'])) . ' au ' . date('d/m', strtotime($b['date_fin'])) . ' (' . STATUTS_AGENCE[$b['statut_reservation']] . ')') ?>">
+                                   title="<?= e($b['client_nom'] . ', du ' . date('d/m', strtotime($b['date_debut'])) . ' au ' . date('d/m', strtotime($b['date_fin'])) . ' (' . (STATUTS_AGENCE[$b['statut_reservation']] ?? 'En retard, pas encore rendue') . ')') ?>">
                                     <?= e($b['client_nom']) ?>
                                 </a>
                             </td>
@@ -73,6 +73,7 @@ require __DIR__ . '/../includes/admin_header.php';
     <ul class="planning-legend">
         <li><span class="bar bar-en_attente"></span> À traiter</li>
         <li><span class="bar bar-validee"></span> Confirmée</li>
+        <li><span class="bar bar-retard"></span> En retard, pas encore rendue</li>
         <li><span class="bar bar-terminee"></span> Terminée</li>
         <li><span class="legend-maint"></span> Maintenance</li>
     </ul>

@@ -84,7 +84,7 @@ function fichiers_multiples(?array $f): array
 /**
  * Record the check-in (depart) or check-out (retour) report.
  * Rules: depart only on a confirmed booking; retour only after depart; mileage cannot go backwards.
- * Saving the retour marks a started trip as returned (terminee) and updates the vehicle mileage.
+ * Saving the retour marks the trip as returned (terminee) and updates the vehicle mileage.
  *
  * @return string|null error message for the user, or null when saved
  */
@@ -142,8 +142,8 @@ function enregistrer_etat(PDO $pdo, int $idAgence, int $idAuteur, array $r, stri
         $pdo->prepare('UPDATE vehicules SET kilometrage = GREATEST(COALESCE(kilometrage, 0), ?) WHERE id = ? AND id_agence = ?')
             ->execute([$km, (int)$r['id_vehicule'], $idAgence]);
         if ($type === 'retour') {
-            $pdo->prepare("UPDATE reservations SET statut_reservation = 'terminee' WHERE id = ? AND id_agence = ? AND statut_reservation = 'validee' AND date_debut <= ?")
-                ->execute([(int)$r['id'], $idAgence, date('Y-m-d')]);
+            $pdo->prepare("UPDATE reservations SET statut_reservation = 'terminee' WHERE id = ? AND id_agence = ? AND statut_reservation = 'validee'")
+                ->execute([(int)$r['id'], $idAgence]);
         }
         $pdo->commit();
         journaliser($pdo, 'etat.' . $type, $idAgence, 'reservation', (int)$r['id'], null, $idAuteur);

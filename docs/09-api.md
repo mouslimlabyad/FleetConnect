@@ -135,7 +135,7 @@ Limites : 5 échecs de connexion par email et adresse IP sur 15 minutes (20 par 
 | DELETE | `/moi/appareils/{id}` | | `204`, déconnecte cet appareil |
 | DELETE | `/moi` | `password` | `204`, compte supprimé |
 
-**Suppression de compte** (obligatoire pour l'App Store, droit prévu par la loi 09-08) : refusée (`409 suppression_impossible`) tant qu'une demande est en attente ou qu'une location confirmée n'est pas terminée. Sinon nom, email, téléphone et mot de passe sont remplacés, notifications et jetons effacés, un email de confirmation part ; les agences gardent la trace anonyme des anciennes locations. La même action existe sur le site, dans « Mon compte ».
+**Suppression de compte** (obligatoire pour l'App Store, droit prévu par la loi 09-08) : refusée (`409 suppression_impossible`) tant qu'une demande est en attente qu'une location confirmée n'est pas terminée ou qu'une voiture partie n'est pas rendue. Sinon nom, email, téléphone et mot de passe sont remplacés, le nom du conducteur, son CIN et son permis sont effacés des contrats, notifications et jetons effacés, un email de confirmation part ; les agences gardent la trace anonyme des anciennes locations. La même action existe sur le site, dans « Mon compte ».
 
 ## Routes du Sprint 17 : notifications push (jeton obligatoire)
 

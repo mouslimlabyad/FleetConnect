@@ -44,7 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         login_reussi($pdo, $email);
         if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
             $upd = $pdo->prepare('UPDATE utilisateurs SET mot_de_passe = ? WHERE id = ?');
-            $upd->execute([password_hash($password, PASSWORD_DEFAULT), $user['id']]);
+            $user['mot_de_passe'] = password_hash($password, PASSWORD_DEFAULT);
+            $upd->execute([$user['mot_de_passe'], $user['id']]);
         }
         $returnUrl = pull_return_url();          // read before the session id changes
         login_user($user);

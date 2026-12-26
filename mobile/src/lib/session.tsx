@@ -39,6 +39,7 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
   const [pret, setPret] = useState(false);
   const [utilisateur, setUtilisateur] = useState<Utilisateur | null>(null);
   const [nonLues, setNonLues] = useState(0);
+  const [aReprendre, setAReprendre] = useState(false);   // a saved token could not be checked yet
   const jeton = useRef<string | null>(null);
 
   const oublier = useCallback(async () => {
@@ -49,10 +50,12 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
   }, []);
 
   const api = useCallback(async <T, M = Record<string, unknown>>(chemin: string, options: { methode?: string; corps?: unknown } = {}) => {
+    const utilise = jeton.current;
     try {
-      return await appelApi<T, M>(chemin, { ...options, jeton: jeton.current });
+      return await appelApi<T, M>(chemin, { ...options, jeton: utilise });
     } catch (e) {
-      if (e instanceof ErreurApi && e.statut === 401 && jeton.current) await oublier();
+      // Only if this token is still the current one: a late answer must not undo a newer sign-in
+      if (e instanceof ErreurApi && e.statut === 401 && utilise && jeton.current === utilise) await oublier();
       throw e;
     }
   }, [oublier]);
@@ -81,34 +84,52 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
             await rafraichirMoi();
             rafraichirNonLues();
             activerPush(api, false);
-          } catch (e) {
-            // Offline at start-up: stay signed in, the next call will tell
-            if (!(e instanceof ErreurApi) || e.code !== 'reseau') await oublier();
+          } catch {
+            // A refused token (401) was already forgotten by api(). Offline or server down: keep it and try again
+            if (jeton.current) setAReprendre(true);
           }
         }
       } finally {
         setPret(true);
       }
     })();
-  }, [oublier, rafraichirMoi, rafraichirNonLues, api]);
+  }, [rafraichirMoi, rafraichirNonLues, api]);
+
+  // The start-up check could not reach the server: try again every 5 seconds until it answers
+  useEffect(() => {
+    if (!aReprendre) return;
+    if (utilisateur) { setAReprendre(false); return; }
+    const minuterie = setInterval(async () => {
+      try {
+        await rafraichirMoi();
+        rafraichirNonLues();
+        activerPush(api, false);
+        setAReprendre(false);
+      } catch {
+        if (!jeton.current) setAReprendre(false);
+      }
+    }, 5000);
+    return () => clearInterval(minuterie);
+  }, [aReprendre, utilisateur, rafraichirMoi, rafraichirNonLues, api]);
 
   // A notification arrives while the app is open: update the badge
   useEffect(() => ecouterNotifications(() => { rafraichirNonLues(); }), [rafraichirNonLues]);
 
   const ouvrir = useCallback(async (r: ReponseJeton) => {
     jeton.current = r.jeton;
-    await coffre.ecrire(r.jeton);
+    // Storage refused: signed in until the app closes, rather than an error after a successful sign-in
+    try { await coffre.ecrire(r.jeton); } catch { /* nothing saved */ }
     setUtilisateur(r.utilisateur);
     rafraichirNonLues();
     activerPush(api, false);
   }, [rafraichirNonLues, api]);
 
   const connexion = useCallback(async (email: string, password: string) => {
-    ouvrir((await appelApi<ReponseJeton>('/auth/connexion', { methode: 'POST', corps: { email, password, appareil: nomAppareil() } })).data);
+    await ouvrir((await appelApi<ReponseJeton>('/auth/connexion', { methode: 'POST', corps: { email, password, appareil: nomAppareil() } })).data);
   }, [ouvrir]);
 
   const inscription = useCallback(async (champs: { nom: string; email: string; telephone: string; password: string; password_confirm: string }) => {
-    ouvrir((await appelApi<ReponseJeton>('/auth/inscription', { methode: 'POST', corps: { ...champs, appareil: nomAppareil() } })).data);
+    await ouvrir((await appelApi<ReponseJeton>('/auth/inscription', { methode: 'POST', corps: { ...champs, appareil: nomAppareil() } })).data);
   }, [ouvrir]);
 
   const deconnexion = useCallback(async () => {
