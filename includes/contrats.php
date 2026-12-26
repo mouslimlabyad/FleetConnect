@@ -38,11 +38,11 @@ function reservation_agence(PDO $pdo, int $idAgence, int $idResa): ?array
     $stmt = $pdo->prepare(
         "SELECT r.*, v.marque, v.modele, v.immatriculation, v.carburant AS v_carburant, v.boite_vitesse, v.caution AS v_caution,
                 v.kilometrage AS v_kilometrage, v.prix_jour,
-                u.nom AS client_nom, u.email AS client_email, u.telephone AS client_tel,
+                COALESCE(u.nom, r.client_nom) AS client_nom, u.email AS client_email, COALESCE(u.telephone, r.client_tel) AS client_tel,
                 a.nom AS agence_nom, a.adresse AS agence_adresse, a.ville AS agence_ville, a.telephone AS agence_tel, a.email AS agence_email
          FROM reservations r
          JOIN vehicules v    ON v.id = r.id_vehicule
-         JOIN utilisateurs u ON u.id = r.id_utilisateur
+         LEFT JOIN utilisateurs u ON u.id = r.id_utilisateur
          JOIN agences a      ON a.id = r.id_agence
          WHERE r.id = ? AND r.id_agence = ?"
     );

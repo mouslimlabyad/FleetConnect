@@ -18,6 +18,10 @@ require __DIR__ . '/../includes/admin_header.php';
         <h1>Planning de la flotte</h1>
         <p class="num">Du <?= e($debut->format('d/m/Y')) ?> au <?= e(end($p['jours'])->format('d/m/Y')) ?></p>
     </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-primary" href="<?= BASE_URL ?>/admin/location-nouvelle.php">Nouvelle location</a>
+        <a class="btn btn-sm btn-outline-light" href="<?= BASE_URL ?>/admin/blocage.php">Bloquer des dates</a>
+    </div>
     <nav class="d-flex flex-wrap gap-2" aria-label="Changer de période">
         <a class="btn btn-sm btn-outline-light" href="<?= e($lien($debut->modify('-' . PLANNING_JOURS . ' days'))) ?>">Période précédente</a>
         <a class="btn btn-sm btn-outline-light" href="<?= BASE_URL ?>/admin/planning.php">Aujourd'hui</a>
@@ -53,9 +57,19 @@ require __DIR__ . '/../includes/admin_header.php';
                         <?php if (peut($pdo, 'flotte.modifier')): ?><a href="<?= BASE_URL ?>/admin/vehicule.php?id=<?= (int)$v['id'] ?>"><?= e($v['marque'] . ' ' . $v['modele']) ?></a><?php else: ?><strong><?= e($v['marque'] . ' ' . $v['modele']) ?></strong><?php endif; ?>
                         <span class="cell-sub"><?= e($v['immatriculation']) ?><?= $v['statut'] === 'maintenance' ? ', maintenance' : '' ?></span>
                     </th>
-                    <?php foreach (planning_segments($p['cases'][(int)$v['id']]) as [$b, $n]): ?>
+                    <?php $k = 0; foreach (planning_segments($p['cases'][(int)$v['id']]) as [$b, $n]): $iso = $p['jours'][$k]->format('Y-m-d'); $k += $n; ?>
                         <?php if ($b === null): ?>
-                            <?php for ($i = 0; $i < $n; $i++): ?><td class="<?= $v['statut'] === 'maintenance' ? 'is-maint' : '' ?>"></td><?php endfor; ?>
+                            <td class="<?= $v['statut'] === 'maintenance' ? 'is-maint' : '' ?>">
+                                <?php if ($iso >= $today): // same actions as the buttons above, so out of the keyboard path ?>
+                                    <a class="case-libre" tabindex="-1" href="<?= BASE_URL ?>/admin/<?= $v['statut'] === 'actif' ? 'location-nouvelle' : 'blocage' ?>.php?vehicule=<?= (int)$v['id'] ?>&amp;debut=<?= $iso ?>"
+                                       title="<?= $v['statut'] === 'actif' ? 'Nouvelle location ou dates bloquées' : 'Bloquer des dates' ?>, <?= e(date('d/m', strtotime($iso))) ?>"><span class="visually-hidden">Libre le <?= e(date('d/m', strtotime($iso))) ?></span></a>
+                                <?php endif; ?>
+                            </td>
+                        <?php elseif ($b['statut_reservation'] === 'blocage'): ?>
+                            <td colspan="<?= $n ?>" class="has-bar">
+                                <a class="bar bar-blocage" href="<?= BASE_URL ?>/admin/blocage.php?id=<?= (int)$b['id'] ?>"
+                                   title="<?= e('Bloquée ' . periode_libelle($b['date_debut'], $b['date_fin']) . ' (' . MOTIFS_BLOCAGE[$b['motif']] . ')') ?>"><?= e(MOTIFS_BLOCAGE[$b['motif']]) ?></a>
+                            </td>
                         <?php else: ?>
                             <td colspan="<?= $n ?>" class="has-bar">
                                 <a class="bar bar-<?= e($b['statut_reservation']) ?>" href="<?= BASE_URL ?>/admin/reservation.php?id=<?= (int)$b['id'] ?>"
@@ -75,6 +89,7 @@ require __DIR__ . '/../includes/admin_header.php';
         <li><span class="bar bar-validee"></span> Confirmée</li>
         <li><span class="bar bar-retard"></span> En retard, pas encore rendue</li>
         <li><span class="bar bar-terminee"></span> Terminée</li>
+        <li><span class="bar bar-blocage"></span> Dates bloquées</li>
         <li><span class="legend-maint"></span> Maintenance</li>
     </ul>
     <?php endif; ?>

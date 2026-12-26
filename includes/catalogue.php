@@ -131,6 +131,16 @@ function sql_voiture_sortie(string $alias, string $param, bool $enRetard = false
           AND NOT EXISTS (SELECT 1 FROM etats_des_lieux ret WHERE ret.id_reservation = rs.id AND ret.type = 'retour')$retard)";
 }
 
+/**
+ * SQL condition: the agency blocked this car on a day between $debut and $fin (placeholders, each used once).
+ * $alias is the vehicles table alias.
+ */
+function sql_voiture_bloquee(string $alias, string $debut, string $fin): string
+{
+    return "EXISTS (SELECT 1 FROM vehicule_blocages vb
+        WHERE vb.id_vehicule = $alias.id AND vb.date_debut <= $fin AND vb.date_fin >= $debut)";
+}
+
 /** SQL condition: this confirmed booking's car left, its return date is past and it is not back. $param = today, used once. */
 function sql_reservation_en_retard(string $alias, string $param): string
 {
@@ -156,7 +166,7 @@ function sql_voiture_louee_maintenant(string $alias, string $param): string
 
 /**
  * Search active vehicles of visible agencies.
- * With a period: only vehicles with no pending/validated reservation overlapping it.
+ * With a period: only vehicles with no pending/validated reservation and no blocked date overlapping it.
  * Returns ['vehicules' => [...], 'total' => int, 'pages' => int, 'page' => int].
  */
 function rechercher_vehicules(PDO $pdo, array $f): array
@@ -180,13 +190,18 @@ function rechercher_vehicules(PDO $pdo, array $f): array
               AND r.date_fin   >= :debut)";
         $params[':debut'] = $f['debut'];
         $params[':fin']   = $f['fin'];
+        $where[] = 'NOT ' . sql_voiture_bloquee('v', ':bloc_debut', ':bloc_fin');
+        $params[':bloc_debut'] = $f['debut'];
+        $params[':bloc_fin']   = $f['fin'];
         // A car that left and is late coming back: its return date is unknown
         $where[] = 'NOT ' . sql_voiture_sortie('v', ':auj_retard', true);
         $params[':auj_retard'] = date('Y-m-d');
     } else {
-        // No dates: the catalogue shows what can be taken now, so a car rented today is hidden
+        // No dates: the catalogue shows what can be taken now, so a car rented or blocked today is hidden
         $where[] = 'NOT ' . sql_voiture_louee_maintenant('v', ':auj');
         $params[':auj'] = date('Y-m-d');
+        $where[] = 'NOT ' . sql_voiture_bloquee('v', ':bloc_debut', ':bloc_fin');
+        $params[':bloc_debut'] = $params[':bloc_fin'] = date('Y-m-d');
     }
 
     $from = 'FROM vehicules v JOIN agences a ON a.id = v.id_agence WHERE ' . implode(' AND ', $where);

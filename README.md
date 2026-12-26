@@ -74,6 +74,6 @@ tests/      tests automatiques (base séparée) : bash tests/run.sh
 - [x] Sprint 17 : notifications push, page confidentialité, préparation des stores (guide `docs/10-publication.md`)
 - [x] Sprint 18 : identité charbon, rouge et or partout ; voitures louées masquées du catalogue public
 - [x] Sprint 19 : équipe de l'agence (gérant, réception), invitations par email, journal, espace plateforme, tests automatiques
-- [ ] Sprint 20 : locations au comptoir et blocage de dates dans le planning
+- [x] Sprint 20 : locations au comptoir et blocage de dates dans le planning
 - [ ] Publication : comptes développeur, Firebase, builds EAS, fiches, revue (étapes de `docs/10-publication.md`)
 - [ ] Ensuite : paiement des abonnements des agences

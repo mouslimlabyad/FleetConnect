@@ -1,6 +1,16 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 20 : locations au comptoir et dates bloquées
+- « Nouvelle location » (Réservations, Planning, ou clic sur une case libre) : client sans compte, nom et téléphone, location confirmée tout de suite, puis contrat, caution et états des lieux comme d'habitude
+- Prix calculé automatiquement ; seul le gérant peut accorder un autre prix, à la saisie ou plus tard sur le dossier
+- « Bloquer des dates » : une voiture, du premier au dernier jour, avec un motif visible seulement par l'agence ; un clic dans le planning pour retirer le blocage
+- Les dates bloquées comptent partout : catalogue, fiche voiture, réservation, API, appli, comptoir
+- Une location au comptoir peut être annulée le jour même, tant que la voiture n'est pas partie
+- Statistiques : les locations au comptoir comptent dans le chiffre d'affaires et les jours loués ; les demandes et le taux d'acceptation concernent seulement le site et l'appli ; colonne « Origine » dans l'export
+- Migration `009` : `reservations.origine`, `client_nom`, `client_tel`, `id_utilisateur` facultatif ; table `vehicule_blocages`
+- Tests : `tests/sprint20.php`
+
 ### Corrections du 26/12/2026 : retards, suppression de compte, sessions
 - Voiture en retard de retour : plus réservable (site, API, appli), visible « En retard » dans le planning et le tableau de bord, impossible à retirer du parc
 - Suppression de compte : refusée tant qu'une voiture n'est pas rendue ; le nom du conducteur, son CIN et son permis sont effacés des contrats

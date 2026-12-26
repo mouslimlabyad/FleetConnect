@@ -55,7 +55,7 @@ echo "3. Scenarios"
 SERVEUR=$!
 sleep 1
 CODE=0
-for t in sprint19 regles; do
+for t in sprint19 regles sprint20; do
   echo; echo "== $t"
   "$PHP" "tests/$t.php" "http://127.0.0.1:$WEB" "$TMP" || CODE=1
 done

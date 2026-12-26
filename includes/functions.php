@@ -97,8 +97,8 @@ function nb_jours(string $debut, string $fin): int
 
 /**
  * Is the vehicle free for the given dates?
- * A vehicle is busy if a pending or validated reservation overlaps, or if it left and is late
- * coming back (its return date is unknown). Same rule as rechercher_vehicules().
+ * A vehicle is busy if a pending or validated reservation overlaps, if the agency blocked one of the dates,
+ * or if it left and is late coming back (its return date is unknown). Same rule as rechercher_vehicules().
  */
 function vehicule_disponible(PDO $pdo, int $idVehicule, string $debut, string $fin): bool
 {
@@ -110,8 +110,9 @@ function vehicule_disponible(PDO $pdo, int $idVehicule, string $debut, string $f
                       AND r.statut_reservation IN ('en_attente','validee')
                       AND r.date_debut <= :fin
                       AND r.date_fin   >= :debut)
+                   OR " . sql_voiture_bloquee('v', ':bloc_debut', ':bloc_fin') . "
                    OR " . sql_voiture_sortie('v', ':auj_retard', true) . ')';
     $stmt = $pdo->prepare($sql);
-    $stmt->execute([':id' => $idVehicule, ':debut' => $debut, ':fin' => $fin, ':auj_retard' => date('Y-m-d')]);
+    $stmt->execute([':id' => $idVehicule, ':debut' => $debut, ':fin' => $fin, ':bloc_debut' => $debut, ':bloc_fin' => $fin, ':auj_retard' => date('Y-m-d')]);
     return (int)$stmt->fetchColumn() === 0;
 }
