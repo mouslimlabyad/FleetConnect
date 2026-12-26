@@ -70,7 +70,9 @@ route('POST', '/auth/mot-de-passe-oublie', function () use ($pdo) {
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         api_erreur(422, 'validation', 'Entrez une adresse email valide.', ['email' => 'Adresse email invalide.']);
     }
+    $debut = microtime(true);
     demander_reinitialisation($pdo, $email);
+    egaliser_duree($debut);
     api_json(['message' => 'Si un compte existe avec cet email, un lien vient d\'être envoyé. Il est valable 1 heure.'], 202);
 });
 

@@ -19,7 +19,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $erreur = 'Entrez une adresse email valide.';
     } else {
+        $debut = microtime(true);
         demander_reinitialisation($pdo, $email);
+        egaliser_duree($debut);
         $envoye = true;
     }
 }

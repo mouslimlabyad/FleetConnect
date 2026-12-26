@@ -24,9 +24,7 @@ $vide   = '<span class="blank"></span>';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>Contrat <?= e($numero) ?></title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="<?= BASE_URL ?>/assets/vendor/polices/polices.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/css/contrat.css" rel="stylesheet">
 </head>
 <body>

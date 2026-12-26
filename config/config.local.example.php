@@ -11,8 +11,15 @@ return [
     'confidentialite' => ['contact' => 'contact@votre-domaine.ma', 'cndp' => ''],   // shown on politique-confidentialite.php
     'push'     => ['actif' => true, 'jeton_acces' => ''],   // notifications on the phones; jeton_acces only if 'Enhanced security' is on in expo.dev
     'mail'     => [
-        'transport' => 'mail',                     // 'mail' (PHP mail() of the host), 'fichier' (storage/emails, for tests) or 'aucun'
+        'transport' => 'smtp',                     // 'smtp' (recommended), 'mail' (PHP mail() of the host), 'fichier' (storage/emails, for tests) or 'aucun'
         'from'      => 'no-reply@votre-domaine.ma', // an address of YOUR domain, or the host may reject the emails
         'from_nom'  => 'FleetConnect',
+        'smtp'      => [                           // given by the host, page 'Email accounts'
+            'serveur'      => 'mail.votre-domaine.ma',
+            'port'         => 587,                 // 587 with 'tls', 465 with 'ssl'
+            'chiffrement'  => 'tls',
+            'utilisateur'  => 'no-reply@votre-domaine.ma',
+            'mot_de_passe' => '',                  // password of this mailbox; this file is never sent to GitHub
+        ],
     ],
 ];
