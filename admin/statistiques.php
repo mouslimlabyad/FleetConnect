@@ -119,7 +119,7 @@ $moisCourant = date('Y-m');
     </section>
     <section class="col-xl-4" aria-labelledby="t-demandes">
         <div class="glass glass-pad mb-4">
-            <h2 class="glass-title" id="t-demandes">Demandes</h2>
+            <h2 class="glass-title" id="t-demandes">Demandes en ligne</h2>
             <dl class="stats-dl">
                 <div><dt>Taux d'acceptation</dt><dd class="num"><?= pourcent($s['acceptation']) ?></dd></div>
                 <div><dt>Confirmées ou terminées</dt><dd class="num"><?= $s['demandes']['acceptees'] ?></dd></div>

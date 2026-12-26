@@ -51,7 +51,7 @@ Un `super_admin` est le seul à pouvoir voir plusieurs agences, en lecture seule
 - Montants en `DECIMAL`, affichés avec `money()` (MAD).
 - Dates au format `Y-m-d`. **`date_fin` est inclusive** (10 → 12 = 3 jours, `nb_jours()`).
 - Fuseau horaire : `Africa/Casablanca`.
-- La disponibilité d'un véhicule est **calculée** (`vehicule_disponible()`), jamais stockée.
+- La disponibilité d'un véhicule est **calculée** (`vehicule_disponible()` : réservations, dates bloquées, retards), jamais stockée.
 - Le prix total d'une réservation est **figé** à la création (`prix_total`, `nb_jours`).
 - La réservation (vérification + insertion) se fait dans **une transaction** pour éviter les doubles réservations.
 

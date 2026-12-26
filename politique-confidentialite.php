@@ -22,6 +22,7 @@ require __DIR__ . '/includes/header.php';
         <li><strong>Votre compte</strong> : nom, email, téléphone (facultatif), mot de passe enregistré sous forme chiffrée (personne ne peut le relire).</li>
         <li><strong>Vos réservations</strong> : voiture, dates, prix, statut, messages de l'agence.</li>
         <li><strong>Au départ de la location</strong>, saisis par l'agence : nom du conducteur, numéros de permis et de pièce d'identité (jamais de copie scannée), état des lieux et photos de la voiture.</li>
+        <li><strong>Si vous louez au comptoir ou par téléphone</strong>, sans compte : votre nom et votre téléphone, saisis par l'agence.</li>
         <li><strong>Sécurité</strong> : adresse IP des tentatives de connexion pendant 15 minutes, pour bloquer les attaques ; appareils connectés à votre compte.</li>
         <li><strong>Application mobile</strong> : un jeton de connexion propre à votre téléphone et, si vous les acceptez, un identifiant de notifications. Pas de géolocalisation, pas de contacts, pas de publicité, pas d'outil de suivi.</li>
     </ul>

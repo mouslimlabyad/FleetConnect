@@ -19,7 +19,7 @@
 - Le script `install.sh --reset` efface tout : réservé au développement.
 
 ## Règle multi-agences
-Toute table qui contient des données d'une agence porte `id_agence` : `vehicules`, `reservations`, `utilisateurs` (admins). Toute requête du back-office filtre dessus (voir `01-regles-de-codage.md`).
+Toute table qui contient des données d'une agence porte `id_agence` : `vehicules`, `reservations`, `vehicule_blocages`, `utilisateurs` (admins). Toute requête du back-office filtre dessus (voir `01-regles-de-codage.md`).
 
 ## Valeurs des statuts
 **`utilisateurs.role`**
@@ -46,6 +46,10 @@ Toute table qui contient des données d'une agence porte `id_agence` : `vehicule
 | `en_attente` | oui |
 | `validee` | oui |
 | `refusee`, `annulee`, `terminee` | non |
+
+**`reservations.origine`** (Sprint 20) : `en_ligne` (`id_utilisateur` rempli) ou `comptoir` (`id_utilisateur` vide, `client_nom` et `client_tel` saisis par l'agence). Une requête du back-office fait donc un `LEFT JOIN utilisateurs` avec `COALESCE(u.nom, r.client_nom)`.
+
+**`vehicule_blocages`** (Sprint 20) : dates où une voiture n'est pas louable, `date_fin` incluse. Retirer un blocage supprime la ligne ; le journal garde la trace.
 
 **`agences.statut_abonnement`** : `essai`, `actif`, `suspendu`, `expire`. Seules les agences `essai` ou `actif` apparaissent dans le catalogue public.
 

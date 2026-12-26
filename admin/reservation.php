@@ -13,8 +13,13 @@ if (!$r) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
+    if (($_POST['section'] ?? '') === 'prix' && !peut($pdo, 'reservations.prix')) {
+        flash('danger', 'Seul le gérant peut changer le prix.');
+        redirect('admin/reservation.php?id=' . (int)$r['id']);
+    }
     $section = (string)($_POST['section'] ?? '');
     $erreur  = match ($section) {
+        'prix'       => maj_prix_comptoir($pdo, $idAgence, $r, (string)($_POST['prix_total'] ?? '')),
         'conducteur' => maj_conducteur($pdo, $idAgence, (int)$r['id'], $_POST),
         'caution'    => maj_caution($pdo, $idAgence, $r, (string)($_POST['action'] ?? ''), $_POST),
         'depart', 'retour' => enregistrer_etat($pdo, $idAgence, (int)current_user()['id'], $r, $section, $_POST,
@@ -22,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         default      => 'Action inconnue.',
     };
     $succes = [
+        'prix'       => 'Prix de la location mis à jour.',
         'conducteur' => 'Conducteur enregistré sur le contrat.',
         'caution'    => 'Caution mise à jour.',
         'depart'     => 'État des lieux de départ enregistré.',
@@ -102,18 +108,26 @@ $afficherEtat = function (array $e): void { ?>
 
 <div class="row g-4">
     <div class="col-xl-4">
-        <section class="glass glass-pad mb-4">
+        <section class="glass glass-pad mb-4" id="prix">
             <h2 class="glass-title">Location</h2>
-            <p class="mb-1"><span class="status status-<?= e($r['statut_reservation']) ?>"><?= e(STATUTS_AGENCE[$r['statut_reservation']]) ?></span></p>
+            <p class="mb-1"><span class="status status-<?= e($r['statut_reservation']) ?>"><?= e(STATUTS_AGENCE[$r['statut_reservation']]) ?></span><?php if ($r['origine'] === 'comptoir'): ?> <span class="tag-comptoir">Comptoir</span><?php endif; ?></p>
             <p class="h5 mt-3 mb-0"><?= e($r['marque'] . ' ' . $r['modele']) ?></p>
             <p class="text-secondary"><?= e($r['immatriculation']) ?></p>
             <p class="num mb-1">Du <?= e(date('d/m/Y', strtotime($r['date_debut']))) ?> au <?= e(date('d/m/Y', strtotime($r['date_fin']))) ?> (<?= (int)$r['nb_jours'] ?> j)</p>
             <p class="kpi-value mb-0"><?= e(money((float)$r['prix_total'])) ?></p>
+            <?php if ($r['origine'] === 'comptoir' && $r['statut_reservation'] === 'validee' && peut($pdo, 'reservations.prix')): ?>
+                <form method="post" class="d-flex flex-wrap gap-2 align-items-end mt-3">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="section" value="prix">
+                    <div><label class="form-label" for="prix_total">Prix total (MAD)</label><input class="form-control" id="prix_total" name="prix_total" inputmode="decimal" size="8" required value="<?= e(prix_champ($r['prix_total'])) ?>"></div>
+                    <button class="btn btn-outline-light" type="submit">Changer le prix</button>
+                </form>
+            <?php endif; ?>
         </section>
         <section class="glass glass-pad">
             <h2 class="glass-title">Client</h2>
             <p class="mb-1"><?= e($r['client_nom']) ?></p>
-            <p class="text-secondary mb-0"><?= e($r['client_email']) ?><?= $r['client_tel'] ? '<br>' . e($r['client_tel']) : '' ?></p>
+            <p class="text-secondary mb-0"><?= implode('<br>', array_map('e', array_filter([$r['client_email'], $r['client_tel']]))) ?></p>
         </section>
     </div>
 
