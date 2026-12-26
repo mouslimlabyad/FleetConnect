@@ -17,11 +17,11 @@ function notifier(PDO $pdo, int $idUtilisateur, string $message, ?string $lien =
     }
 }
 
-/** Notify every admin of an agency. */
+/** Notify every active member of an agency (managers and reception). */
 function notifier_agence(PDO $pdo, int $idAgence, string $message, ?string $lien = null): void
 {
     try {
-        $stmt = $pdo->prepare("SELECT id FROM utilisateurs WHERE role = 'agence_admin' AND id_agence = ?");
+        $stmt = $pdo->prepare("SELECT id_utilisateur FROM agence_membres WHERE id_agence = ? AND actif = 1 AND accepte_at IS NOT NULL");
         $stmt->execute([$idAgence]);
         foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $id) {
             notifier($pdo, (int)$id, $message, $lien);

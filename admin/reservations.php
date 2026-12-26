@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/config.php';
-$idAgence = require_admin_agence($pdo);
+$idAgence = require_admin_agence($pdo, 'reservations.gerer');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();

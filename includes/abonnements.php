@@ -59,7 +59,7 @@ function agence_abonnement(PDO $pdo, int $idAgence): ?array
 
 function plans_actifs(PDO $pdo): array
 {
-    return $pdo->query('SELECT id, nom, prix_mensuel, max_vehicules, description FROM plans WHERE actif = 1 ORDER BY prix_mensuel')->fetchAll();
+    return $pdo->query('SELECT id, nom, prix_mensuel, max_vehicules, max_membres, description FROM plans WHERE actif = 1 ORDER BY prix_mensuel')->fetchAll();
 }
 
 /** Valid Y-m-d date or null (empty); false when the text is not a date. */
@@ -126,6 +126,7 @@ function modifier_abonnement(PDO $pdo, int $idAgence, array $in, int $idAuteur):
         error_log('modifier_abonnement: ' . $e->getMessage());
         return "Impossible d'enregistrer. Réessayez.";
     }
+    journaliser($pdo, 'abonnement.modifier', $idAgence, 'agence', $idAgence, 'Statut : ' . ABONNEMENT_STATUTS[$statut], $idAuteur);
     return null;
 }
 
@@ -149,8 +150,9 @@ function agences_abonnements(PDO $pdo): array
 {
     $rows = $pdo->query(
         "SELECT a.id, a.nom, a.ville, a.statut_abonnement, a.fin_essai, a.fin_abonnement, a.id_plan,
-                p.nom AS plan_nom, p.prix_mensuel, p.max_vehicules,
-                (SELECT COUNT(*) FROM vehicules v WHERE v.id_agence = a.id AND v.statut <> 'archive') AS utilises
+                p.nom AS plan_nom, p.prix_mensuel, p.max_vehicules, p.max_membres,
+                (SELECT COUNT(*) FROM vehicules v WHERE v.id_agence = a.id AND v.statut <> 'archive') AS utilises,
+                (SELECT COUNT(*) FROM agence_membres m WHERE m.id_agence = a.id AND m.actif = 1) AS membres
          FROM agences a LEFT JOIN plans p ON p.id = a.id_plan ORDER BY a.nom"
     )->fetchAll();
     foreach ($rows as &$r) {
@@ -168,7 +170,7 @@ function exiger_abonnement_pour_ecrire(PDO $pdo, int $idAgence): void
     $a = agence_abonnement($pdo, $idAgence);
     if ($a === null || !$a['etat']['en_cours']) {
         flash('danger', "Votre abonnement n'est plus en cours : l'espace agence est en lecture seule. Contactez " . APP_VENDOR . '.');
-        redirect('admin/abonnement.php');
+        redirect(peut($pdo, 'abonnement.voir') ? 'admin/abonnement.php' : 'admin/index.php');
     }
 }
 
@@ -183,8 +185,9 @@ function slugifier(string $texte): string
 }
 
 /**
- * super_admin: create an agency (trial) and its first admin account in one transaction.
- * Returns [new agency id, null] or [null, error message].
+ * super_admin: create an agency (trial) and invite its first manager, in one transaction.
+ * The manager chooses their own password from the emailed link (Sprint 19).
+ * Returns [new agency id, null, email sent?] or [null, error message, false].
  */
 function creer_agence(PDO $pdo, array $in, int $idAuteur): array
 {
@@ -198,26 +201,21 @@ function creer_agence(PDO $pdo, array $in, int $idAuteur): array
     $essai    = filter_var($in['jours_essai'] ?? 30, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 365]]);
     $gNom     = trim((string)($in['gerant_nom'] ?? ''));
     $gEmail   = strtolower(trim((string)($in['gerant_email'] ?? '')));
-    $gPass    = (string)($in['gerant_password'] ?? '');
 
-    if (mb_strlen($nom) < 2 || mb_strlen($nom) > 120)      return [null, "Nom de l'agence : 2 à 120 caractères."];
-    if (mb_strlen($ville) < 2 || mb_strlen($ville) > 80)   return [null, 'Ville : 2 à 80 caractères.'];
-    if (mb_strlen($adresse) > 255)                          return [null, 'Adresse trop longue.'];
+    if (mb_strlen($nom) < 2 || mb_strlen($nom) > 120)      return [null, "Nom de l'agence : 2 à 120 caractères.", false];
+    if (mb_strlen($ville) < 2 || mb_strlen($ville) > 80)   return [null, 'Ville : 2 à 80 caractères.', false];
+    if (mb_strlen($adresse) > 255)                          return [null, 'Adresse trop longue.', false];
     foreach (['Téléphone' => $tel, 'WhatsApp' => $wa] as $label => $v) {
-        if ($v !== '' && !preg_match('/^\+?[0-9 ]{8,20}$/', $v)) return [null, "$label invalide."];
+        if ($v !== '' && !preg_match('/^\+?[0-9 ]{8,20}$/', $v)) return [null, "$label invalide.", false];
     }
-    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) return [null, "Email de l'agence invalide."];
-    if ($essai === false)                                   return [null, "Durée d'essai : 0 à 365 jours."];
-    if (mb_strlen($gNom) < 2 || mb_strlen($gNom) > 120)    return [null, 'Nom du gérant : 2 à 120 caractères.'];
-    if (!filter_var($gEmail, FILTER_VALIDATE_EMAIL) || strlen($gEmail) > 150) return [null, 'Email du gérant invalide.'];
-    if (strlen($gPass) < 8 || strlen($gPass) > 72)          return [null, 'Mot de passe provisoire : 8 à 72 caractères.'];
+    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) return [null, "Email de l'agence invalide.", false];
+    if ($essai === false)                                   return [null, "Durée d'essai : 0 à 365 jours.", false];
+    [$gerant, $errGerant] = valider_invitation($pdo, ['nom' => $gNom, 'email' => $gEmail, 'role' => 'gerant']);
+    if ($errGerant !== null)                                return [null, 'Gérant : ' . $errGerant, false];
 
     $stmt = $pdo->prepare('SELECT COUNT(*) FROM plans WHERE id = ? AND actif = 1');
     $stmt->execute([$idPlan ?: 0]);
-    if (!$idPlan || !(int)$stmt->fetchColumn())             return [null, 'Choisissez une offre.'];
-    $stmt = $pdo->prepare('SELECT COUNT(*) FROM utilisateurs WHERE email = ?');
-    $stmt->execute([$gEmail]);
-    if ((int)$stmt->fetchColumn())                          return [null, 'Un compte existe déjà avec cet email de gérant.'];
+    if (!$idPlan || !(int)$stmt->fetchColumn())             return [null, 'Choisissez une offre.', false];
 
     // Unique slug: atlas-auto-location, atlas-auto-location-2, ...
     $base = slugifier($nom);
@@ -236,15 +234,16 @@ function creer_agence(PDO $pdo, array $in, int $idAuteur): array
         $pdo->prepare('INSERT INTO agences (nom, slug, ville, adresse, telephone, whatsapp, email, id_plan, statut_abonnement, fin_essai) VALUES (?,?,?,?,?,?,?,?,?,?)')
             ->execute([$nom, $slug, $ville, $adresse ?: null, $tel ?: null, $wa ?: null, $email ?: null, $idPlan, $statut, $finEssai]);
         $id = (int)$pdo->lastInsertId();
-        $pdo->prepare("INSERT INTO utilisateurs (id_agence, nom, email, mot_de_passe, role) VALUES (?, ?, ?, ?, 'agence_admin')")
-            ->execute([$id, $gNom, $gEmail, password_hash($gPass, PASSWORD_DEFAULT)]);
+        $idGerant = creer_membre_invite($pdo, $id, $gerant, $idAuteur);
         $pdo->prepare('INSERT INTO abonnement_historique (id_agence, id_plan, statut, fin_essai, fin_abonnement, note, id_auteur) VALUES (?,?,?,?,NULL,?,?)')
             ->execute([$id, $idPlan, $statut, $finEssai, 'Création de l\'agence', $idAuteur]);
         $pdo->commit();
-        return [$id, null];
     } catch (Throwable $e) {
         $pdo->rollBack();
         error_log('creer_agence: ' . $e->getMessage());
-        return [null, $e instanceof PDOException && $e->getCode() === '23000' ? 'Ce nom ou cet email existe déjà.' : "La création a échoué. Réessayez."];
+        return [null, $e instanceof PDOException && $e->getCode() === '23000' ? 'Ce nom ou cet email existe déjà.' : "La création a échoué. Réessayez.", false];
     }
+    journaliser($pdo, 'agence.creer', $id, 'agence', $id, $nom, $idAuteur);
+    journaliser($pdo, 'equipe.inviter', $id, 'membre', $idGerant, $gerant['nom'] . ', ' . ROLES_AGENCE['gerant'], $idAuteur);
+    return [$id, null, envoyer_invitation($pdo, $idGerant)];
 }

@@ -26,8 +26,17 @@ Toute table qui contient des données d'une agence porte `id_agence` : `vehicule
 | Valeur | Signification |
 |---|---|
 | `client` | utilisateur qui réserve |
-| `agence_admin` | gérant d'une agence (`id_agence` obligatoire) |
+| `agence_admin` | compte d'une agence (`id_agence` obligatoire) ; son rôle, gérant ou réception, est dans `agence_membres` |
 | `super_admin` | administrateur de la plateforme FluxCore Labs |
+
+**`agence_membres`** (Sprint 19) : une ligne par compte d'agence.
+| État | `actif` | `accepte_at` |
+|---|---|---|
+| Invité | 1 | vide |
+| Actif | 1 | rempli |
+| Désactivé | 0 | rempli |
+
+**`journal`** (Sprint 19) : une ligne par action (`journaliser()`). Jamais de CIN, de permis, de nom de client ni de texte libre dans `details`.
 
 **`vehicules.statut`** : `actif` (visible et réservable), `maintenance` (masqué), `archive` (retiré). « Loué » n'existe pas : c'est calculé à partir des réservations.
 

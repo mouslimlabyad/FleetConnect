@@ -1,7 +1,7 @@
 <?php
 /** Fleet calendar: which car is booked when, over 14 days. */
 require_once __DIR__ . '/../config/config.php';
-$idAgence = require_admin_agence($pdo);
+$idAgence = require_admin_agence($pdo, 'planning.voir');
 
 $debut = planning_debut($_GET['debut'] ?? null);
 $p     = planning_agence($pdo, $idAgence, $debut);
@@ -32,7 +32,7 @@ require __DIR__ . '/../includes/admin_header.php';
 
 <div class="glass glass-pad">
     <?php if (!$p['vehicules']): ?>
-        <p class="empty mb-0">Aucune voiture dans la flotte. <a href="<?= BASE_URL ?>/admin/vehicule.php">Ajouter une voiture</a></p>
+        <p class="empty mb-0">Aucune voiture dans la flotte.<?php if (peut($pdo, 'flotte.modifier')): ?> <a href="<?= BASE_URL ?>/admin/vehicule.php">Ajouter une voiture</a><?php endif; ?></p>
     <?php else: ?>
     <div class="planning-scroll">
         <table class="planning">
@@ -50,7 +50,7 @@ require __DIR__ . '/../includes/admin_header.php';
             <?php foreach ($p['vehicules'] as $v): ?>
                 <tr>
                     <th scope="row" class="planning-car">
-                        <a href="<?= BASE_URL ?>/admin/vehicule.php?id=<?= (int)$v['id'] ?>"><?= e($v['marque'] . ' ' . $v['modele']) ?></a>
+                        <?php if (peut($pdo, 'flotte.modifier')): ?><a href="<?= BASE_URL ?>/admin/vehicule.php?id=<?= (int)$v['id'] ?>"><?= e($v['marque'] . ' ' . $v['modele']) ?></a><?php else: ?><strong><?= e($v['marque'] . ' ' . $v['modele']) ?></strong><?php endif; ?>
                         <span class="cell-sub"><?= e($v['immatriculation']) ?><?= $v['statut'] === 'maintenance' ? ', maintenance' : '' ?></span>
                     </th>
                     <?php foreach (planning_segments($p['cases'][(int)$v['id']]) as [$b, $n]): ?>

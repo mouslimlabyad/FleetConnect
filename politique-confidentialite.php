@@ -37,6 +37,7 @@ require __DIR__ . '/includes/header.php';
     <h2>Avec qui elles sont partagées</h2>
     <ul>
         <li><strong>L'agence à qui vous envoyez une demande</strong> : votre nom, votre téléphone et votre email, pour cette réservation seulement.</li>
+        <li><strong><?= e(APP_VENDOR) ?></strong> peut consulter l'espace d'une agence, sans rien modifier, pour l'aider. Chaque consultation est notée dans le journal de l'agence.</li>
         <li><strong>Prestataires techniques</strong> : l'hébergeur du site, le service d'envoi des emails, et le service de notifications d'Expo (qui passe par Google pour Android et Apple pour l'iPhone) pour faire arriver les alertes sur votre téléphone.</li>
     </ul>
 
@@ -44,7 +45,8 @@ require __DIR__ . '/includes/header.php';
     <ul>
         <li>Compte : tant que vous le gardez. Connexion de l'application : 90 jours sans utilisation, puis elle expire.</li>
         <li>Réservations et contrats : gardés par l'agence pour sa comptabilité, même après la suppression de votre compte, mais sans votre nom ni vos coordonnées.</li>
-        <li>Liens « mot de passe oublié » : valables 1 heure, effacés après 7 jours.</li>
+        <li>Liens « mot de passe oublié » : valables 1 heure, effacés après 7 jours. Invitations dans une équipe d'agence : 72 heures.</li>
+        <li>Équipe des agences : un journal garde qui a fait quoi (nom du membre, action, date), sans donnée sur les clients.</li>
     </ul>
 
     <h2 id="suppression">Vos droits, et comment supprimer votre compte</h2>

@@ -1,12 +1,13 @@
 <?php
 /** Agency statistics: revenue, bookings, occupancy, per month and per car; CSV export. Offers Pro and Business. */
 require_once __DIR__ . '/../config/config.php';
-$idAgence   = require_admin_agence($pdo);
+$idAgence   = require_admin_agence($pdo, 'statistiques.voir');
 $abonnement = agence_abonnement($pdo, $idAgence);
 [$cle, $libelle, $debut, $fin] = stats_periode($_GET['periode'] ?? null);
 $autorise = stats_autorisees($abonnement);
 
 if ($autorise && ($_GET['export'] ?? '') === 'csv') {
+    journaliser($pdo, 'statistiques.exporter', $idAgence, null, null, $libelle);
     stats_export_csv($pdo, $idAgence, $debut, $fin, (string)$abonnement['nom']);
     exit;
 }

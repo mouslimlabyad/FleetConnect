@@ -47,7 +47,7 @@ $pageTitle = $pageTitle ?? APP_NAME;
                         <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/notifications.php">Notifications<?php if ($nbNotif): ?> <span class="badge-count" aria-label="<?= $nbNotif ?> non lues"><?= $nbNotif ?></span><?php endif; ?></a></li>
                     <?php endif; ?>
                     <?php if (has_role(ROLE_AGENCE, ROLE_SUPER)): ?>
-                        <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/admin/index.php">Espace agence</a></li>
+                        <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/<?= home_for_role(current_user()['role']) ?>"><?= has_role(ROLE_SUPER) ? 'Plateforme' : 'Espace agence' ?></a></li>
                     <?php endif; ?>
                     <li class="nav-item"><a class="nav-link fc-user px-lg-2" href="<?= BASE_URL ?>/profil.php" title="Mon compte"><?= e(current_user()['nom']) ?></a></li>
                     <li class="nav-item">
