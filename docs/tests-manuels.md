@@ -353,5 +353,14 @@ Avant : `bash database/migrate.sh` (« Applying 009_sprint20_comptoir_blocages �
 | Cliquer sur la barre, « Retirer le blocage » | La voiture revient sur le site |
 | Statistiques, export Excel | Colonne « Origine » |
 
+## Sprint technique
+Les emails SMTP sont vérifiés par `bash tests/run.sh` avec un faux serveur. À faire à la main :
+
+| Test | Attendu |
+|---|---|
+| Outils de développement → Réseau, ouvrir le catalogue et l'espace agence | Aucun appel à `jsdelivr.net`, `googleapis.com` ou `gstatic.com` |
+| Site ouvert sur le PC sans internet | Le design et les polices s'affichent normalement |
+| En ligne : « Mot de passe oublié » vers une adresse Gmail | L'email arrive, pas dans les spams |
+
 ## Sprint 21 et suivants
 À compléter au fur et à mesure.

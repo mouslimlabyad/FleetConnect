@@ -37,6 +37,18 @@ function reset_attente(PDO $pdo): int
     return (int)$r['n'] >= JETON_MAX_IP ? max(1, (int)ceil((JETON_FENETRE_MIN * 60 - (int)$r['age']) / 60)) : 0;
 }
 
+/**
+ * Sending through SMTP takes about a second, and only when the account exists: without this wait, the time of the
+ * answer would tell which emails are registered. $debut: microtime(true) before the request was handled.
+ */
+function egaliser_duree(float $debut, float $secondes = 2.0): void
+{
+    $reste = $secondes - (microtime(true) - $debut);
+    if (MAIL_CONFIG['transport'] === 'smtp' && $reste > 0) {
+        usleep((int)($reste * 1000000));
+    }
+}
+
 /** Record the request and, if the account exists (and is under its hourly limit), email a link. */
 function demander_reinitialisation(PDO $pdo, string $email): void
 {

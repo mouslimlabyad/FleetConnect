@@ -1,6 +1,15 @@
 # Changelog
 
 ## [Non publié]
+### Sprint technique : versions, emails SMTP, design sans site externe
+- PHP 8.4 minimum et MySQL 8.4 ; les tests GitHub se lancent sur PHP 8.4 et 8.5
+- Emails par SMTP (PHPMailer 7.5.0), réglés dans `config/config.local.php` ; sur le PC, ils restent écrits dans `storage/emails`
+- Serveur d'emails en panne : la page répond quand même, l'erreur est notée dans le journal PHP
+- « Mot de passe oublié » : même durée de réponse que le compte existe ou non
+- Bootstrap 5.3.9 et polices Manrope et Playfair Display dans `assets/vendor/` : plus rien ne vient de jsdelivr ou de Google
+- Pas de migration de base de données
+- Tests : `tests/emails.php`, avec un faux serveur SMTP
+
 ### Sprint 20 : locations au comptoir et dates bloquées
 - « Nouvelle location » (Réservations, Planning, ou clic sur une case libre) : client sans compte, nom et téléphone, location confirmée tout de suite, puis contrat, caution et états des lieux comme d'habitude
 - Prix calculé automatiquement ; seul le gérant peut accorder un autre prix, à la saisie ou plus tard sur le dossier

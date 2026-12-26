@@ -58,7 +58,7 @@ La palette « route » (asphalte + jaune) est remplacée sur le site, l'espace a
 | Texte / texte doux | `#EDEAE4` / `#A9A39A` | Texte courant (appli : `#B5AFA6`, lisible aussi sur la bande rouge) |
 | Erreur | `#F2877F` | Vraies erreurs seulement (document expiré, caution retenue, message d'erreur) |
 
-**Typographie** : Playfair Display (titres, noms des voitures, chiffres clés) et Manrope (texte, boutons, prix dans les cartes). Le site et l'espace agence les chargent depuis Google Fonts ; l'appli les embarque (`@expo-google-fonts/playfair-display`, `@expo-google-fonts/manrope`).
+**Typographie** : Playfair Display (titres, noms des voitures, chiffres clés) et Manrope (texte, boutons, prix dans les cartes). Le site et l'espace agence les chargent depuis `assets/vendor/polices/` ; l'appli les embarque (`@expo-google-fonts/playfair-display`, `@expo-google-fonts/manrope`).
 
 **Règles ajoutées**
 - Le rouge ne veut jamais dire « erreur » ni « refusé » : refusé et annulé sont gris, en attente est ambre, confirmé est vert.

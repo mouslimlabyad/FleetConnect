@@ -38,7 +38,7 @@
 | 34 | Le planning n'affiche que les réservations à traiter, confirmées ou terminées | Une demande refusée ou annulée n'occupe pas la voiture | Appliqué |
 | 35 | L'email de connexion ne se change pas depuis « Mon compte » | Il sert d'identifiant ; un changement sans vérification par email permettrait de prendre un compte. À revoir quand l'envoi d'emails existera | Appliqué |
 | 36 | Dates en jj/mm/aaaa partout, par un script qui garde le vrai champ date caché | Un navigateur en anglais affichait mm/jj/aaaa : un super admin a enregistré le 11 janvier au lieu du 1er novembre. Le PHP ne change pas | Appliqué |
-| 37 | Emails en texte simple, envoyés par `mail()` de l'hébergeur ; en local écrits dans des fichiers | Aucune bibliothèque à installer, fonctionne sur un hébergement mutualisé ; un SMTP (PHPMailer) pourra remplacer `mail()` si les emails arrivent en spam | Appliqué |
+| 37 | Emails en texte simple, envoyés par `mail()` de l'hébergeur ; en local écrits dans des fichiers | Aucune bibliothèque à installer, fonctionne sur un hébergement mutualisé ; un SMTP (PHPMailer) pourra remplacer `mail()` si les emails arrivent en spam | Remplacé en ligne par 82 |
 | 38 | Les liens des emails viennent de `site_url` et jamais de l'en-tête Host | Sinon un attaquant peut faire partir un lien de réinitialisation vers son propre site | Appliqué |
 | 39 | « Mot de passe oublié » répond pareil que le compte existe ou non | Ne pas révéler qui est inscrit | Appliqué |
 | 40 | Statistiques : on compte les réservations confirmées ou terminées, au mois de leur départ ; les jours loués sont coupés aux limites de la période | Un chiffre d'affaires que l'agence retrouve dans ses contrats ; une location à cheval sur deux mois compte ses jours dans chacun | Appliqué |
@@ -81,3 +81,8 @@
 | 77 | Prix calculé par défaut ; seul le gérant peut accorder un autre prix (droit `reservations.prix`), noté dans le journal | Suite de la décision 62 : les prix appartiennent au gérant | Appliqué |
 | 78 | Les dates bloquées sont une table à part, pas de fausses réservations ; les deux rôles peuvent bloquer | Un blocage n'a ni client ni prix et ne doit pas entrer dans le chiffre d'affaires. « Maintenance » reste pour un arrêt sans date de fin | Appliqué |
 | 79 | Un jour bloqué n'est pas loué mais reste dans les jours possibles | Le taux d'occupation montre aussi le coût des immobilisations | Appliqué |
+| 80 | On garde PHP natif, MySQL et Expo ; pas de migration vers un framework | Le code est testé et fonctionne ; une réécriture n'apporte rien aux agences. Laravel à revoir si l'équipe ou le projet grandit | Appliqué |
+| 81 | PHP 8.4 minimum, MySQL 8.4, tests sur PHP 8.4 et 8.5 | PHP 8.1 et MySQL 8.0 ne reçoivent plus de correctifs de sécurité | Appliqué |
+| 82 | Emails en ligne par SMTP avec PHPMailer, copié dans `includes/lib/` sans Composer ; un serveur en panne n'est attendu que 8 secondes, une seule fois par page | Moins d'emails en spam, rien à installer sur le serveur, et une réservation n'est jamais bloquée par un email | Appliqué, envoi réel à tester chez l'hébergeur |
+| 83 | « Mot de passe oublié » répond toujours en 2 secondes au moins quand SMTP est actif | Suite de la décision 39 : sinon la durée dirait si le compte existe | Appliqué |
+| 84 | Bootstrap et les polices sont servis par le site, dans `assets/vendor/` | Le design ne dépend plus d'un autre site, et l'adresse IP des visiteurs n'est plus envoyée à Google | Appliqué |

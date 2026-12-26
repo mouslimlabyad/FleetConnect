@@ -3,10 +3,10 @@
 Plateforme web qui connecte les clients et les agences de location de voitures (SaaS B2B/B2C), éditée par **FluxCore Labs**.
 
 ## Stack
-PHP 8 (PDO) · MySQL (WampServer, port 3309) · HTML5/CSS3/JS · Bootstrap 5 · Git/GitHub
+PHP 8.4 (PDO) · MySQL 8.4 (WampServer, port 3309) · HTML5/CSS3/JS · Bootstrap 5 · Git/GitHub
 
 ## Prérequis
-WampServer avec PHP 8.1+ et les extensions `pdo_mysql` et `mbstring` activées.
+WampServer avec PHP 8.4+, MySQL 8.4 et les extensions `pdo_mysql`, `mbstring` et `openssl` activées.
 
 ## Installation locale (Git Bash)
 1. Cloner le dépôt dans `C:\wamp64\www\fleetconnect`
@@ -26,10 +26,10 @@ Les règles du projet (codage, Git, sécurité, base de données, tests) sont da
 ## Structure
 ```
 config/     configuration et connexion BDD
-includes/   header, footer, fonctions communes
+includes/   header, footer, fonctions communes ; lib/ : PHPMailer
 admin/      espace agence : gérant et réception (dark mode)
 plateforme/ espace du super admin
-assets/     css, js, images
+assets/     css, js, images ; vendor/ : Bootstrap et polices
 uploads/    photos des véhicules (non versionné)
 database/   schéma SQL et migrations
 docs/       règles du projet, décisions, tests
@@ -75,5 +75,6 @@ tests/      tests automatiques (base séparée) : bash tests/run.sh
 - [x] Sprint 18 : identité charbon, rouge et or partout ; voitures louées masquées du catalogue public
 - [x] Sprint 19 : équipe de l'agence (gérant, réception), invitations par email, journal, espace plateforme, tests automatiques
 - [x] Sprint 20 : locations au comptoir et blocage de dates dans le planning
+- [x] Sprint technique : PHP 8.4, MySQL 8.4, emails par SMTP, Bootstrap et polices dans le projet
 - [ ] Publication : comptes développeur, Firebase, builds EAS, fiches, revue (étapes de `docs/10-publication.md`)
 - [ ] Ensuite : paiement des abonnements des agences
