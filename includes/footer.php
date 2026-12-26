@@ -21,7 +21,9 @@ $onglets = [['index.php', 'Voitures', 'M3 13l2-6a2 2 0 0 1 2-1.4h10A2 2 0 0 1 19
 if (has_role(ROLE_CLIENT)) {
     $onglets[] = ['mes-reservations.php', 'Réservations', 'M7 3v3m10-3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1m4 9 2 2 4-4'];
     $onglets[] = ['notifications.php', 'Alertes', 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zm4 4h4'];
-} elseif (has_role(ROLE_AGENCE, ROLE_SUPER)) {
+} elseif (has_role(ROLE_SUPER)) {
+    $onglets[] = ['plateforme/index.php', 'Plateforme', 'M4 20V6l8-3 8 3v14M9 20v-5h6v5M8 9h1m6 0h1M8 12h1m6 0h1'];
+} elseif (has_role(ROLE_AGENCE)) {
     $onglets[] = ['admin/index.php', 'Agence', 'M4 20V6l8-3 8 3v14M9 20v-5h6v5M8 9h1m6 0h1M8 12h1m6 0h1'];
 }
 $onglets[] = is_logged_in()

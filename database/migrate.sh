@@ -7,7 +7,8 @@ cd "$(dirname "$0")/.."
 
 PORT="${DB_PORT:-3309}"; USER_DB="${DB_USER:-root}"; PASS_DB="${DB_PASS:-}"; BIN="${MYSQL_BIN:-}"
 if [ -z "$BIN" ]; then
-  BIN=$(ls /c/wamp64/bin/mysql/*/bin/mysql.exe /c/wamp64/bin/mariadb/*/bin/mysql.exe 2>/dev/null | tail -1 || true)
+  # /c = Git Bash, /mnt/c = WSL (the "bash" that PowerShell starts)
+  BIN=$(ls {/c,/mnt/c}/wamp64/bin/mysql/*/bin/mysql.exe {/c,/mnt/c}/wamp64/bin/mariadb/*/bin/mysql.exe 2>/dev/null | tail -1 || true)
 fi
 [ -n "$BIN" ] || { echo "ERROR: MySQL client not found. Run: MYSQL_BIN=/path/to/mysql.exe bash database/migrate.sh"; exit 1; }
 ARGS=(--default-character-set=utf8mb4 -h 127.0.0.1 -P "$PORT" -u "$USER_DB" fleetconnect)

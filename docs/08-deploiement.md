@@ -63,7 +63,7 @@ bash database/create_admin.sh --sql
 ```
 Le script affiche une ligne `INSERT INTO utilisateurs …` avec le mot de passe déjà chiffré. Colle-la dans l'onglet **SQL** de phpMyAdmin. Le mot de passe en clair n'apparaît nulle part.
 
-Connecte-toi, puis **Toutes les agences → Ajouter une agence** : l'agence est créée avec son essai gratuit et le compte de son gérant (mot de passe provisoire à lui communiquer).
+Connecte-toi, puis **Agences → Ajouter une agence** : l'agence est créée avec son essai gratuit, et son gérant reçoit un email d'invitation (valable 72 heures) pour choisir son mot de passe. L'envoi d'emails et `site_url` doivent donc être réglés avant.
 
 ## 6. Vérifications après la mise en ligne
 

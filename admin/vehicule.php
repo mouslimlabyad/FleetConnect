@@ -1,7 +1,7 @@
 <?php
 /** Add or edit a vehicle of the current agency (with photo upload). */
 require_once __DIR__ . '/../config/config.php';
-$idAgence = require_admin_agence($pdo);
+$idAgence = require_admin_agence($pdo, 'flotte.modifier');
 $racine   = dirname(__DIR__);
 
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
@@ -53,12 +53,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             nb_places=?, prix_jour=?, caution=?, statut=?, image_url=?, kilometrage=?, assurance_fin=?,
                             visite_technique_fin=?, vignette_annee=? WHERE id=? AND id_agence=?';
                     $pdo->prepare($sql)->execute([...$valeurs, $existant['id'], $idAgence]);
+                    journaliser($pdo, 'flotte.modifier', $idAgence, 'vehicule', (int)$existant['id'],
+                                $d['marque'] . ' ' . $d['modele'] . ', ' . $d['immatriculation'] . ' : ' . journal_vehicule_diff($existant, $d));
                     flash('success', 'Voiture mise à jour.');
                 } else {
                     $sql = 'INSERT INTO vehicules (marque, modele, immatriculation, annee, carburant, boite_vitesse, nb_places,
                             prix_jour, caution, statut, image_url, kilometrage, assurance_fin, visite_technique_fin, vignette_annee, id_agence)
                             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
                     $pdo->prepare($sql)->execute([...$valeurs, $idAgence]);
+                    journaliser($pdo, 'flotte.ajouter', $idAgence, 'vehicule', (int)$pdo->lastInsertId(),
+                                $d['marque'] . ' ' . $d['modele'] . ', ' . $d['immatriculation'] . ', ' . money((float)$d['prix_jour']) . ' par jour');
                     flash('success', 'Voiture ajoutée. Elle est visible sur le site si son statut est « En location ».');
                 }
                 if ($ancienne && $ancienne !== $d['image_url']) {

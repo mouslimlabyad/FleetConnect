@@ -146,6 +146,7 @@ function enregistrer_etat(PDO $pdo, int $idAgence, int $idAuteur, array $r, stri
                 ->execute([(int)$r['id'], $idAgence, date('Y-m-d')]);
         }
         $pdo->commit();
+        journaliser($pdo, 'etat.' . $type, $idAgence, 'reservation', (int)$r['id'], null, $idAuteur);
         return null;
     } catch (Throwable $e) {
         $pdo->rollBack();
@@ -170,6 +171,9 @@ function maj_conducteur(PDO $pdo, int $idAgence, int $idResa, array $in): ?strin
     $stmt = $pdo->prepare("UPDATE reservations SET conducteur_nom = ?, conducteur_piece = ?, conducteur_permis = ?
                            WHERE id = ? AND id_agence = ? AND statut_reservation IN ('validee','terminee')");
     $stmt->execute([$nom, $piece, $permis, $idResa, $idAgence]);
+    if ($stmt->rowCount() === 1) {
+        journaliser($pdo, 'contrat.conducteur', $idAgence, 'reservation', $idResa);   // never the CIN or licence number
+    }
     return null;
 }
 
@@ -207,7 +211,11 @@ function maj_caution(PDO $pdo, int $idAgence, array $r, string $action, array $i
     }
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
-    return $stmt->rowCount() === 1 ? null : 'Action impossible dans l\'état actuel de la caution.';
+    if ($stmt->rowCount() !== 1) {
+        return 'Action impossible dans l\'état actuel de la caution.';
+    }
+    journaliser($pdo, 'caution.' . $action, $idAgence, 'reservation', (int)$r['id'], $action === 'restituer' ? null : money((float)$montant));
+    return null;
 }
 
 /**

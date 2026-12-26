@@ -33,7 +33,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ok   = password_verify($password, $hash) && $user;
     }
 
-    if ($ok) {
+    // Right password, but the manager deactivated this account (Sprint 19)
+    $desactive = $ok && $user['role'] === ROLE_AGENCE && membre_actif($pdo, (int)$user['id']) === null;
+    if ($desactive) {
+        login_reussi($pdo, $email);
+        $error = 'Ce compte n\'est plus actif. Contactez le gérant de votre agence.';
+    }
+
+    if ($ok && !$desactive) {
         login_reussi($pdo, $email);
         if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
             $upd = $pdo->prepare('UPDATE utilisateurs SET mot_de_passe = ? WHERE id = ?');

@@ -1,7 +1,7 @@
 <?php
 /** The subscription of the current agency: plan, state, usage. Read-only for the agency (no online payment yet). */
 require_once __DIR__ . '/../config/config.php';
-$idAgence = require_admin_agence($pdo);
+$idAgence = require_admin_agence($pdo, 'abonnement.voir');
 
 $ab    = agence_abonnement($pdo, $idAgence);
 $plans = plans_actifs($pdo);
@@ -18,9 +18,6 @@ require __DIR__ . '/../includes/admin_header.php';
         <h1>Abonnement</h1>
         <p><?= e($ab['nom']) ?>, <?= e($ab['ville']) ?></p>
     </div>
-    <?php if (has_role(ROLE_SUPER)): ?>
-        <a class="btn btn-primary" href="<?= BASE_URL ?>/admin/abonnements.php">Gérer les abonnements</a>
-    <?php endif; ?>
 </div>
 
 <div class="row g-3 mb-4">
@@ -54,12 +51,13 @@ require __DIR__ . '/../includes/admin_header.php';
     <h2 class="glass-title">Les offres</h2>
     <div class="table-responsive">
         <table class="table">
-            <thead><tr><th>Offre</th><th>Voitures</th><th class="text-end">Prix par mois</th><th></th></tr></thead>
+            <thead><tr><th>Offre</th><th>Voitures</th><th>Comptes</th><th class="text-end">Prix par mois</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($plans as $p): ?>
                 <tr>
                     <td><?= e($p['nom']) ?><span class="cell-sub"><?= e($p['description'] ?? '') ?></span></td>
                     <td class="num">jusqu'à <?= (int)$p['max_vehicules'] ?></td>
+                    <td class="num"><?= $p['max_membres'] !== null ? (int)$p['max_membres'] : 'sans limite' ?></td>
                     <td class="text-end"><?= e(money((float)$p['prix_mensuel'])) ?></td>
                     <td class="text-end"><?php if ((int)$p['id'] === (int)$ab['id_plan']): ?><span class="status status-actif">Votre offre</span><?php endif; ?></td>
                 </tr>

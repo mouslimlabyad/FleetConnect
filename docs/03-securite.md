@@ -19,7 +19,7 @@
 - [x] Cookies de session HttpOnly + SameSite
 - [x] Même message d'erreur si l'email est inconnu ou si le mot de passe est faux
 - [x] Déconnexion par POST + CSRF
-- [x] Comptes admin créés uniquement par script (`create_admin.sh`), jamais par un formulaire public
+- [x] Comptes admin jamais créés par un formulaire public : super admin par script (`create_admin.sh`), membres d'agence par invitation (Sprint 19)
 - [x] Limitation des tentatives de connexion (Sprint 6) : 5 échecs par email et IP, 20 par IP, fenêtre de 15 minutes, réponse 429
 - [ ] Mot de passe oublié (plus tard)
 
@@ -58,3 +58,11 @@
 
 ## Données personnelles
 On ne collecte que le nécessaire (nom, email, téléphone ; n° de CIN/passeport et de permis du conducteur, saisis par l'agence pour le contrat). Pas de copie scannée des pièces d'identité. Conformité à la loi 09-08 (CNDP) : à faire valider par un professionnel avant le lancement.
+
+## Équipe, rôles et journal (Sprint 19, fait)
+- [x] Chaque page de `admin/` nomme son droit : `require_admin_agence($pdo, 'flotte.modifier')` ; cacher un bouton ne suffit pas
+- [x] Rôle et compte actif relus dans la base à chaque page (`verifier_session_staff()`)
+- [x] Invitations : jeton de 32 octets haché en base, 72 heures, une seule fois, distinct des liens de réinitialisation ; 20 par heure et par agence
+- [x] Dernier gérant et nombre de comptes vérifiés avec un verrou sur l'agence
+- [x] Super admin : consultation d'une agence en lecture seule, notée dans le journal
+- [x] Aucune donnée de client dans le journal

@@ -1,6 +1,18 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 19 : équipe de l'agence et rôles
+- Chaque employé a son compte, **gérant** ou **réception** ; les comptes agence existants deviennent gérants
+- Réception : demandes, planning, contrats, états des lieux, caution, flotte en lecture. Gérant seulement : voitures et prix, chiffre d'affaires et statistiques, page publique, abonnement, équipe, journal
+- Page « Équipe » : invitation par email (lien de 72 heures, mot de passe choisi par la personne), renvoi, annulation, changement de rôle, désactivation et réactivation ; toujours au moins un gérant
+- Comptes par offre : 2 (Starter), 5 (Pro), sans limite (Business)
+- Un membre désactivé est déconnecté à son prochain clic ; « Mot de passe oublié » ne lui rend pas l'accès
+- Journal « qui a fait quoi » pour le gérant (son agence) et la plateforme (toutes)
+- Espace `plateforme/` pour le super admin : agences, abonnements, création d'agence avec invitation du gérant, équipe, journal, « Voir comme cette agence » en lecture seule. Le sélecteur d'agence disparaît
+- Les notifications de l'agence arrivent à tous les membres actifs
+- Tests dans le dépôt : `bash tests/run.sh`, lancés aussi par GitHub Actions
+- Migration `008` : tables `agence_membres` et `journal`, `plans.max_membres`, `mot_de_passe_jetons.type`
+
 ### Sprint 18 : palette charbon, rouge et or ; voitures louées masquées
 - Nouvelle identité sur le site, l'espace agence, l'appli, la page hors connexion et le contrat imprimable : fond charbon, bandes rouge profond, filet d'or, titres en Playfair Display, texte en Manrope (docs/07-design.md, section 6)
 - Accueil : les résultats sont posés sur une bande rouge sous le filet d'or ; sans dates, « Disponibles aujourd'hui »
