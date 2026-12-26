@@ -73,3 +73,6 @@
 | 69 | Le journal ne contient ni CIN, ni permis, ni nom de client, ni texte libre | Loi 09-08 : la trace dit qui a fait quoi, pas les données des clients. Durée de conservation à fixer avec la déclaration CNDP | Appliqué, durée à fixer |
 | 70 | Désactiver un membre reste possible avec un abonnement expiré | C'est une action de sécurité, pas un usage de l'offre | Appliqué |
 | 71 | Tests dans le dépôt (`tests/`), sur une copie temporaire et une base `fleetconnect_test`, lancés par GitHub Actions | La base de travail n'est jamais touchée ; chaque pull request est vérifiée | Appliqué |
+| 72 | Une voiture en retard bloque toutes les dates jusqu'à son retour, partout (catalogue, fiche, réservation, planning) | Complète la décision 61 : la réservation directe l'ignorait. Sa date de retour est inconnue, on ne promet pas une voiture absente | Appliqué |
+| 73 | La suppression du compte efface aussi le nom du conducteur, le CIN et le permis des contrats | C'est la trace anonyme promise au client. L'agence ne retrouve plus le conducteur d'un ancien contrat | Appliqué |
+| 74 | La session du site garde une empreinte du mot de passe, comparée à chaque page | Un mot de passe changé ou un compte supprimé ferme tous les navigateurs, sans table de sessions | Appliqué |

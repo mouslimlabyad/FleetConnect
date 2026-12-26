@@ -75,7 +75,7 @@ export default function Reserver() {
           ))}
         </View>
         {refus && <View style={{ marginTop: 14 }}><Alerte texte={refus} /></View>}
-        {!p.disponible && !refus && <View style={{ marginTop: 14 }}><Alerte texte="Cette voiture vient d'être réservée à ces dates. Choisissez d'autres dates." /></View>}
+        {!p.disponible && !refus && <View style={{ marginTop: 14 }}><Alerte texte="Cette voiture n'est plus libre à ces dates. Choisissez d'autres dates." /></View>}
       </ScrollView>
       <View style={[st.barre, { paddingBottom: 12 + insets.bottom }]}>
         <Bouton titre={`Envoyer la demande, ${argent(p.prix_total)}`} onPress={envoyer} chargement={envoi} disabled={p.disponible === false} />

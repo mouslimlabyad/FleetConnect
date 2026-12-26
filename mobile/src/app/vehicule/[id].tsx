@@ -58,7 +58,7 @@ export default function FicheVehicule() {
             <>
               <View style={[st.dispo, { backgroundColor: libre ? tons.succes.fond : tons.neutre.fond }]}>
                 <Text style={[st.dispoTexte, { color: libre ? tons.succes.encre : tons.neutre.encre }]}>
-                  {libre ? 'Libre à ces dates' : 'Déjà réservée à ces dates'}
+                  {libre ? 'Libre à ces dates' : 'Pas libre à ces dates'}
                 </Text>
               </View>
               <Text style={st.periode}>{dateCourte(p.debut)} → {dateCourte(p.fin)}</Text>

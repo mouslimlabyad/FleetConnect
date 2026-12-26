@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($idResa && isset($messages[$action]) && changer_statut_reservation($pdo, $idAgence, $idResa, $action, $_POST['note'] ?? null)) {
         flash('success', $messages[$action]);
     } else {
-        flash('warning', "Action impossible sur cette réservation (déjà traitée ou introuvable).");
+        flash('warning', "Action impossible sur cette réservation (déjà traitée, dates passées ou voiture déjà partie).");
     }
     $retour = in_array($_POST['statut'] ?? '', FILTRES_RESA, true) ? '?statut=' . $_POST['statut'] : '';
     redirect('admin/reservations.php' . $retour);
@@ -79,7 +79,7 @@ $bouton = function (array $r, string $action, string $label, string $classe, ?st
                         <td class="text-end">
                             <div class="d-inline-flex flex-wrap gap-2 justify-content-end">
                             <?php if ($r['statut_reservation'] === 'en_attente'): ?>
-                                <?php $bouton($r, 'accepter', 'Accepter', 'btn-accept', $statut); ?>
+                                <?php if ($r['date_fin'] >= $today) $bouton($r, 'accepter', 'Accepter', 'btn-accept', $statut); ?>
                                 <?php $bouton($r, 'refuser', 'Refuser', 'btn-refuse', $statut, true); ?>
                             <?php elseif ($r['statut_reservation'] === 'validee'): ?>
                                 <?php if ($r['date_debut'] <= $today): ?>

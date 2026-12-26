@@ -27,7 +27,34 @@ function has_role(string ...$roles): bool
     return $u !== null && in_array($u['role'], $roles, true);
 }
 
-/** Store the user in session. Regenerates the session id (anti session-fixation). */
+/** Fingerprint of the stored password hash: kept in the session to notice that the password changed. */
+function empreinte_mot_de_passe(string $hash): string
+{
+    return hash('sha256', $hash);
+}
+
+/**
+ * Called by config.php on every page. A browser is signed out when the password was changed or reset
+ * elsewhere, or when the account was deleted.
+ */
+function verifier_session(PDO $pdo): void
+{
+    if (!is_logged_in()) {
+        return;
+    }
+    $stmt = $pdo->prepare('SELECT mot_de_passe FROM utilisateurs WHERE id = ?');
+    $stmt->execute([current_user()['id']]);
+    $hash = $stmt->fetchColumn();
+    if ($hash !== false && hash_equals(empreinte_mot_de_passe($hash), (string)(current_user()['empreinte'] ?? ''))) {
+        return;
+    }
+    logout_user();
+    session_start();
+    flash('warning', 'Votre session a expiré. Reconnectez-vous.');
+    redirect('login.php');
+}
+
+/** Store the user in session (needs mot_de_passe, the current hash). Regenerates the session id (anti session-fixation). */
 function login_user(array $row): void
 {
     session_regenerate_id(true);
@@ -38,6 +65,7 @@ function login_user(array $row): void
         'email'     => $row['email'],
         'role'      => $row['role'],
         'id_agence' => $row['id_agence'] !== null ? (int)$row['id_agence'] : null,
+        'empreinte' => empreinte_mot_de_passe($row['mot_de_passe']),
     ];
 }
 

@@ -59,6 +59,18 @@ class Navigateur
         return $this->post('login.php', ['email' => $email, 'password' => $mdp]);
     }
 
+    /** Call the JSON API. Returns the decoded answer; the HTTP code is in $code. */
+    public function api(string $methode, string $chemin, ?array $corps = null, ?string $jeton = null): array
+    {
+        $c = curl_init($this->base . '/api/v1/index.php' . $chemin);
+        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_CUSTOMREQUEST => $methode,
+            CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json'], $jeton ? ["Authorization: Bearer $jeton"] : [])]);
+        if ($corps !== null) curl_setopt($c, CURLOPT_POSTFIELDS, json_encode($corps));
+        $this->corps = (string)curl_exec($c);
+        $this->code = (int)curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+        return json_decode($this->corps, true) ?? [];
+    }
+
     public function contient(string $texte): bool
     {
         return str_contains(html_entity_decode($this->corps, ENT_QUOTES), $texte);
