@@ -15,19 +15,10 @@ const MOTIFS_BLOCAGE = [
 
 const PRIX_TOTAL_MAX = 1000000;
 
-/** Refusal shown to the agency, with the internal page (without BASE_URL) of what is in the way, or null. */
-final class ConflitException extends RuntimeException
-{
-    public function __construct(string $message, public readonly ?string $lien = null)
-    {
-        parent::__construct($message);
-    }
-}
-
 /** "du 28/12/2026 au 30/12/2026" */
 function periode_libelle(string $debut, string $fin): string
 {
-    return 'du ' . date('d/m/Y', strtotime($debut)) . ' au ' . date('d/m/Y', strtotime($fin));
+    return 'du ' . date_fr($debut) . ' au ' . date_fr($fin);
 }
 
 /** Phone without separators, Moroccan numbers as 06...: the same client typed twice is recognised. Null if invalid. */
@@ -39,46 +30,14 @@ function normaliser_telephone(string $tel): ?string
     return preg_match('/^\+?\d{8,15}$/', $tel) ? $tel : null;
 }
 
-/** Lock a car of this agency inside a transaction. Returns the row, or null (unknown, other agency, archived). */
-function verrouiller_vehicule(PDO $pdo, int $idAgence, int $idVehicule): ?array
-{
-    $stmt = $pdo->prepare("SELECT * FROM vehicules WHERE id = ? AND id_agence = ? AND statut <> 'archive' FOR UPDATE");
-    $stmt->execute([$idVehicule, $idAgence]);
-    return $stmt->fetch() ?: null;
-}
-
-/** Throws a ConflitException naming the first booking or block that overlaps the period. */
-function refuser_si_occupee(PDO $pdo, int $idVehicule, string $debut, string $fin): void
-{
-    $stmt = $pdo->prepare("SELECT id, date_debut, date_fin, statut_reservation FROM reservations
-                           WHERE id_vehicule = ? AND statut_reservation IN ('en_attente','validee') AND date_debut <= ? AND date_fin >= ?
-                           ORDER BY date_debut LIMIT 1");
-    $stmt->execute([$idVehicule, $fin, $debut]);
-    if ($r = $stmt->fetch()) {
-        $periode = periode_libelle($r['date_debut'], $r['date_fin']);
-        if ($r['statut_reservation'] === 'en_attente') {
-            throw new ConflitException("Une demande en ligne occupe déjà cette voiture $periode. Répondez-y d'abord.",
-                                       'admin/reservations.php?statut=en_attente#resa-' . $r['id']);
-        }
-        throw new ConflitException("Cette voiture est déjà réservée $periode.", 'admin/reservation.php?id=' . $r['id']);
-    }
-    $stmt = $pdo->prepare('SELECT id, date_debut, date_fin, motif FROM vehicule_blocages
-                           WHERE id_vehicule = ? AND date_debut <= ? AND date_fin >= ? ORDER BY date_debut LIMIT 1');
-    $stmt->execute([$idVehicule, $fin, $debut]);
-    if ($b = $stmt->fetch()) {
-        throw new ConflitException('Cette voiture est bloquée ' . periode_libelle($b['date_debut'], $b['date_fin']) . ' (' . MOTIFS_BLOCAGE[$b['motif']] . ').',
-                                   'admin/blocage.php?id=' . $b['id']);
-    }
-}
-
 /** Check a total price typed by the manager. Returns the amount, or throws. */
 function lire_prix_total(string $valeur): float
 {
-    $valeur = str_replace([' ', "\u{00A0}", "\u{202F}", ','], ['', '', '', '.'], trim($valeur));
-    if (!preg_match('/^\d{1,7}(\.\d{1,2})?$/', $valeur) || (float)$valeur <= 0 || (float)$valeur > PRIX_TOTAL_MAX) {
-        throw new ConflitException('Prix total invalide.');
+    $centimes = lire_centimes($valeur, PRIX_TOTAL_MAX);
+    if (!$centimes) {
+        throw new ConflitException('Prix total invalide : un montant supérieur à zéro, avec deux décimales au maximum.');
     }
-    return round((float)$valeur, 2);
+    return $centimes / 100;
 }
 
 /**
@@ -115,13 +74,8 @@ function creer_location_comptoir(PDO $pdo, int $idAgence, array $in, bool $prixL
         if (!$v) {
             throw new ConflitException('Choisissez une voiture de votre flotte.');
         }
-        if ($v['statut'] !== 'actif') {
-            throw new ConflitException('Cette voiture est en maintenance. Remettez-la en location dans la flotte.');
-        }
+        refuser_si_immobilisee($v);
         refuser_si_occupee($pdo, (int)$v['id'], $debut, $fin);
-        if (!vehicule_disponible($pdo, (int)$v['id'], $debut, $fin)) {
-            throw new ConflitException('Cette voiture est en retard : enregistrez son retour avant de la louer de nouveau.', 'admin/planning.php');
-        }
         $nbJours = nb_jours($debut, $fin);
         $calcule = round((float)$v['prix_jour'] * $nbJours, 2);
         $total   = $accorde ?? $calcule;
@@ -188,7 +142,7 @@ function bloquer_dates(PDO $pdo, int $idAgence, int $idAuteur, array $in): int
         if (!$v) {
             throw new ConflitException('Choisissez une voiture de votre flotte.');
         }
-        refuser_si_occupee($pdo, (int)$v['id'], $debut, $fin);
+        refuser_si_occupee($pdo, (int)$v['id'], $debut, $fin, retards: false);
         $pdo->prepare('INSERT INTO vehicule_blocages (id_agence, id_vehicule, date_debut, date_fin, motif, id_auteur) VALUES (?, ?, ?, ?, ?, ?)')
             ->execute([$idAgence, (int)$v['id'], $debut, $fin, $motif, $idAuteur]);
         $id = (int)$pdo->lastInsertId();

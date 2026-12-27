@@ -87,7 +87,6 @@ function stats_agence(PDO $pdo, int $idAgence): array
     $today      = date('Y-m-d');
     $debutMois  = date('Y-m-01');
     $finMois    = date('Y-m-t');
-    $joursMois  = (int)date('t');
 
     $q = $pdo->prepare("SELECT
             SUM(statut = 'actif') AS actifs,
@@ -105,28 +104,52 @@ function stats_agence(PDO $pdo, int $idAgence): array
     $q->execute([':agence' => $idAgence, ':auj' => $today]);
     $enCours = (int)$q->fetchColumn();
 
-    // Revenue and rented days of this month (part of each booking inside the month)
-    $q = $pdo->prepare("SELECT
-            COALESCE(SUM(prix_total / nb_jours * (DATEDIFF(LEAST(date_fin, :fin1), GREATEST(date_debut, :debut1)) + 1)), 0) AS ca,
-            COALESCE(SUM(DATEDIFF(LEAST(date_fin, :fin2), GREATEST(date_debut, :debut2)) + 1), 0) AS jours
-        FROM reservations
-        WHERE id_agence = :agence AND statut_reservation IN ('validee','terminee')
-          AND date_debut <= :fin3 AND date_fin >= :debut3");
-    $q->execute([':fin1' => $finMois, ':debut1' => $debutMois, ':fin2' => $finMois, ':debut2' => $debutMois,
-                 ':agence' => $idAgence, ':fin3' => $finMois, ':debut3' => $debutMois]);
-    $mois = $q->fetch();
-
-    $actifs = (int)$flotte['actifs'];
-    $capacite = $actifs * $joursMois;
+    // Same figures as the statistics page, for this month
+    $mois = statistiques_agence($pdo, $idAgence, new DateTimeImmutable($debutMois), new DateTimeImmutable($finMois));
 
     return [
-        'actifs'      => $actifs,
+        'actifs'      => (int)$flotte['actifs'],
         'maintenance' => (int)$flotte['maintenance'],
         'en_attente'  => $enAttente,
         'en_cours'    => $enCours,
-        'ca_mois'     => round((float)$mois['ca'], 2),
-        'occupation'  => $capacite > 0 ? (int)round(100 * (int)$mois['jours'] / $capacite) : 0,
+        'ca_mois'     => round($mois['ca'], 2),
+        'occupation'  => (int)round(100 * ($mois['occupation'] ?? 0)),
+        'occupation_prevue' => (int)round(100 * ($mois['occupation_prevue'] ?? 0)),
     ];
+}
+
+/** Where the fleet stands today: cars, movements of the day, conflicts and deposits still held. */
+function situation_du_jour(PDO $pdo, int $idAgence): array
+{
+    $today = date('Y-m-d');
+    [$occupee, $p] = condition_occupee('v', $today, $today);
+    $q = $pdo->prepare("SELECT COALESCE(SUM(v.statut = 'actif' AND NOT $occupee), 0) AS disponibles, COALESCE(SUM(" . sql_voiture_sortie('v') . "), 0) AS sorties
+                        FROM vehicules v WHERE v.id_agence = :agence");
+    $q->execute([':agence' => $idAgence] + $p);
+    $flotte = $q->fetch();
+
+    $q = $pdo->prepare("SELECT COALESCE(SUM(sortie = 0 AND date_debut = :a1), 0) AS departs, COALESCE(SUM(sortie = 1 AND date_fin = :a2), 0) AS retours, COALESCE(SUM(sortie = 1 AND date_fin < :a3), 0) AS retards
+                        FROM (SELECT r.date_debut, r.date_fin, " . sql_reservation_sortie('r') . " AS sortie
+                              FROM reservations r WHERE r.id_agence = :agence AND r.statut_reservation = 'validee') x");
+    $q->execute([':agence' => $idAgence, ':a1' => $today, ':a2' => $today, ':a3' => $today]);
+    $jour = $q->fetch();
+
+    $q = $pdo->prepare("SELECT COUNT(*) AS nb, COALESCE(SUM(caution_montant), 0) AS total, COALESCE(SUM(statut_reservation <> 'validee'), 0) AS a_rendre
+                        FROM reservations WHERE id_agence = ? AND caution_statut = 'encaissee'");
+    $q->execute([$idAgence]);
+    $cautions = $q->fetch();
+
+    return array_map('intval', $flotte + $jour) + ['cautions' => (int)$cautions['nb'], 'cautions_total' => (float)$cautions['total'], 'cautions_a_rendre' => (int)$cautions['a_rendre']];
+}
+
+/** Bookings whose deposit must be given back: the rental is over or cancelled and the money is still held. */
+function cautions_a_rendre(PDO $pdo, int $idAgence, int $limite = 10): array
+{
+    $stmt = $pdo->prepare("SELECT r.id, r.date_fin, r.caution_montant, v.marque, v.modele, COALESCE(u.nom, r.client_nom) AS client_nom
+                           FROM reservations r JOIN vehicules v ON v.id = r.id_vehicule LEFT JOIN utilisateurs u ON u.id = r.id_utilisateur
+                           WHERE r.id_agence = ? AND r.caution_statut = 'encaissee' AND r.statut_reservation <> 'validee' ORDER BY r.date_fin, r.id LIMIT " . (int)$limite);
+    $stmt->execute([$idAgence]);
+    return $stmt->fetchAll();
 }
 
 /* ---------------- Reservations ---------------- */
@@ -184,7 +207,7 @@ function prochains_mouvements(PDO $pdo, int $idAgence, int $limite = 6): array
 {
     $retard = sql_reservation_en_retard('r', ':auj1');
     $stmt = $pdo->prepare("SELECT * FROM (
-            SELECT r.id, r.date_debut, r.date_fin, v.marque, v.modele, COALESCE(u.nom, r.client_nom) AS client_nom, $retard AS en_retard
+            SELECT r.id, r.date_debut, r.date_fin, v.marque, v.modele, COALESCE(u.nom, r.client_nom) AS client_nom, $retard AS en_retard, " . sql_reservation_sortie('r') . " AS sortie
             FROM reservations r JOIN vehicules v ON v.id = r.id_vehicule LEFT JOIN utilisateurs u ON u.id = r.id_utilisateur
             WHERE r.id_agence = :agence AND r.statut_reservation = 'validee') x
         WHERE x.en_retard = 1 OR x.date_fin >= :auj2
@@ -201,30 +224,48 @@ function prochains_mouvements(PDO $pdo, int $idAgence, int $limite = 6): array
  * Change the status of a reservation of THIS agency.
  * Allowed: en_attente -> validee | refusee ; validee -> terminee (car returned) | annulee.
  * A request whose dates are over cannot be confirmed; a booking whose car has left cannot be cancelled.
+ * Confirming locks the car and checks again that it can really be handed over on these dates.
  * The agency, the current status and the dates are checked in the UPDATE itself.
+ *
+ * @throws ConflitException when the car cannot be confirmed (late, in maintenance, blocked, already booked)
  */
 function changer_statut_reservation(PDO $pdo, int $idAgence, int $idResa, string $action, ?string $note = null): bool
 {
     $note = $note !== null ? mb_substr(trim($note), 0, 255) : null;
+    $partie = "EXISTS (SELECT 1 FROM etats_des_lieux dep WHERE dep.id_reservation = reservations.id AND dep.type = 'depart')";
     $regles = [
         'accepter'  => ["'en_attente'", 'validee', ' AND date_fin >= :today'],
         'refuser'   => ["'en_attente'", 'refusee', ''],
-        'terminer'  => ["'validee'",    'terminee', ' AND date_debut <= :today'],
-        'annuler'   => ["'validee'",    'annulee', " AND NOT EXISTS (SELECT 1 FROM etats_des_lieux dep WHERE dep.id_reservation = reservations.id AND dep.type = 'depart')"],
+        'terminer'  => ["'validee'",    'terminee', " AND (date_debut <= :today OR $partie)"],
+        'annuler'   => ["'validee'",    'annulee', " AND NOT $partie"],
     ];
     if (!isset($regles[$action])) {
         return false;
     }
     [$depuis, $vers, $condition] = $regles[$action];
-    $sql = "UPDATE reservations SET statut_reservation = :vers, note_agence = COALESCE(:note, note_agence)
+    $rendue = $action === 'terminer' ? ', rendue_at = :maintenant' : '';
+    $sql = "UPDATE reservations SET statut_reservation = :vers, note_agence = COALESCE(:note, note_agence)$rendue
             WHERE id = :id AND id_agence = :agence AND statut_reservation IN ($depuis)$condition";
-    $stmt = $pdo->prepare($sql);
     $params = [':vers' => $vers, ':note' => $note !== '' ? $note : null, ':id' => $idResa, ':agence' => $idAgence];
     if (str_contains($condition, ':today')) {
         $params[':today'] = date('Y-m-d');
     }
-    $stmt->execute($params);
-    $ok = $stmt->rowCount() === 1;
+    if ($rendue !== '') {
+        $params[':maintenant'] = date('Y-m-d H:i:s');
+    }
+    $appliquer = function () use ($pdo, $sql, $params): bool {
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->rowCount() === 1;
+    };
+    $ok = $action !== 'accepter' ? $appliquer() : avec_reservation_verrouillee($pdo, $idAgence, $idResa, function (array $v, array $r) use ($pdo, $appliquer): bool {
+        if ($r['statut_reservation'] !== 'en_attente' || $r['date_fin'] < date('Y-m-d')) {
+            return false;
+        }
+        refuser_si_immobilisee($v);
+        refuser_si_occupee($pdo, (int)$v['id'], $r['date_debut'], $r['date_fin'], (int)$r['id'], demandes: false);
+        return $appliquer();
+    });
     if ($ok) {
         journaliser($pdo, 'reservation.' . $action, $idAgence, 'reservation', $idResa);
     }
@@ -261,6 +302,44 @@ function vehicule_agence(PDO $pdo, int $idAgence, int $id): ?array
     return $stmt->fetch() ?: null;
 }
 
+/** Put a car in maintenance ('maintenance') or back on the road ('actif'). False if it is not in the fleet any more. */
+function changer_statut_vehicule(PDO $pdo, int $idAgence, int $id, string $statut): bool
+{
+    // Waits for a confirmation or a handover under way on this car (same lock)
+    return en_transaction($pdo, function () use ($pdo, $idAgence, $id, $statut): bool {
+        if (!verrouiller_vehicule($pdo, $idAgence, $id)) {
+            return false;
+        }
+        $pdo->prepare('UPDATE vehicules SET statut = ? WHERE id = ?')->execute([$statut, $id]);
+        return true;
+    });
+}
+
+/**
+ * Take a car out of the fleet: archived, not deleted, so its past bookings and its days in the fleet stay in the statistics.
+ *
+ * @throws ConflitException while it is out or still booked
+ */
+function retirer_vehicule(PDO $pdo, int $idAgence, int $id): void
+{
+    en_transaction($pdo, function () use ($pdo, $idAgence, $id): void {
+        if (!verrouiller_vehicule($pdo, $idAgence, $id)) {
+            throw new ConflitException('Voiture introuvable.');
+        }
+        $q = $pdo->prepare('SELECT ' . sql_voiture_sortie('v') . ' FROM vehicules v WHERE v.id = ?');
+        $q->execute([$id]);
+        if ((int)$q->fetchColumn() > 0) {
+            throw new ConflitException('Cette voiture n\'est pas encore rentrée. Enregistrez son retour avant de la retirer du parc.');
+        }
+        $q = $pdo->prepare("SELECT COUNT(*) FROM reservations WHERE id_vehicule = ? AND statut_reservation IN ('en_attente','validee') AND date_fin >= ?");
+        $q->execute([$id, date('Y-m-d')]);
+        if ((int)$q->fetchColumn() > 0) {
+            throw new ConflitException('Cette voiture a des réservations à venir. Traitez-les avant de la retirer du parc.');
+        }
+        $pdo->prepare("UPDATE vehicules SET statut = 'archive', date_sortie = ? WHERE id = ?")->execute([date('Y-m-d'), $id]);
+    });
+}
+
 /** Vehicles allowed by the agency's plan (null = no limit known). */
 function limite_flotte(PDO $pdo, int $idAgence): array
 {
@@ -283,8 +362,8 @@ function valider_vehicule(array $in): array
         'carburant'       => (string)($in['carburant'] ?? ''),
         'boite_vitesse'   => (string)($in['boite_vitesse'] ?? ''),
         'nb_places'       => (string)($in['nb_places'] ?? ''),
-        'prix_jour'       => str_replace(',', '.', trim((string)($in['prix_jour'] ?? ''))),
-        'caution'         => str_replace(',', '.', trim((string)($in['caution'] ?? '0'))),
+        'prix_jour'       => trim((string)($in['prix_jour'] ?? '')),
+        'caution'         => trim((string)($in['caution'] ?? '0')),
         'statut'          => (string)($in['statut'] ?? 'actif'),
         'kilometrage'          => trim((string)($in['kilometrage'] ?? '')),
         'assurance_fin'        => trim((string)($in['assurance_fin'] ?? '')),
@@ -307,11 +386,17 @@ function valider_vehicule(array $in): array
     if (filter_var($d['nb_places'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 2, 'max_range' => 9]]) === false) {
         $e['nb_places'] = 'Entre 2 et 9 places.';
     }
-    if (!is_numeric($d['prix_jour']) || (float)$d['prix_jour'] <= 0 || (float)$d['prix_jour'] > 100000) {
-        $e['prix_jour'] = 'Prix par jour invalide.';
+    $prix = lire_centimes($d['prix_jour'], 100000);
+    if (!$prix) {
+        $e['prix_jour'] = 'Prix par jour invalide : un montant supérieur à zéro, avec deux décimales au maximum.';
+    } else {
+        $d['prix_jour'] = montant_sql($prix);
     }
-    if (!is_numeric($d['caution']) || (float)$d['caution'] < 0 || (float)$d['caution'] > 1000000) {
-        $e['caution'] = 'Caution invalide.';
+    $caution = lire_centimes($d['caution'] === '' ? '0' : $d['caution'], CAUTION_MAX);
+    if ($caution === null) {
+        $e['caution'] = 'Caution invalide : zéro ou un montant avec deux décimales au maximum.';
+    } else {
+        $d['caution'] = montant_sql($caution);
     }
     if (!in_array($d['statut'], ['actif', 'maintenance'], true)) $e['statut'] = 'Statut invalide.';
     if ($d['kilometrage'] !== '' && filter_var($d['kilometrage'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 2000000]]) === false) {

@@ -31,12 +31,19 @@ function planning_agence(PDO $pdo, int $idAgence, DateTimeImmutable $debut, int 
     $v->execute([$idAgence]);
     $vehicules = $v->fetchAll();
 
-    // Finished bookings come last: a car returned early can be rented again on the days left
-    $r = $pdo->prepare("SELECT r.id, r.id_vehicule, r.date_debut, r.date_fin, r.statut_reservation, COALESCE(u.nom, r.client_nom) AS client_nom
-                        FROM reservations r LEFT JOIN utilisateurs u ON u.id = r.id_utilisateur
-                        WHERE r.id_agence = :agence AND r.statut_reservation IN ('en_attente','validee','terminee')
-                          AND r.date_debut <= :fin AND r.date_fin >= :debut
-                        ORDER BY r.statut_reservation = 'terminee', r.date_debut");
+    // Finished bookings come last: a car returned early can be rented again on the days left.
+    // 'du' and 'au' are the days shown: the real departure when it was earlier, the real return when it is known.
+    $r = $pdo->prepare("SELECT * FROM (
+            SELECT r.id, r.id_vehicule, r.date_debut, r.date_fin, COALESCE(u.nom, r.client_nom) AS client_nom,
+                   IF(" . sql_reservation_sortie('r') . ", 'en_cours', r.statut_reservation) AS statut_reservation,
+                   LEAST(r.date_debut, COALESCE(DATE(dep.created_at), r.date_debut)) AS du,
+                   IF(r.statut_reservation = 'terminee' AND r.rendue_at IS NOT NULL,
+                      GREATEST(r.date_debut, IF(dep.id IS NULL, LEAST(r.date_fin, DATE(r.rendue_at)), DATE(r.rendue_at))), r.date_fin) AS au
+            FROM reservations r LEFT JOIN utilisateurs u ON u.id = r.id_utilisateur
+            LEFT JOIN etats_des_lieux dep ON dep.id_reservation = r.id AND dep.type = 'depart'
+            WHERE r.id_agence = :agence AND r.statut_reservation IN ('en_attente','validee','terminee')) x
+        WHERE x.du <= :fin AND x.au >= :debut
+        ORDER BY FIELD(x.statut_reservation, 'en_cours', 'validee', 'en_attente', 'terminee'), x.du");
     $r->execute([':agence' => $idAgence, ':fin' => $fin->format('Y-m-d'), ':debut' => $debut->format('Y-m-d')]);
 
     $cases = [];
@@ -47,7 +54,7 @@ function planning_agence(PDO $pdo, int $idAgence, DateTimeImmutable $debut, int 
         $id = (int)$b['id_vehicule'];
         if (!isset($cases[$id])) continue;
         foreach ($cases[$id] as $jour => $deja) {
-            if ($jour >= $b['date_debut'] && $jour <= $b['date_fin'] && $deja === null) {
+            if ($jour >= $b['du'] && $jour <= $b['au'] && $deja === null) {
                 $cases[$id][$jour] = $b;
             }
         }
@@ -63,20 +70,24 @@ function planning_agence(PDO $pdo, int $idAgence, DateTimeImmutable $debut, int 
             }
         }
     }
-    // Late returns: the car stays taken after its planned return (its real return date is unknown), other bookings stay visible
+    // Late returns: the car stays taken after its planned return (its real return date is unknown).
+    // Up to today it hides the next booking, which cannot have left; after today, that booking stays visible
     $retards = $pdo->prepare("SELECT r.id, r.id_vehicule, r.date_debut, r.date_fin, 'retard' AS statut_reservation, COALESCE(u.nom, r.client_nom) AS client_nom
                               FROM reservations r LEFT JOIN utilisateurs u ON u.id = r.id_utilisateur
                               WHERE r.id_agence = :agence AND " . sql_reservation_en_retard('r', ':auj') . " ORDER BY r.date_fin DESC");
     $retards->execute([':agence' => $idAgence, ':auj' => date('Y-m-d')]);
     foreach ($retards->fetchAll() as $b) {
         foreach ($cases[(int)$b['id_vehicule']] ?? [] as $jour => $deja) {
-            if ($jour > $b['date_fin'] && ($deja === null || $deja['statut_reservation'] === 'terminee')) {
+            if ($jour > $b['date_fin'] && ($jour <= date('Y-m-d') || $deja === null || $deja['statut_reservation'] === 'terminee')) {
                 $cases[(int)$b['id_vehicule']][$jour] = $b;
             }
         }
     }
     return ['vehicules' => $vehicules, 'jours' => $jours, 'cases' => $cases];
 }
+
+/** Status names in the calendar: the agency's names, plus what is computed. */
+const STATUTS_PLANNING = STATUTS_AGENCE + ['en_cours' => 'Voiture chez le client', 'retard' => 'En retard, pas encore rendue'];
 
 /**
  * Group consecutive days of the same booking into one bar: [[booking|null, length], ...].

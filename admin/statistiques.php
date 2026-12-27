@@ -6,6 +6,12 @@ $abonnement = agence_abonnement($pdo, $idAgence);
 [$cle, $libelle, $debut, $fin] = stats_periode($_GET['periode'] ?? null);
 $autorise = stats_autorisees($abonnement);
 
+$s = $autorise ? statistiques_agence($pdo, $idAgence, $debut, $fin) : null;
+if ($autorise && ($_GET['export'] ?? '') === 'occupation') {
+    journaliser($pdo, 'statistiques.exporter', $idAgence, null, null, 'occupation, ' . $libelle);
+    stats_export_occupation($s, $debut, $fin, (string)$abonnement['nom']);
+    exit;
+}
 if ($autorise && ($_GET['export'] ?? '') === 'csv') {
     journaliser($pdo, 'statistiques.exporter', $idAgence, null, null, $libelle);
     stats_export_csv($pdo, $idAgence, $debut, $fin, (string)$abonnement['nom']);
@@ -26,7 +32,6 @@ if (!$autorise): ?>
     </div>
 <?php require __DIR__ . '/../includes/admin_footer.php'; exit; endif;
 
-$s = statistiques_agence($pdo, $idAgence, $debut, $fin);
 $maxCa = max(1.0, ...array_map(fn($m) => $m['ca'], $s['mois']));
 $moisCourant = date('Y-m');
 ?>
@@ -46,6 +51,7 @@ $moisCourant = date('Y-m');
             <noscript><button class="btn btn-sm btn-outline-light" type="submit">Afficher</button></noscript>
         </form>
         <a class="btn btn-sm btn-primary" href="<?= BASE_URL ?>/admin/statistiques.php?periode=<?= e(urlencode($cle)) ?>&amp;export=csv">Exporter les réservations (Excel)</a>
+        <a class="btn btn-sm btn-outline-light" href="<?= BASE_URL ?>/admin/statistiques.php?periode=<?= e(urlencode($cle)) ?>&amp;export=occupation">Exporter l'occupation (Excel)</a>
     </div>
 </div>
 <?php if (has_role(ROLE_SUPER) && !in_array($abonnement['plan_nom'] ?? '', PLANS_STATISTIQUES, true)): ?>
@@ -54,9 +60,9 @@ $moisCourant = date('Y-m');
 
 <section class="stats-kpis" aria-label="Chiffres clés">
     <div class="glass stat-tile stat-main">
-        <span class="stat-label">Chiffre d'affaires</span>
+        <span class="stat-label">Chiffre d'affaires des contrats</span>
         <span class="stat-value num"><?= money($s['ca']) ?></span>
-        <span class="cell-sub"><?= $s['ca_a_venir'] > 0 ? 'dont ' . money($s['ca_a_venir']) . ' de locations à venir' : 'locations confirmées et terminées' ?></span>
+        <span class="cell-sub"><?= $s['ca_a_venir'] > 0 ? 'dont ' . money($s['ca_a_venir']) . ' prévus, pas encore partis. ' : '' ?>Montant des contrats : les paiements reçus ne sont pas suivis ici.</span>
     </div>
     <div class="glass stat-tile">
         <span class="stat-label">Locations</span>
@@ -64,9 +70,9 @@ $moisCourant = date('Y-m');
         <span class="cell-sub">durée moyenne <?= number_format($s['duree'], 1, ',', '') ?> j</span>
     </div>
     <div class="glass stat-tile">
-        <span class="stat-label">Taux d'occupation</span>
+        <span class="stat-label">Occupation réelle</span>
         <span class="stat-value num"><?= pourcent($s['occupation']) ?></span>
-        <span class="cell-sub"><?= $s['jours_loues'] ?> jours loués sur <?= count($s['vehicules']) * $s['nb_jours'] ?> possibles</span>
+        <span class="cell-sub"><?= $s['jours_occupes'] ?> jours occupés sur <?= $s['capacite'] ?> possibles jusqu'à aujourd'hui. Prévue sur la période : <?= pourcent($s['occupation_prevue']) ?></span>
     </div>
     <div class="glass stat-tile">
         <span class="stat-label">Panier moyen</span>
@@ -80,14 +86,14 @@ $moisCourant = date('Y-m');
     <div class="stats-chart" role="list">
         <?php foreach ($s['mois'] as $m): $k = $m['date']->format('Y-m'); $h = $m['ca'] / $maxCa * 100; ?>
             <div class="stats-col <?= $k === $moisCourant ? 'is-current' : '' ?>" role="listitem"
-                 aria-label="<?= e(MOIS_COURTS[(int)$m['date']->format('n') - 1] . ' ' . $m['date']->format('Y') . ' : ' . money($m['ca']) . ', ' . $m['locations'] . ' location(s)') ?>">
+                 aria-label="<?= e(MOIS_COURTS[(int)$m['date']->format('n') - 1] . ' ' . $m['date']->format('Y') . ' : ' . money($m['ca']) . ', ' . $m['locations'] . ' location(s), occupation réelle ' . pourcent($m['occupation'])) ?>">
                 <span class="stats-val num"><?= $m['ca'] > 0 ? e(number_format($m['ca'] / 1000, $m['ca'] >= 10000 ? 0 : 1, ',', '')) . 'k' : '' ?></span>
                 <span class="stats-bar" style="height: <?= number_format(max($m['ca'] > 0 ? 2 : 0, $h), 1, '.', '') ?>%"></span>
-                <span class="stats-mois"><?= e(MOIS_COURTS[(int)$m['date']->format('n') - 1]) ?><small><?= $m['locations'] ?: '' ?></small></span>
+                <span class="stats-mois"><?= e(MOIS_COURTS[(int)$m['date']->format('n') - 1]) ?><small><?= $m['locations'] ?: '' ?></small><small class="stats-occ"><?= $m['occupation'] !== null ? pourcent($m['occupation']) : '' ?></small></span>
             </div>
         <?php endforeach; ?>
     </div>
-    <p class="cell-sub mt-2 mb-0">Montants en milliers de MAD, comptés au mois de départ. Sous chaque mois : nombre de locations.</p>
+    <p class="cell-sub mt-2 mb-0">Montants en milliers de MAD, comptés au mois de départ. Sous chaque mois : nombre de locations, puis occupation réelle.</p>
 </section>
 
 <div class="row g-4">
@@ -99,21 +105,25 @@ $moisCourant = date('Y-m');
             <?php else: ?>
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
-                    <thead><tr><th scope="col">Voiture</th><th scope="col" class="text-end">Locations</th><th scope="col" class="text-end">Jours</th><th scope="col" class="text-end">CA</th><th scope="col" style="width:30%">Occupation</th></tr></thead>
+                    <thead><tr><th scope="col">Voiture</th><th scope="col" class="text-end">Locations</th><th scope="col" class="text-end">Facturés</th><th scope="col" class="text-end">Occupés</th><th scope="col" class="text-end">Bloqués</th><th scope="col" class="text-end">CA</th><th scope="col">Occupation réelle</th></tr></thead>
                     <tbody>
                     <?php foreach ($s['vehicules'] as $v): ?>
                         <tr>
-                            <td><a href="<?= BASE_URL ?>/admin/vehicule.php?id=<?= (int)$v['id'] ?>"><?= e($v['marque'] . ' ' . $v['modele']) ?></a>
-                                <span class="cell-sub d-block"><?= e($v['immatriculation']) ?><?= $v['statut'] === 'maintenance' ? ', maintenance' : '' ?></span></td>
+                            <td><?php if ($v['statut'] === 'archive'): ?><?= e($v['marque'] . ' ' . $v['modele']) ?><?php else: ?><a href="<?= BASE_URL ?>/admin/vehicule.php?id=<?= (int)$v['id'] ?>"><?= e($v['marque'] . ' ' . $v['modele']) ?></a><?php endif; ?>
+                                <span class="cell-sub d-block"><?= e($v['immatriculation']) ?><?= $v['statut'] !== 'actif' ? ', ' . e(mb_strtolower(STATUTS_VEHICULE[$v['statut']])) : '' ?><?= $v['sortie_inconnue'] ? ' (date inconnue)' : '' ?></span></td>
                             <td class="text-end num"><?= (int)$v['locations'] ?></td>
-                            <td class="text-end num"><?= (int)$v['jours'] ?></td>
+                            <td class="text-end num"><?= $v['jours_factures'] ?></td>
+                            <td class="text-end num"><?= $v['jours_occupes'] ?></td>
+                            <td class="text-end num"><?= $v['jours_bloques'] ?></td>
                             <td class="text-end num"><?= money((float)$v['ca']) ?></td>
-                            <td><div class="occ"><span class="occ-bar"><i style="width: <?= number_format(min(100, $v['occupation'] * 100), 1, '.', '') ?>%"></i></span><span class="num"><?= pourcent($v['occupation']) ?></span></div></td>
+                            <td><div class="occ"><span class="occ-bar"><i style="width: <?= number_format(($v['occupation'] ?? 0) * 100, 1, '.', '') ?>%"></i></span><span class="num"><?= pourcent($v['occupation']) ?></span></div></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
+            <p class="cell-sub mt-3 mb-0">Facturés : jours du contrat. Occupés : jours où la voiture était vraiment prise, un retour anticipé libère les jours restants. Bloqués : dates bloquées dans le planning ; une mise en maintenance sans dates n'y figure pas.<?php if ($s['sorties_inconnues']): ?>
+                Voiture retirée à une date inconnue : elle compte jusqu'à sa dernière location connue.<?php endif; ?></p>
             <?php endif; ?>
         </div>
     </section>

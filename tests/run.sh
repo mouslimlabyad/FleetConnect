@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # FleetConnect - automated tests. They run on a temporary copy of the site and on their own database
 # (fleetconnect_test, dropped and recreated each time): your fleetconnect database is never touched.
-# Usage (Git Bash): bash tests/run.sh
-# Optional: DB_PORT (3309), DB_USER (root), DB_PASS (empty), MYSQL_BIN, PHP_BIN, TEST_PORT (8099)
+# Usage (Git Bash): bash tests/run.sh                      all the scenarios
+#                   bash tests/run.sh sprint21 cautions    only these ones
+# Optional: TEST_DB (fleetconnect_test), DB_PORT (3309), DB_USER (root), DB_PASS (empty), MYSQL_BIN, PHP_BIN, TEST_PORT (8099)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,7 +15,7 @@ if [ -z "${MYSQL_BIN:-}" ] && [ -d /mnt/c/wamp64 ]; then
 fi
 [ -n "$BIN" ] || { echo "ERROR: MySQL client not found. Run: MYSQL_BIN=/path/to/mysql.exe bash tests/run.sh"; exit 1; }
 [ -n "$PHP" ] || { echo "ERROR: php not found. Run: PHP_BIN=/path/to/php.exe bash tests/run.sh"; exit 1; }
-DB=fleetconnect_test
+DB="${TEST_DB:-fleetconnect_test}"
 ARGS=(--default-character-set=utf8mb4 -h 127.0.0.1 -P "$PORT" -u "$USER_DB")
 [ -n "$PASS_DB" ] && ARGS+=("-p$PASS_DB")
 sql() { "$BIN" "${ARGS[@]}" "$@"; }
@@ -46,6 +47,18 @@ for f in $(ls database/migrations/*.sql | sort); do
     sql "$DB" -e "INSERT INTO agences (nom, slug, ville, id_plan, statut_abonnement) VALUES ('Ancienne', 'ancienne', 'Rabat', 1, 'actif');
                   INSERT INTO utilisateurs (id_agence, nom, email, mot_de_passe, role) VALUES (LAST_INSERT_ID(), 'Ancien compte', 'ancien@test.ma', 'x', 'agence_admin')"
   fi
+  # Before Sprint 21: a returned booking, a car archived with a journal, and one archived without
+  if [[ "$v" == 010_* ]]; then
+    sql "$DB" -e "SET @ag = (SELECT id FROM agences WHERE slug = 'ancienne'), @cl = (SELECT id FROM utilisateurs WHERE email = 'ancien@test.ma');
+                  INSERT INTO vehicules (id_agence, marque, modele, immatriculation, prix_jour, statut, created_at) VALUES
+                    (@ag, 'Test', 'Migration', 'MIG-1', 300, 'archive', '2025-02-01 09:00:00'), (@ag, 'Test', 'Migration', 'MIG-2', 300, 'archive', '2025-03-01 09:00:00');
+                  SET @v = (SELECT id FROM vehicules WHERE immatriculation = 'MIG-1');
+                  INSERT INTO journal (id_agence, action, objet_type, objet_id, created_at) VALUES (@ag, 'flotte.retirer', 'vehicule', @v, '2025-09-30 12:00:00');
+                  INSERT INTO reservations (id_vehicule, id_agence, id_utilisateur, date_debut, date_fin, nb_jours, prix_total, statut_reservation) VALUES
+                    (@v, @ag, @cl, '2025-04-01', '2025-04-05', 5, 1500, 'terminee'), (@v, @ag, @cl, '2025-05-01', '2025-05-05', 5, 1500, 'terminee');
+                  INSERT INTO etats_des_lieux (id_reservation, type, kilometrage, carburant, created_at)
+                    SELECT id, 'retour', 100, 8, '2025-04-03 17:00:00' FROM reservations WHERE date_debut = '2025-04-01'"
+  fi
   sql "$DB" < "$f"
   sql "$DB" -e "INSERT INTO schema_migrations (version) VALUES ('$v')"
 done
@@ -56,10 +69,14 @@ echo "3. Scenarios"
 SERVEUR=$!
 sleep 1
 CODE=0
-for t in sprint19 regles sprint20 emails; do
+for t in ${@:-sprint19 regles sprint20 disponibilite sprint21 cautions statistiques emails}; do
   echo; echo "== $t"
   "$PHP" "tests/$t.php" "http://127.0.0.1:$WEB" "$TMP" || CODE=1
 done
+if [ $# -eq 0 ]; then
+  echo; echo "== service worker"
+  if command -v node >/dev/null; then node --test tests/sw.test.mjs || CODE=1; else echo "not run: Node.js is not installed"; fi
+fi
 if grep -E "PHP (Warning|Notice|Deprecated|Fatal|Parse)" "$TMP/serveur.log"; then
   echo "FAIL: PHP messages in the server log (above)"; CODE=1
 fi

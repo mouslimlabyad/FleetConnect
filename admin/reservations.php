@@ -12,10 +12,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'terminer' => 'Location terminée.',
         'annuler'  => 'Réservation annulée. La voiture est de nouveau libre.',
     ];
-    if ($idResa && isset($messages[$action]) && changer_statut_reservation($pdo, $idAgence, $idResa, $action, $_POST['note'] ?? null)) {
-        flash('success', $messages[$action]);
-    } else {
-        flash('warning', "Action impossible sur cette réservation (déjà traitée, dates passées ou voiture déjà partie).");
+    try {
+        if ($idResa && isset($messages[$action]) && changer_statut_reservation($pdo, $idAgence, $idResa, $action, $_POST['note'] ?? null)) {
+            flash('success', $messages[$action]);
+        } else {
+            flash('warning', "Action impossible sur cette réservation (déjà traitée, dates passées ou voiture déjà partie).");
+        }
+    } catch (ConflitException $e) {
+        flash('danger', 'Réservation pas confirmée. ' . $e->getMessage(), $e->lien);
     }
     $retour = in_array($_POST['statut'] ?? '', FILTRES_RESA, true) ? '?statut=' . $_POST['statut'] : '';
     redirect('admin/reservations.php' . $retour);
@@ -75,6 +79,7 @@ $bouton = function (array $r, string $action, string $label, string $classe, ?st
                         <td class="text-end"><?= e(money((float)$r['prix_total'])) ?></td>
                         <td>
                             <span class="status status-<?= e($r['statut_reservation']) ?>"><?= e(STATUTS_AGENCE[$r['statut_reservation']] ?? $r['statut_reservation']) ?></span>
+                            <?php if (($situation = situation_reservation($r)) !== null && $r['statut_reservation'] === 'validee'): ?><span class="cell-sub <?= $situation === 'Retour en retard' ? 'doc-expired' : '' ?>"><?= e($situation) ?></span><?php endif; ?>
                             <?php if ($r['note_agence']): ?><span class="cell-sub"><?= e($r['note_agence']) ?></span><?php endif; ?>
                         </td>
                         <td class="text-end">
@@ -83,15 +88,15 @@ $bouton = function (array $r, string $action, string $label, string $classe, ?st
                                 <?php if ($r['date_fin'] >= $today) $bouton($r, 'accepter', 'Accepter', 'btn-accept', $statut); ?>
                                 <?php $bouton($r, 'refuser', 'Refuser', 'btn-refuse', $statut, true); ?>
                             <?php elseif ($r['statut_reservation'] === 'validee'): ?>
-                                <?php if ($r['date_debut'] <= $today): ?>
+                                <?php if ($r['date_debut'] <= $today || $r['voiture_partie']): ?>
                                     <?php $bouton($r, 'terminer', 'Marquer comme rendue', 'btn-outline-light', $statut); ?>
                                 <?php endif; ?>
-                                <?php // A counter booking typed by mistake for today can still be cancelled, until the car leaves ?>
-                                <?php if ($r['date_debut'] > $today || ($r['origine'] === 'comptoir' && !$r['voiture_partie'])): ?>
+                                <?php // Until the car leaves: client who never came, car that cannot leave, booking typed by mistake ?>
+                                <?php if (!$r['voiture_partie']): ?>
                                     <?php $bouton($r, 'annuler', 'Annuler', 'btn-refuse', $statut); ?>
                                 <?php endif; ?>
                             <?php endif; ?>
-                            <?php if (in_array($r['statut_reservation'], ['validee', 'terminee'], true)): ?>
+                            <?php if (in_array($r['statut_reservation'], ['en_attente', 'validee', 'terminee'], true)): ?>
                                 <a class="btn btn-sm btn-outline-light" href="<?= BASE_URL ?>/admin/reservation.php?id=<?= (int)$r['id'] ?>">Dossier</a>
                             <?php endif; ?>
                             <?php

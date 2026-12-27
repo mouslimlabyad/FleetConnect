@@ -59,7 +59,7 @@ require __DIR__ . '/../includes/admin_header.php';
                     </th>
                     <?php $k = 0; foreach (planning_segments($p['cases'][(int)$v['id']]) as [$b, $n]): $iso = $p['jours'][$k]->format('Y-m-d'); $k += $n; ?>
                         <?php if ($b === null): ?>
-                            <td class="<?= $v['statut'] === 'maintenance' ? 'is-maint' : '' ?>">
+                            <td <?= $v['statut'] === 'maintenance' ? 'class="is-maint" title="Voiture en maintenance"' : '' ?>>
                                 <?php if ($iso >= $today): // same actions as the buttons above, so out of the keyboard path ?>
                                     <a class="case-libre" tabindex="-1" href="<?= BASE_URL ?>/admin/<?= $v['statut'] === 'actif' ? 'location-nouvelle' : 'blocage' ?>.php?vehicule=<?= (int)$v['id'] ?>&amp;debut=<?= $iso ?>"
                                        title="<?= $v['statut'] === 'actif' ? 'Nouvelle location ou dates bloquées' : 'Bloquer des dates' ?>, <?= e(date('d/m', strtotime($iso))) ?>"><span class="visually-hidden">Libre le <?= e(date('d/m', strtotime($iso))) ?></span></a>
@@ -73,7 +73,7 @@ require __DIR__ . '/../includes/admin_header.php';
                         <?php else: ?>
                             <td colspan="<?= $n ?>" class="has-bar">
                                 <a class="bar bar-<?= e($b['statut_reservation']) ?>" href="<?= BASE_URL ?>/admin/reservation.php?id=<?= (int)$b['id'] ?>"
-                                   title="<?= e($b['client_nom'] . ', du ' . date('d/m', strtotime($b['date_debut'])) . ' au ' . date('d/m', strtotime($b['date_fin'])) . ' (' . (STATUTS_AGENCE[$b['statut_reservation']] ?? 'En retard, pas encore rendue') . ')') ?>">
+                                   title="<?= e($b['client_nom'] . ', du ' . date('d/m', strtotime($b['date_debut'])) . ' au ' . date('d/m', strtotime($b['date_fin'])) . ' (' . STATUTS_PLANNING[$b['statut_reservation']] . ')') ?>">
                                     <?= e($b['client_nom']) ?>
                                 </a>
                             </td>
@@ -85,8 +85,10 @@ require __DIR__ . '/../includes/admin_header.php';
         </table>
     </div>
     <ul class="planning-legend">
-        <li><span class="bar bar-en_attente"></span> À traiter</li>
-        <li><span class="bar bar-validee"></span> Confirmée</li>
+        <li><span class="legend-libre"></span> Disponible</li>
+        <li><span class="bar bar-en_attente"></span> En attente de votre réponse</li>
+        <li><span class="bar bar-validee"></span> Confirmée, pas encore partie</li>
+        <li><span class="bar bar-en_cours"></span> Chez le client</li>
         <li><span class="bar bar-retard"></span> En retard, pas encore rendue</li>
         <li><span class="bar bar-terminee"></span> Terminée</li>
         <li><span class="bar bar-blocage"></span> Dates bloquées</li>
