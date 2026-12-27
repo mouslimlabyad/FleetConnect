@@ -24,11 +24,11 @@ jobs:
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1 -ptest" --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: pdo_mysql, mbstring, curl, fileinfo
+          extensions: pdo_mysql, mbstring, openssl, curl, fileinfo
           coverage: none
       - name: PHP syntax and scenarios
         run: bash tests/run.sh
@@ -37,17 +37,35 @@ jobs:
           DB_USER: root
           DB_PASS: test
 
+  pwa:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Service worker
+        run: node --test tests/sw.test.mjs
+
   mobile:
     runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
-      - run: npx tsc --noEmit
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Session and build settings
+        run: npm test
+      - name: Web, Android and iOS bundles
+        run: npx expo export --platform all --output-dir "$RUNNER_TEMP/export"
+        env:
+          EXPO_NO_TELEMETRY: "1"
+          EXPO_PUBLIC_API_URL: https://api.invalid/api/v1   # never called: only proves that the app can be bundled
