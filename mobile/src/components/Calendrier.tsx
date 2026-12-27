@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dateCourte, depuisIso, iso, MOIS, nbJours } from '@/lib/format';
-import { couleurs, polices, rayon } from '@/lib/theme';
+import { couleurs, polices } from '@/lib/theme';
 import { Bouton } from './ui';
 
 const MAX_JOURS = 90;                       // same limit as the server (RESERVATION_MAX_JOURS)

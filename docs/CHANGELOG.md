@@ -1,6 +1,24 @@
 # Changelog
 
 ## [Non publié]
+### Sprint 21 : stabilisation
+- Une voiture ne peut plus partir deux fois : confirmation et départ vérifient qu'elle est rentrée, active et pas bloquée, même si deux personnes agissent au même moment
+- Départ refusé avant la date prévue ; « Avancer le départ à aujourd'hui » change les dates et le prix après accord, et prévient le client
+- Maintenance ou retrait d'une voiture : les réservations touchées sont signalées, avec une autre voiture à proposer au client ; rien n'est annulé automatiquement
+- Tableau de bord : « La flotte aujourd'hui », « Conflits à régler », « Cautions à rendre » (réservation annulée avec une caution encore gardée)
+- Planning : confirmée, chez le client, en retard, terminée, bloquée et maintenance ont chacune leur couleur ; une voiture en retard reste visible jusqu'à aujourd'hui
+- La même disponibilité partout : catalogue, page d'agence, fiche, API, comptoir ; une demande en attente aujourd'hui retire la voiture du catalogue sans dates
+- Statistiques : occupation réelle et prévue, jours facturés et occupés, voitures retirées du parc gardées dans l'historique, export de l'occupation ; le taux ne dépasse plus 100 %
+- **Change** : le chiffre d'affaires du tableau de bord compte les contrats qui partent dans le mois, comme la page Statistiques (avant, il était réparti par jour)
+- Prix et cautions : montants à deux décimales au plus ; 0, 0,001 ou un texte sont refusés avec un message
+- Appli : une réponse en retard d'un ancien compte est ignorée ; déconnexion immédiate, même hors ligne ; l'appli s'ouvre même si le serveur ne répond pas
+- Site installé : le service worker ne supprime plus les caches des autres projets
+- Affichage sur téléphone : le planning ne déborde plus de l'écran, les gros montants ne sont plus coupés
+- Appli : ESLint, tests, adresse de l'API vérifiée avant chaque build ; le faux domaine est retiré de `eas.json`
+- GitHub Actions : `checkout` et `setup-node` v7, service worker, ESLint, tests et exports de l'appli
+- Migration `010` : `reservations.rendue_at`, `vehicules.date_entree`, `vehicules.date_sortie`
+- Tests : `disponibilite`, `sprint21`, `cautions`, `statistiques`, service worker, session de l'appli. Guide : `docs/11-sprint21-stabilisation.md`
+
 ### Sprint technique : versions, emails SMTP, design sans site externe
 - PHP 8.4 minimum et MySQL 8.4 ; les tests GitHub se lancent sur PHP 8.4 et 8.5
 - Emails par SMTP (PHPMailer 7.5.0), réglés dans `config/config.local.php` ; sur le PC, ils restent écrits dans `storage/emails`

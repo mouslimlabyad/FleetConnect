@@ -16,7 +16,12 @@ function quand(isoDate: string): string {
   return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 }
 
+/** A new session starts from an empty screen: nothing of the former account stays. */
 export default function Alertes() {
+  return <ListeAlertes key={useSession().cle} />;
+}
+
+function ListeAlertes() {
   const { utilisateur, api, rafraichirNonLues } = useSession();
   const [liste, setListe] = useState<Notification[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);

@@ -12,25 +12,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('warning', 'Voiture introuvable.');
     } elseif ($action === 'maintenance' || $action === 'activer') {
         $nouveau = $action === 'maintenance' ? 'maintenance' : 'actif';
-        $pdo->prepare('UPDATE vehicules SET statut = ? WHERE id = ? AND id_agence = ?')->execute([$nouveau, $id, $idAgence]);
+        if (!changer_statut_vehicule($pdo, $idAgence, $id, $nouveau)) {
+            flash('warning', 'Voiture introuvable.');
+            redirect('admin/vehicules.php');
+        }
         journaliser($pdo, 'flotte.' . $action, $idAgence, 'vehicule', $id, $v['marque'] . ' ' . $v['modele'] . ', ' . $v['immatriculation']);
         flash('success', $nouveau === 'maintenance'
-            ? 'Voiture en maintenance : elle n\'apparaît plus sur le site.'
+            ? 'Voiture en maintenance : elle n\'apparaît plus sur le site et ne peut plus partir.'
             : 'Voiture remise en location.');
+        signaler_conflits($pdo, $idAgence, $id);
     } elseif ($action === 'retirer') {
-        $q = $pdo->prepare("SELECT COUNT(*) FROM reservations WHERE id_vehicule = ? AND statut_reservation IN ('en_attente','validee') AND date_fin >= ?");
-        $q->execute([$id, date('Y-m-d')]);
-        $sortie = $pdo->prepare('SELECT COUNT(*) FROM vehicules v WHERE v.id = :id AND ' . sql_voiture_sortie('v', ':auj'));
-        $sortie->execute([':id' => $id]);
-        if ((int)$sortie->fetchColumn() > 0) {
-            flash('warning', 'Cette voiture n\'est pas encore rentrée. Enregistrez son retour avant de la retirer du parc.');
-        } elseif ((int)$q->fetchColumn() > 0) {
-            flash('warning', 'Cette voiture a des réservations à venir. Traitez-les avant de la retirer du parc.');
-        } else {
-            // Archived, not deleted: past reservations keep their history
-            $pdo->prepare("UPDATE vehicules SET statut = 'archive' WHERE id = ? AND id_agence = ?")->execute([$id, $idAgence]);
+        try {
+            retirer_vehicule($pdo, $idAgence, $id);
             journaliser($pdo, 'flotte.retirer', $idAgence, 'vehicule', $id, $v['marque'] . ' ' . $v['modele'] . ', ' . $v['immatriculation']);
             flash('success', 'Voiture retirée du parc. Son historique de réservations est conservé.');
+        } catch (ConflitException $e) {
+            flash('warning', $e->getMessage());
         }
     }
     redirect('admin/vehicules.php');

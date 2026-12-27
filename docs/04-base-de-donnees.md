@@ -53,5 +53,14 @@ Toute table qui contient des données d'une agence porte `id_agence` : `vehicule
 
 **`agences.statut_abonnement`** : `essai`, `actif`, `suspendu`, `expire`. Seules les agences `essai` ou `actif` apparaissent dans le catalogue public.
 
+**Dates réelles** (Sprint 21)
+| Colonne | Sens | Vide |
+|---|---|---|
+| `reservations.rendue_at` | Retour réel. `date_debut` et `date_fin` restent celles du contrat | Pas rendue, ou date jamais enregistrée |
+| `vehicules.date_entree` | Premier jour dans le parc | Jamais, sauf insertion à la main : on prend `created_at` |
+| `vehicules.date_sortie` | Dernier jour dans le parc | Encore dans le parc, ou retirée avant l'existence du journal |
+
+Disponibilité : jamais de requête à la main, toujours `includes/disponibilite.php`. Verrou : la voiture d'abord, la réservation ensuite (`11-sprint21-stabilisation.md`).
+
 ## Données de démonstration
 Les données de démo (agence Atlas, 4 véhicules) servent **uniquement en développement**. On ne les importe jamais en production.

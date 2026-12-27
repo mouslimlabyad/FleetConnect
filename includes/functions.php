@@ -66,9 +66,10 @@ function csrf_verify(): void
 
 /* ---------- Flash messages ---------- */
 
-function flash(string $type, string $message): void
+/** $lien: internal page (without BASE_URL) that helps to solve the problem, shown as « Voir ». */
+function flash(string $type, string $message, ?string $lien = null): void
 {
-    $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
+    $_SESSION['flash'][] = ['type' => $type, 'message' => $message, 'lien' => $lien];
 }
 
 function flash_render(): string
@@ -77,6 +78,7 @@ function flash_render(): string
     foreach ($_SESSION['flash'] ?? [] as $f) {
         $html .= '<div class="alert alert-' . e($f['type']) . ' alert-dismissible fade show" role="alert">'
                . e($f['message'])
+               . (isset($f['lien']) ? ' <a class="alert-link" href="' . e(BASE_URL . '/' . $f['lien']) . '">Voir</a>' : '')
                . '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
     }
     unset($_SESSION['flash']);
@@ -95,24 +97,37 @@ function nb_jours(string $debut, string $fin): int
     return (int)$d1->diff($d2)->days + 1;
 }
 
-/**
- * Is the vehicle free for the given dates?
- * A vehicle is busy if a pending or validated reservation overlaps, if the agency blocked one of the dates,
- * or if it left and is late coming back (its return date is unknown). Same rule as rechercher_vehicules().
- */
-function vehicule_disponible(PDO $pdo, int $idVehicule, string $debut, string $fin): bool
+/** "2026-12-28" -> "28/12/2026" */
+function date_fr(string $date): string
 {
-    $sql = "SELECT COUNT(*) FROM vehicules v
-            WHERE v.id = :id
-              AND (EXISTS (
-                    SELECT 1 FROM reservations r
-                    WHERE r.id_vehicule = v.id
-                      AND r.statut_reservation IN ('en_attente','validee')
-                      AND r.date_debut <= :fin
-                      AND r.date_fin   >= :debut)
-                   OR " . sql_voiture_bloquee('v', ':bloc_debut', ':bloc_fin') . "
-                   OR " . sql_voiture_sortie('v', ':auj_retard', true) . ')';
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([':id' => $idVehicule, ':debut' => $debut, ':fin' => $fin, ':bloc_debut' => $debut, ':bloc_fin' => $fin, ':auj_retard' => date('Y-m-d')]);
-    return (int)$stmt->fetchColumn() === 0;
+    return date('d/m/Y', strtotime($date));
+}
+
+/**
+ * Read an amount typed in a form ("1500", "1 500,50", "1500.50") as whole centimes.
+ * Null when it is not a plain amount: negative, more than 2 decimals, "1e3", empty, or above $maxMad.
+ */
+function lire_centimes(string $valeur, int $maxMad): ?int
+{
+    if (!preg_match('/^(\d{1,9}|\d{1,3}(?:[ \x{00A0}\x{202F}]\d{3})+)(?:[.,](\d{1,2}))?$/u', trim($valeur), $m)) {
+        return null;
+    }
+    $entier = preg_replace('/\D+/', '', $m[1]);
+    if (strlen($entier) > 9) {
+        return null;
+    }
+    $centimes = (int)$entier * 100 + (int)str_pad($m[2] ?? '', 2, '0');
+    return $centimes <= $maxMad * 100 ? $centimes : null;
+}
+
+/** An amount stored in the database ("1500.50") as whole centimes. */
+function en_centimes(string|float|null $montant): int
+{
+    return (int)round((float)$montant * 100);
+}
+
+/** Centimes as a DECIMAL(10,2) value: 150050 -> "1500.50". */
+function montant_sql(int $centimes): string
+{
+    return sprintf('%d.%02d', intdiv($centimes, 100), $centimes % 100);
 }

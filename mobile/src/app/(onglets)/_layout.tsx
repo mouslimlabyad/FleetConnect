@@ -5,8 +5,9 @@ import { useSession } from '@/lib/session';
 import { couleurs, polices } from '@/lib/theme';
 
 type NomIcone = keyof typeof Ionicons.glyphMap;
-const icone = (actif: NomIcone, inactif: NomIcone) => ({ color, focused, size }: { color: ColorValue; focused: boolean; size: number }) =>
-  <Ionicons name={focused ? actif : inactif} size={size} color={color as string} />;
+const icone = (actif: NomIcone, inactif: NomIcone) => function Icone({ color, focused, size }: { color: ColorValue; focused: boolean; size: number }) {
+  return <Ionicons name={focused ? actif : inactif} size={size} color={color as string} />;
+};
 
 /** The four tabs of the app, like the bottom bar of the installed website. */
 export default function Onglets() {

@@ -6,7 +6,7 @@ Objectif : publier FleetConnect sur un hébergement avec un nom de domaine et HT
 
 | Élément | Minimum |
 |---|---|
-| PHP | 8.4 ou plus, extensions `pdo_mysql`, `mbstring`, `fileinfo`, `openssl` (emails) |
+| PHP | 8.4 ou plus, extensions `pdo_mysql`, `mbstring`, `fileinfo`, `openssl` (emails), `curl` (notifications) |
 | Base de données | MySQL 8.4 (la version testée ; MySQL 8.0 n'est plus maintenu) |
 | Serveur web | Apache avec `.htaccess` autorisé (`AllowOverride All`), `mod_rewrite` et `mod_headers` |
 | HTTPS | Certificat SSL (souvent gratuit avec Let's Encrypt dans le panneau de l'hébergeur) |
@@ -101,6 +101,8 @@ Emails : fais « Mot de passe oublié » avec ton propre compte ; l'email doit a
 1. Sur ton PC : fusionner dans `main`, créer un tag (`v1.1.0`).
 2. Envoyer les fichiers modifiés (jamais `config/db.php`, `config/config.local.php` ni `uploads/`).
 3. S'il y a une nouvelle migration : `bash database/migrate.sh` en SSH, ou importer le fichier `database/migrations/NNN_….sql` dans phpMyAdmin puis exécuter `INSERT INTO schema_migrations (version) VALUES ('NNN_…');`. Tant que ce n'est pas fait, le site affiche « Base de données à mettre à jour » au lieu de planter.
+
+Sprint 21 : migration `010`, qui ajoute trois colonnes sans rien supprimer. Le service worker change de version : les visiteurs reçoivent le nouveau design à leur visite suivante.
 
 ## 8. Sauvegardes
 

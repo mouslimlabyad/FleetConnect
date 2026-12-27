@@ -3,6 +3,9 @@ require_once __DIR__ . '/../config/config.php';
 $idAgence = require_admin_agence($pdo, null);
 
 $stats     = stats_agence($pdo, $idAgence);
+$jour      = situation_du_jour($pdo, $idAgence);
+$conflits  = conflits_agence($pdo, $idAgence);
+$cautions  = cautions_a_rendre($pdo, $idAgence);
 $demandes  = reservations_agence($pdo, $idAgence, 'en_attente', 5);
 $prochains = prochains_mouvements($pdo, $idAgence);
 $limite = limite_flotte($pdo, $idAgence);
@@ -39,17 +42,55 @@ require __DIR__ . '/../includes/admin_header.php';
         <div class="glass kpi">
             <div class="kpi-label">Chiffre d'affaires de <?= e($mois) ?></div>
             <div class="kpi-value"><?= e(money($stats['ca_mois'])) ?></div>
+            <div class="cell-sub">locations qui partent ce mois-ci</div>
         </div>
     </div>
     <div class="col-6 col-xl-3">
         <div class="glass kpi">
-            <div class="kpi-label">Occupation de la flotte en <?= e($mois) ?></div>
+            <div class="kpi-label">Occupation réelle en <?= e($mois) ?></div>
             <div class="kpi-value"><?= $stats['occupation'] ?> <small>%</small></div>
-            <div class="meter" role="img" aria-label="<?= $stats['occupation'] ?> % des jours loués"><span style="width: <?= min(100, $stats['occupation']) ?>%"></span></div>
+            <div class="meter" role="img" aria-label="<?= $stats['occupation'] ?> % des jours loués"><span style="width: <?= $stats['occupation'] ?>%"></span></div>
+            <div class="cell-sub">prévue à la fin du mois : <?= $stats['occupation_prevue'] ?> %</div>
         </div>
     </div>
     <?php endif; ?>
 </div>
+
+<section class="glass glass-pad mb-4" aria-labelledby="t-jour">
+    <h2 class="glass-title" id="t-jour">La flotte aujourd'hui</h2>
+    <dl class="jour">
+        <?php foreach ([
+            ['Disponibles', $jour['disponibles'], false], ['Chez un client', $jour['sorties'], false], ['En maintenance', $stats['maintenance'], false],
+            ['Départs à faire', $jour['departs'], false], ['Retours attendus', $jour['retours'], false], ['Retours en retard', $jour['retards'], true],
+            ['Conflits à régler', count($conflits), true], ['Cautions gardées', $jour['cautions'], false],
+        ] as [$label, $n, $alerte]): ?>
+            <div class="<?= $alerte && $n ? 'is-alerte' : '' ?>"><dt><?= e($label) ?></dt><dd><?= $n ?></dd></div>
+        <?php endforeach; ?>
+    </dl>
+</section>
+
+<?php if ($conflits): ?>
+<section class="glass glass-pad conflit mb-4" id="conflits">
+    <h2 class="glass-title">Conflits à régler</h2>
+    <p class="cell-sub">Ces locations ne peuvent pas partir en l'état. Rien n'est annulé sans votre décision.</p>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Client</th><th>Voiture</th><th>Dates</th><th>Problème</th><th></th></tr></thead>
+            <tbody>
+            <?php foreach ($conflits as $c): ?>
+                <tr>
+                    <td><?= e($c['client_nom']) ?><span class="cell-sub"><?= e(STATUTS_AGENCE[$c['statut_reservation']]) ?></span></td>
+                    <td><?= e($c['marque'] . ' ' . $c['modele']) ?><span class="cell-sub"><?= e($c['immatriculation']) ?></span></td>
+                    <td class="num"><?= e(date('d/m', strtotime($c['date_debut']))) ?> au <?= e(date('d/m', strtotime($c['date_fin']))) ?></td>
+                    <td><?= e(RAISONS_CONFLIT[$c['raison']]) ?></td>
+                    <td class="text-end"><?php if (peut($pdo, 'contrats.gerer')): ?><a class="btn btn-sm btn-primary" href="<?= BASE_URL ?>/admin/reservation.php?id=<?= (int)$c['id'] ?>#voiture">Trouver une solution</a><?php endif; ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</section>
+<?php endif; ?>
 
 <div class="row g-4">
     <section class="col-xl-7">
@@ -85,12 +126,12 @@ require __DIR__ . '/../includes/admin_header.php';
             <?php else: ?>
                 <table class="table">
                     <tbody>
-                    <?php foreach ($prochains as $r): $enCours = $r['date_debut'] <= date('Y-m-d'); ?>
+                    <?php foreach ($prochains as $r): $enCours = $r['sortie'] || $r['date_debut'] < date('Y-m-d'); ?>
                         <tr>
                             <td><?= e($r['marque'] . ' ' . $r['modele']) ?><span class="cell-sub"><?= e($r['client_nom']) ?></span></td>
                             <td class="text-end num">
                                 <?= $enCours ? ($r['en_retard'] ? 'Retour prévu le ' : 'Retour le ') . e(date('d/m', strtotime($r['date_fin']))) : 'Départ le ' . e(date('d/m', strtotime($r['date_debut']))) ?>
-                                <span class="cell-sub"><?= $r['en_retard'] ? 'En retard' : ($enCours ? 'En location' : 'Confirmée') ?></span>
+                                <span class="cell-sub"><?= $r['en_retard'] ? 'En retard' : ($r['sortie'] ? 'Chez le client' : ($enCours ? 'Départ à enregistrer' : 'Confirmée')) ?></span>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -104,6 +145,26 @@ require __DIR__ . '/../includes/admin_header.php';
         </div>
     </section>
 </div>
+<?php if ($cautions): ?>
+<section class="glass glass-pad mt-4">
+    <h2 class="glass-title">Cautions à rendre</h2>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Client</th><th>Voiture</th><th class="text-end">Caution</th><th></th></tr></thead>
+            <tbody>
+            <?php foreach ($cautions as $c): ?>
+                <tr>
+                    <td><?= e($c['client_nom']) ?><span class="cell-sub">location finie ou annulée</span></td>
+                    <td><?= e($c['marque'] . ' ' . $c['modele']) ?></td>
+                    <td class="text-end num"><?= e(money((float)$c['caution_montant'])) ?></td>
+                    <td class="text-end"><?php if (peut($pdo, 'contrats.gerer')): ?><a class="btn btn-sm btn-outline-light" href="<?= BASE_URL ?>/admin/reservation.php?id=<?= (int)$c['id'] ?>#caution">Ouvrir</a><?php endif; ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</section>
+<?php endif; ?>
 <?php if ($documents): ?>
 <section class="glass glass-pad mt-4">
     <h2 class="glass-title">Documents à renouveler</h2>

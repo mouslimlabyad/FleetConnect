@@ -41,8 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $d['image_url'] = null;
             }
             $valeurs = [$d['marque'], $d['modele'], $d['immatriculation'], $d['annee'] !== '' ? (int)$d['annee'] : null,
-                        $d['carburant'], $d['boite_vitesse'], (int)$d['nb_places'], round((float)$d['prix_jour'], 2),
-                        round((float)$d['caution'], 2), $d['statut'], $d['image_url'],
+                        $d['carburant'], $d['boite_vitesse'], (int)$d['nb_places'], $d['prix_jour'],
+                        $d['caution'], $d['statut'], $d['image_url'],
                         $d['kilometrage'] !== '' ? (int)$d['kilometrage'] : null,
                         $d['assurance_fin'] !== '' ? $d['assurance_fin'] : null,
                         $d['visite_technique_fin'] !== '' ? $d['visite_technique_fin'] : null,
@@ -51,16 +51,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($existant) {
                     $sql = 'UPDATE vehicules SET marque=?, modele=?, immatriculation=?, annee=?, carburant=?, boite_vitesse=?,
                             nb_places=?, prix_jour=?, caution=?, statut=?, image_url=?, kilometrage=?, assurance_fin=?,
-                            visite_technique_fin=?, vignette_annee=? WHERE id=? AND id_agence=?';
+                            visite_technique_fin=?, vignette_annee=? WHERE id=? AND id_agence=? AND statut <> \'archive\'';
                     $pdo->prepare($sql)->execute([...$valeurs, $existant['id'], $idAgence]);
                     journaliser($pdo, 'flotte.modifier', $idAgence, 'vehicule', (int)$existant['id'],
                                 $d['marque'] . ' ' . $d['modele'] . ', ' . $d['immatriculation'] . ' : ' . journal_vehicule_diff($existant, $d));
                     flash('success', 'Voiture mise à jour.');
+                    if ($d['statut'] !== $existant['statut']) signaler_conflits($pdo, $idAgence, (int)$existant['id']);
                 } else {
                     $sql = 'INSERT INTO vehicules (marque, modele, immatriculation, annee, carburant, boite_vitesse, nb_places,
-                            prix_jour, caution, statut, image_url, kilometrage, assurance_fin, visite_technique_fin, vignette_annee, id_agence)
-                            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
-                    $pdo->prepare($sql)->execute([...$valeurs, $idAgence]);
+                            prix_jour, caution, statut, image_url, kilometrage, assurance_fin, visite_technique_fin, vignette_annee, id_agence, date_entree)
+                            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
+                    $pdo->prepare($sql)->execute([...$valeurs, $idAgence, date('Y-m-d')]);
                     journaliser($pdo, 'flotte.ajouter', $idAgence, 'vehicule', (int)$pdo->lastInsertId(),
                                 $d['marque'] . ' ' . $d['modele'] . ', ' . $d['immatriculation'] . ', ' . money((float)$d['prix_jour']) . ' par jour');
                     flash('success', 'Voiture ajoutée. Elle est visible sur le site si son statut est « En location ».');

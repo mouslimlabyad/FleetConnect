@@ -22,6 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'prix'       => maj_prix_comptoir($pdo, $idAgence, $r, (string)($_POST['prix_total'] ?? '')),
         'conducteur' => maj_conducteur($pdo, $idAgence, (int)$r['id'], $_POST),
         'caution'    => maj_caution($pdo, $idAgence, $r, (string)($_POST['action'] ?? ''), $_POST),
+        'avancer'    => avancer_depart($pdo, $idAgence, (int)$r['id'], (string)($_POST['prix_vu'] ?? '')),
+        'voiture'    => changer_voiture($pdo, $idAgence, (int)$r['id'], (int)($_POST['id_vehicule'] ?? 0)),
         'depart', 'retour' => enregistrer_etat($pdo, $idAgence, (int)current_user()['id'], $r, $section, $_POST,
                                                fichiers_multiples($_FILES['photos'] ?? null), $racine),
         default      => 'Action inconnue.',
@@ -30,16 +32,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'prix'       => 'Prix de la location mis à jour.',
         'conducteur' => 'Conducteur enregistré sur le contrat.',
         'caution'    => 'Caution mise à jour.',
+        'avancer'    => 'Départ avancé à aujourd\'hui. Faites maintenant l\'état des lieux de départ.',
+        'voiture'    => 'Voiture remplacée. Les dates et le prix ne changent pas.',
         'depart'     => 'État des lieux de départ enregistré.',
         'retour'     => 'État des lieux de retour enregistré. La location est terminée.',
     ];
-    flash($erreur ? 'danger' : 'success', $erreur ?? $succes[$section]);
-    redirect('admin/reservation.php?id=' . (int)$r['id'] . '#' . $section);
+    if ($erreur instanceof ConflitException) {
+        flash('danger', $erreur->getMessage(), $erreur->lien);
+    } else {
+        flash($erreur ? 'danger' : 'success', $erreur ?? $succes[$section]);
+    }
+    redirect('admin/reservation.php?id=' . (int)$r['id'] . '#' . ($section === 'avancer' ? 'depart' : $section));
 }
 
 $etats    = etats_reservation($pdo, (int)$r['id']);
 $confirme = in_array($r['statut_reservation'], ['validee', 'terminee'], true);
 $numero   = contrat_numero($r);
+$r['voiture_partie'] = $etats['depart'] !== null;
+$situation = situation_reservation($r);
+$conflit   = conflits_agence($pdo, $idAgence, (int)$r['id'])[0] ?? null;
+$remplacantes = $conflit ? voitures_de_remplacement($pdo, $idAgence, $r) : [];
 
 $pageTitle = 'Réservation ' . $numero;
 $adminPage = 'reservations';
@@ -106,14 +118,47 @@ $afficherEtat = function (array $e): void { ?>
     <?php endif; ?>
 </div>
 
+<?php if ($conflit): ?>
+<section class="glass glass-pad conflit mb-4" id="voiture">
+    <h2 class="glass-title">Cette location ne peut pas partir en l'état</h2>
+    <p><strong><?= e(RAISONS_CONFLIT[$conflit['raison']]) ?>.</strong>
+        <?= e(match ($conflit['raison']) {
+            'maintenance' => 'Remettez la voiture en location quand elle est prête, donnez une autre voiture au client, ou annulez.',
+            'retard'      => 'Enregistrez le retour de la voiture dès qu\'elle rentre, ou donnez une autre voiture au client.',
+            'bloquee'     => 'Retirez le blocage dans le planning, donnez une autre voiture au client, ou annulez.',
+            default       => 'Donnez une autre voiture au client, ou annulez.',
+        }) ?> Rien n'est annulé automatiquement.</p>
+    <?php if ($remplacantes): ?>
+        <form method="post" class="d-flex flex-wrap gap-2 align-items-end mb-3" onsubmit="return confirm('Remplacer la voiture de cette réservation ? Le client sera prévenu.');">
+            <?= csrf_field() ?>
+            <input type="hidden" name="section" value="voiture">
+            <div><label class="form-label" for="remplacante">Voiture libre à ces dates</label>
+                <select class="form-select" id="remplacante" name="id_vehicule" required>
+                    <?php foreach ($remplacantes as $v): ?><option value="<?= (int)$v['id'] ?>"><?= e($v['marque'] . ' ' . $v['modele'] . ', ' . $v['immatriculation'] . ', ' . money((float)$v['prix_jour']) . ' par jour') ?></option><?php endforeach; ?>
+                </select></div>
+            <button class="btn btn-primary" type="submit">Remplacer la voiture</button>
+        </form>
+        <p class="cell-sub">Même boîte de vitesse, au moins autant de places. Le prix du contrat ne change pas. Demandez d'abord l'accord du client.</p>
+    <?php else: ?>
+        <p class="cell-sub">Aucune autre voiture comparable n'est libre à ces dates.</p>
+    <?php endif; ?>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-outline-light" href="<?= BASE_URL ?>/admin/<?= $conflit['raison'] === 'maintenance' ? 'vehicules.php' : 'planning.php?debut=' . e($r['date_debut']) ?>"><?= $conflit['raison'] === 'maintenance' ? 'Ouvrir la flotte' : 'Ouvrir le planning' ?></a>
+        <a class="btn btn-sm btn-outline-light" href="<?= BASE_URL ?>/admin/reservations.php?statut=<?= e($r['statut_reservation']) ?>#resa-<?= (int)$r['id'] ?>"><?= $r['statut_reservation'] === 'en_attente' ? 'Répondre à la demande' : 'Annuler la réservation' ?></a>
+    </div>
+</section>
+<?php endif; ?>
+
 <div class="row g-4">
     <div class="col-xl-4">
         <section class="glass glass-pad mb-4" id="prix">
             <h2 class="glass-title">Location</h2>
             <p class="mb-1"><span class="status status-<?= e($r['statut_reservation']) ?>"><?= e(STATUTS_AGENCE[$r['statut_reservation']]) ?></span><?php if ($r['origine'] === 'comptoir'): ?> <span class="tag-comptoir">Comptoir</span><?php endif; ?></p>
+            <?php if ($situation): ?><p class="cell-sub mb-0"><?= e($situation) ?></p><?php endif; ?>
             <p class="h5 mt-3 mb-0"><?= e($r['marque'] . ' ' . $r['modele']) ?></p>
             <p class="text-secondary"><?= e($r['immatriculation']) ?></p>
-            <p class="num mb-1">Du <?= e(date('d/m/Y', strtotime($r['date_debut']))) ?> au <?= e(date('d/m/Y', strtotime($r['date_fin']))) ?> (<?= (int)$r['nb_jours'] ?> j)</p>
+            <p class="num mb-1">Du <?= e(date('d/m/Y', strtotime($r['date_debut']))) ?> au <?= e(date('d/m/Y', strtotime($r['date_fin']))) ?> (<?= (int)$r['nb_jours'] ?>&nbsp;j)</p>
+            <?php if ($etats['depart']): ?><p class="cell-sub num mb-1">Départ réel : <?= e(date_fr($etats['depart']['created_at'])) ?><?= $r['rendue_at'] ? ', retour réel : ' . e(date_fr($r['rendue_at'])) : '' ?></p><?php endif; ?>
             <p class="kpi-value mb-0"><?= e(money((float)$r['prix_total'])) ?></p>
             <?php if ($r['origine'] === 'comptoir' && $r['statut_reservation'] === 'validee' && peut($pdo, 'reservations.prix')): ?>
                 <form method="post" class="d-flex flex-wrap gap-2 align-items-end mt-3">
@@ -156,6 +201,8 @@ $afficherEtat = function (array $e): void { ?>
             </form>
         </section>
 
+        <?php endif; ?>
+        <?php if ($confirme || $r['caution_statut'] !== 'non_versee'): // a cancelled booking may still hold a deposit to give back ?>
         <section class="glass glass-pad mb-4" id="caution">
             <h2 class="glass-title">Caution</h2>
             <p>
@@ -189,10 +236,23 @@ $afficherEtat = function (array $e): void { ?>
                 </div>
             <?php endif; ?>
         </section>
+        <?php endif; ?>
 
+        <?php if ($confirme): ?>
         <section class="glass glass-pad mb-4" id="depart">
             <h2 class="glass-title">État des lieux de départ</h2>
             <?php if ($etats['depart']): $afficherEtat($etats['depart']); ?>
+            <?php elseif ($r['statut_reservation'] === 'validee' && $r['date_debut'] > date('Y-m-d')): $avance = depart_avance($r, $r['prix_jour']); ?>
+                <p>Le départ est prévu pour le <strong class="num"><?= e(date_fr($r['date_debut'])) ?></strong>. L'état des lieux se fera ce jour-là.</p>
+                <form method="post" onsubmit="return confirm('Changer le contrat : départ aujourd\'hui ?');">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="section" value="avancer">
+                    <input type="hidden" name="prix_vu" value="<?= e($avance['prix_total']) ?>">
+                    <button class="btn btn-outline-light" type="submit">Avancer le départ à aujourd'hui</button>
+                    <p class="cell-sub mt-2 mb-0">Nouveau contrat : <?= $avance['nb_jours'] ?> jours au lieu de <?= (int)$r['nb_jours'] ?>, total <?= e(money((float)$avance['prix_total'])) ?> au lieu de <?= e(money((float)$r['prix_total'])) ?>. Refusé si la voiture est prise entre-temps.</p>
+                </form>
+            <?php elseif ($r['statut_reservation'] === 'validee' && $conflit): ?>
+                <p class="mb-0"><?= e(RAISONS_CONFLIT[$conflit['raison']]) ?> : le départ sera possible une fois <a href="#voiture">le problème réglé</a>.</p>
             <?php elseif ($r['statut_reservation'] === 'validee'): $formEtat('depart', (int)($r['v_kilometrage'] ?? 0)); ?>
             <?php else: ?><p class="empty mb-0">Pas d'état des lieux de départ.</p><?php endif; ?>
         </section>

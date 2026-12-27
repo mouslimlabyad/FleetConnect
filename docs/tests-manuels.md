@@ -362,5 +362,18 @@ Les emails SMTP sont vérifiés par `bash tests/run.sh` avec un faux serveur. À
 | Site ouvert sur le PC sans internet | Le design et les polices s'affichent normalement |
 | En ligne : « Mot de passe oublié » vers une adresse Gmail | L'email arrive, pas dans les spams |
 
-## Sprint 21 et suivants
+## Stabilisation (Sprint 21)
+Avant : `bash database/migrate.sh` (« Applying 010_sprint21_dates_reelles »). Les règles sont vérifiées par `bash tests/run.sh`. À regarder à la main :
+
+| Test | Attendu |
+|---|---|
+| Mettre en maintenance une voiture réservée | Message avec le nombre de réservations touchées, puis « Conflits à régler » sur le tableau de bord |
+| Ouvrir le dossier en conflit, choisir une autre voiture | Le dossier change de voiture, le prix reste, le client est prévenu |
+| Dossier d'une réservation qui part demain | Pas de formulaire de départ ; « Avancer le départ à aujourd'hui » montre le nouveau prix |
+| Statistiques → « Exporter l'occupation » | Le total du fichier est celui de la page |
+| Planning et tableau de bord sur téléphone | La page ne glisse pas sur le côté ; seul le tableau défile |
+| Appli sur un vrai téléphone : A se déconnecte, B se connecte tout de suite | Aucune réservation ni alerte de A |
+| Appli : mode avion, déconnexion, puis réseau | Déconnecté tout de suite ; plus de notification de ce compte |
+
+## Sprint 22 et suivants
 À compléter au fur et à mesure.

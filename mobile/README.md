@@ -29,6 +29,9 @@ Les photos des voitures sont envoyées par le serveur avec l'adresse de `site_ur
 |---|---|
 | `npx expo start` | Serveur de développement (QR code pour Expo Go) |
 | `npm run typecheck` | Vérifie les types TypeScript |
+| `npm run lint` | Vérifie le code avec ESLint (règles d'Expo) |
+| `npm test` | Tests de la session et de la configuration des builds |
+| `npm run verifier -- production` | Vérifie l'adresse de l'API d'un profil |
 | `npm run web` | Version navigateur (utile pour tester vite) |
 | `npx expo install <paquet>` | Ajoute un paquet compatible avec le SDK |
 
@@ -45,7 +48,7 @@ src/
     vehicule/[id].tsx  fiche : prix total, disponibilité, appeler / WhatsApp, réserver
     agence/[slug].tsx  page d'une agence et ses voitures
   components/          carte voiture, calendrier de dates, boutons et états (chargement, erreur, vide)
-  lib/                 client de l'API, session (jeton sécurisé), formats (MAD, dates), couleurs, liens, navigation
+  lib/                 client de l'API, session (`session-store.ts` : la logique, testée sans téléphone ; `session.tsx` : le lien avec React), formats (MAD, dates), couleurs, liens, navigation
 ```
 
 ## Ce que fait l'application (Sprint 16)
@@ -72,5 +75,7 @@ src/
 | `development` | Tester sur ton téléphone avec les notifications, branché sur ton PC | `eas build --profile development --platform android` |
 | `preview` | APK à envoyer à des testeurs, branché sur le site en ligne | `eas build --profile preview --platform android` |
 | `production` | Envoi aux stores | `eas build --profile production --platform all` puis `eas submit` |
+
+L'adresse de l'API de `preview` et `production` est une variable EAS (`eas env:create`), vérifiée avant chaque build : rien à écrire dans `eas.json`.
 
 Le guide complet (comptes, Firebase, fiches des stores, questionnaires de confidentialité, revue Apple) : `../docs/10-publication.md`.

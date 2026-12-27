@@ -68,9 +68,9 @@ h2, h3, .h2, .h3, .h4 { font-weight: 700; letter-spacing: -0.01em; }
 .glass-title { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; }
 
 /* KPI: the number is the data, in cyan */
-.kpi { padding: 1.1rem 1.25rem; height: 100%; }
+.kpi { padding: 1.1rem 1.25rem; height: 100%; container-type: inline-size; }
 .kpi-label { color: var(--fc-muted); font-size: .88rem; margin-bottom: .35rem; }
-.kpi-value { font-family: var(--fc-display); font-size: clamp(1.5rem, 5vw, 2.3rem); overflow-wrap: anywhere; font-weight: 600; color: var(--fc-data); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+.kpi-value { font-family: var(--fc-display); font-size: clamp(1.2rem, 15cqi, 2.3rem); overflow-wrap: anywhere; font-weight: 600; color: var(--fc-data); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
 .kpi-value small { font-family: var(--fc-font); font-size: .95rem; color: var(--fc-muted); font-weight: 500; }
 .kpi-alert { background: rgba(126, 10, 19, .78); border-color: #8E1420; }
 .kpi-alert .kpi-label { color: #F0C9A0; }
@@ -164,7 +164,7 @@ h2, h3, .h2, .h3, .h4 { font-weight: 700; letter-spacing: -0.01em; }
 .share-url { font-family: inherit; }
 
 /* Sprint 9: fleet calendar */
-.planning-scroll { overflow-x: auto; }
+.planning-scroll { overflow-x: auto; position: relative; }   /* relative: keeps its hidden labels inside, or phones scroll sideways */
 .planning { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 860px; table-layout: fixed; }
 .planning th, .planning td { border-bottom: 1px solid var(--fc-line); padding: 0; height: 52px; }
 .planning thead th { height: auto; padding: .4rem 0; text-align: center; color: var(--fc-muted); font-weight: 600; font-size: .85rem; font-variant-numeric: tabular-nums; }
@@ -180,6 +180,7 @@ h2, h3, .h2, .h3, .h4 { font-weight: 700; letter-spacing: -0.01em; }
        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
 .bar-en_attente { background: rgba(201,164,92,.18); color: #EBCB85; border: 1px dashed var(--fc-marking); }
 .bar-validee { background: var(--fc-data); color: var(--fc-night); }
+.bar-en_cours { background: var(--fc-marking); color: var(--fc-night); }
 .bar-retard { background: repeating-linear-gradient(135deg, rgba(233,215,174,.30) 0 6px, rgba(233,215,174,.12) 6px 12px); color: #E9D7AE; border: 1px solid #E9D7AE; }
 .bar-terminee { background: rgba(255,255,255,.10); color: var(--fc-muted); }
 .bar-blocage { background: repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 6px, rgba(255,255,255,.08) 6px 12px); color: var(--fc-text); border: 1px solid rgba(255,255,255,.35); }
@@ -190,6 +191,7 @@ a.bar:hover { filter: brightness(1.12); }
 .planning-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 1.25rem; padding: 0; margin: 1rem 0 0; color: var(--fc-muted); font-size: .85rem; }
 .planning-legend li { display: flex; align-items: center; gap: .45rem; }
 .planning-legend .bar { width: 28px; height: 12px; min-height: 0; padding: 0; }
+.legend-libre { display: inline-block; width: 28px; height: 12px; border-radius: 4px; border: 1px solid var(--fc-line); }
 .legend-maint { display: inline-block; width: 28px; height: 12px; border-radius: 4px; background: repeating-linear-gradient(135deg, rgba(201,164,92,.4) 0 4px, transparent 4px 8px); }
 .admin-user-link { color: var(--fc-text); text-decoration: none; font-weight: 600; }
 .admin-user-link:hover { color: var(--fc-marking); }
@@ -236,3 +238,12 @@ a.bar:hover { filter: brightness(1.12); }
 .vue-agence { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding: .8rem 1.1rem; margin-bottom: 1.25rem;
               position: sticky; top: .5rem; z-index: 5; border: 1px solid var(--fc-marking); border-radius: 12px; background: #2E281C; color: var(--fc-champagne); }
 .vue-agence p { margin: 0; }
+
+/* Sprint 21: fleet of the day, bookings in conflict */
+.jour { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: .5rem 1.25rem; margin: 0; }
+.jour div { padding: .35rem 0; border-top: 1px solid var(--fc-line); }
+.jour dt { color: var(--fc-muted); font-weight: 500; font-size: .85rem; }
+.jour dd { margin: 0; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.jour .is-alerte dd { color: #E9D7AE; }
+.stats-mois .stats-occ { color: var(--fc-muted); font-weight: 500; }
+.conflit { border-color: var(--fc-marking); }
