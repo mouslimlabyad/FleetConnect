@@ -8,14 +8,13 @@ import { Bouton, Chargement, Erreur } from '@/components/ui';
 import { appelApi, ErreurApi, type Reservation, type Vehicule } from '@/lib/api';
 import { argent, dateCourte } from '@/lib/format';
 import { allerDepuisOnglets } from '@/lib/navigation';
-import { activerPush } from '@/lib/push';
 import { useSession } from '@/lib/session';
 import { couleurs, polices, rayon } from '@/lib/theme';
 
 /** Last step before sending the request: summary, what happens next, send. */
 export default function Reserver() {
   const { id, debut, fin } = useLocalSearchParams<{ id: string; debut: string; fin: string }>();
-  const { utilisateur, api, rafraichirNonLues } = useSession();
+  const { utilisateur, api, rafraichirNonLues, demanderPush } = useSession();
   const insets = useSafeAreaInsets();
   const [v, setV] = useState<Vehicule | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -38,7 +37,7 @@ export default function Reserver() {
     try {
       const r = await api<Reservation>('/reservations', { methode: 'POST', corps: { id_vehicule: v.id, debut: p.debut, fin: p.fin } });
       rafraichirNonLues();
-      activerPush(api, true);           // the moment it makes sense: "be told when the agency answers"
+      demanderPush();                   // the moment it makes sense: "be told when the agency answers"
       allerDepuisOnglets(`/reservation/${r.data.id}?nouvelle=1`);
     } catch (e) {
       setRefus(e instanceof ErreurApi ? e.message : 'Une erreur est survenue.');

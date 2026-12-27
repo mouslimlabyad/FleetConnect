@@ -17,7 +17,12 @@ const EXPLICATIONS: Record<string, string> = {
   terminee: 'Location terminée. Merci d’avoir roulé avec FleetConnect.',
 };
 
+/** A new session starts from an empty screen: nothing of the former account stays. */
 export default function DetailReservation() {
+  return <Detail key={useSession().cle} />;
+}
+
+function Detail() {
   const { id, nouvelle } = useLocalSearchParams<{ id: string; nouvelle?: string }>();
   const { utilisateur, api } = useSession();
   const router = useRouter();

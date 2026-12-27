@@ -16,7 +16,12 @@ function depuisErreur(e: unknown): Etat {
   return e instanceof ErreurApi ? { erreur: e.message, champs: e.champs } : { erreur: 'Une erreur est survenue.' };
 }
 
+/** A new session starts from an empty screen: nothing of the former account stays. */
 export default function Compte() {
+  return <MonCompte key={useSession().cle} />;
+}
+
+function MonCompte() {
   const { utilisateur, api, rafraichirMoi, deconnexion } = useSession();
 
   // Profile

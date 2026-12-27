@@ -11,7 +11,12 @@ import { couleurs, polices, rayon } from '@/lib/theme';
 
 type Onglet = 'a_venir' | 'passees';
 
+/** A new session starts from an empty screen: nothing of the former account stays. */
 export default function MesReservations() {
+  return <ListeReservations key={useSession().cle} />;
+}
+
+function ListeReservations() {
   const { utilisateur, api } = useSession();
   const [onglet, setOnglet] = useState<Onglet>('a_venir');
   const [liste, setListe] = useState<Reservation[] | null>(null);

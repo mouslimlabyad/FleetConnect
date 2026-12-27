@@ -3,9 +3,8 @@ import { isRunningInExpoGo } from 'expo';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
+import type { ApiSession } from './session-store';
 import { couleurs } from './theme';
-
-type Api = <T>(chemin: string, options?: { methode?: string; corps?: unknown }) => Promise<{ data: T }>;
 
 /**
  * Push notifications are possible only in a real build (development build, test APK, store app):
@@ -19,8 +18,6 @@ function idProjet(): string | undefined {
   return (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId ?? Constants.easConfig?.projectId;
 }
 
-let jetonActuel: string | null = null;
-
 if (pushPossible) {
   // App open: show the notification as a banner anyway
   Notifications.setNotificationHandler({
@@ -33,7 +30,7 @@ if (pushPossible) {
  * demander = false: only if the client already said yes (start-up, sign-in).
  * demander = true: ask the question (right after the first booking request, when it makes sense).
  */
-export async function activerPush(api: Api, demander: boolean): Promise<'active' | 'refusee' | 'impossible'> {
+export async function activerPush(api: ApiSession, demander: boolean): Promise<'active' | 'refusee' | 'impossible'> {
   if (!pushPossible) return 'impossible';
   const projectId = idProjet();
   if (!projectId) return 'impossible';                         // "eas init" not done yet
@@ -52,18 +49,10 @@ export async function activerPush(api: Api, demander: boolean): Promise<'active'
     if (status !== 'granted') return 'refusee';
     const jeton = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
     await api('/moi/push', { methode: 'POST', corps: { jeton, plateforme: Platform.OS } });
-    jetonActuel = jeton;
     return 'active';
   } catch {
     return 'impossible';
   }
-}
-
-/** Before signing out: this phone stops receiving this account's notifications. */
-export async function desactiverPush(api: Api): Promise<void> {
-  if (!jetonActuel) return;
-  try { await api('/moi/push', { methode: 'DELETE', corps: { jeton: jetonActuel } }); } catch { /* the server also drops it with the sign-in */ }
-  jetonActuel = null;
 }
 
 /** Touching a notification opens the booking it is about. Returns a function that stops listening. */
