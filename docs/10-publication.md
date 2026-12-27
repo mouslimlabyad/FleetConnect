@@ -6,7 +6,7 @@ Les builds se font sur les serveurs d'Expo (EAS) : pas besoin de Mac ni d'Androi
 ## 0. Avant tout : le site en ligne
 
 L'application appelle l'API du site. Avant de publier :
-1. Le site est en ligne en **HTTPS** (guide `08-deploiement.md`), migrations à jour (`bash database/migrate.sh`, jusqu'à `007`).
+1. Le site est en ligne en **HTTPS** (guide `08-deploiement.md`), migrations à jour (`bash database/migrate.sh`, jusqu'à la dernière).
 2. Dans `config/config.local.php` du serveur :
    ```php
    'site_url' => 'https://ton-domaine.ma',
@@ -14,7 +14,12 @@ L'application appelle l'API du site. Avant de publier :
    'confidentialite' => ['contact' => 'contact@ton-domaine.ma', 'cndp' => 'numéro de déclaration CNDP'],
    ```
 3. `https://ton-domaine.ma/politique-confidentialite.php` s'ouvre et affiche ton contact : les deux stores exigent cette adresse.
-4. Dans `mobile/eas.json`, remplace `https://votre-domaine.ma/api/v1` (profils `preview` et `production`) par l'adresse de ton API.
+4. Après l'étape 1, donne l'adresse de ton API à chaque profil (rien à écrire dans `eas.json`) :
+   ```bash
+   eas env:create --environment preview --name EXPO_PUBLIC_API_URL --value https://ton-domaine.ma/api/v1 --visibility plaintext
+   eas env:create --environment production --name EXPO_PUBLIC_API_URL --value https://ton-domaine.ma/api/v1 --visibility plaintext
+   ```
+   `preview` peut viser un site de test. Avant chaque build, `scripts/verifier-config.mjs` arrête tout si l'adresse manque, n'est pas en HTTPS, est locale ou ne finit pas par `/api/v1`. `development` n'a besoin d'aucune adresse : l'appli prend celle du PC.
 
 ## 1. Compte Expo et projet EAS (gratuit)
 

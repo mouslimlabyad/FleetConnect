@@ -6,7 +6,7 @@ Plateforme web qui connecte les clients et les agences de location de voitures (
 PHP 8.4 (PDO) · MySQL 8.4 (WampServer, port 3309) · HTML5/CSS3/JS · Bootstrap 5 · Git/GitHub
 
 ## Prérequis
-WampServer avec PHP 8.4+, MySQL 8.4 et les extensions `pdo_mysql`, `mbstring` et `openssl` activées.
+WampServer avec PHP 8.4+, MySQL 8.4 et les extensions `pdo_mysql`, `mbstring`, `openssl`, `curl` et `fileinfo` activées (changer la version de PHP de Wamp : `docs/11-sprint21-stabilisation.md`).
 
 ## Installation locale (Git Bash)
 1. Cloner le dépôt dans `C:\wamp64\www\fleetconnect`
@@ -34,6 +34,7 @@ uploads/    photos des véhicules (non versionné)
 database/   schéma SQL et migrations
 docs/       règles du projet, décisions, tests
 tests/      tests automatiques (base séparée) : bash tests/run.sh
+mobile/     application Expo (Android, iOS, web)
 ```
 
 ## Règles de développement
@@ -76,5 +77,6 @@ tests/      tests automatiques (base séparée) : bash tests/run.sh
 - [x] Sprint 19 : équipe de l'agence (gérant, réception), invitations par email, journal, espace plateforme, tests automatiques
 - [x] Sprint 20 : locations au comptoir et blocage de dates dans le planning
 - [x] Sprint technique : PHP 8.4, MySQL 8.4, emails par SMTP, Bootstrap et polices dans le projet
+- [x] Sprint 21 : stabilisation (départs, disponibilité, statistiques, cautions, session de l'appli, service worker), guide `docs/11-sprint21-stabilisation.md`
 - [ ] Publication : comptes développeur, Firebase, builds EAS, fiches, revue (étapes de `docs/10-publication.md`)
 - [ ] Ensuite : paiement des abonnements des agences

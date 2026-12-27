@@ -103,6 +103,8 @@ Limites : 5 échecs de connexion par email et adresse IP sur 15 minutes (20 par 
 | GET | `/reservations/{id}` | | Une réservation du client |
 | POST | `/reservations/{id}/annulation` | | La réservation annulée |
 
+- Une voiture est prise ou libre selon la même règle dans la liste, la fiche et la demande, avec ou sans dates (Sprint 21, `11-sprint21-stabilisation.md`). Sans dates, la liste montre les voitures libres aujourd'hui.
+- Après un départ avancé ou un changement de voiture par l'agence, `debut`, `jours`, `prix_total` ou `vehicule` changent et le client reçoit une notification.
 - Le prix est toujours recalculé par le serveur : un `prix_total` envoyé par l'application est ignoré.
 - `409 reservation_impossible` : voiture prise entre-temps, dates passées, plus de 90 jours, 3 demandes déjà en attente… avec un `message` à afficher tel quel.
 - `409 non_annulable` : déjà commencée, terminée, refusée ou annulée.
